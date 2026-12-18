@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:gravity="center" android:background="#ffffb90f" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_weight="0.4">
+        <TextView android:textAppearance="?android:textAppearanceLarge" android:textSize="22.0sp" android:textColor="#ffffffff" android:id="@id/titleView" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="继续支付" />
+    </LinearLayout>
+    <ScrollView android:background="#ffffffff" android:paddingTop="5.0dip" android:paddingBottom="5.0dip" android:layout_width="fill_parent" android:layout_height="0.0dip" android:layout_weight="9.6">
+        <LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="fill_parent">
+            <LinearLayout android:gravity="center" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="10.0dip">
+                <TextView android:textSize="18.0sp" android:textColor="#ff2b2b2b" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginLeft="5.0dip" android:text="请选择支付方式" />
+            </LinearLayout>
+            <LinearLayout android:orientation="vertical" android:background="@drawable/user_info_background" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="5.0dip">
+                <RelativeLayout android:id="@id/payByPayecoLayout" android:background="@drawable/common_clickable_selector" android:paddingTop="8.0dip" android:paddingBottom="8.0dip" android:focusable="true" android:clickable="true" android:addStatesFromChildren="true" android:layout_width="fill_parent" android:layout_height="wrap_content">
+                    <TextView android:textSize="17.0sp" android:textColor="#ff2b2b2b" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="5.0dip" android:text="银行卡支付" android:layout_alignParentLeft="true" android:layout_centerVertical="true" />
+                    <ImageView android:background="@drawable/payeco_plugin_radiobt_bg_checked" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentRight="true" android:layout_centerVertical="true" />
+                </RelativeLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

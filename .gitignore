@@ -1,0 +1,63 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+work/venv/
+
+# Local Android SDK / emulator / downloads
+work/android_sdk/
+work/sdk/
+work/sdk-dl/
+work/platform-tools/
+work/system-images/
+work/emulator/
+work/emu_run.log
+work/repo*.xml
+work/tx-*.xml
+work/sys-img*.xml
+
+# Large derived / decoded artifacts (regenerable from the original APK)
+work/extract/
+work/res/
+work/res_full/
+work/shenmo.apk
+work/ext_build/
+work/smali_patched/
+work/apktool_test/build/
+work/ext_assets/*.bak*
+work/static_dec/
+
+# Temporary test screenshots / crops / logs
+work/*.png
+work/*.jpg
+work/*.jpeg
+work/*.log
+work/crop_*
+work/[a-z][0-9]
+work/[a-z][0-9][0-9]
+
+# Release APKs (rebuildable via work/build.sh)
+神魔三国_单机增强版*.apk
+神魔三国.apk.1.1
+
+# Large build inputs regenerated automatically by work/build.sh
+work/smali_out/
+
+# Big tool bundles not needed for build (keep the minimal tracked set)
+work/tools/jadx.zip
+work/tools/jadxlibs/*
+!work/tools/jadxlibs/dalvik-dx-14.0.0_r21.jar
+!work/tools/jadxlibs/guava-33.3.1-jre.jar
+!work/tools/jadxlibs/failureaccess-1.0.2.jar
+!work/tools/jadxlibs/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar
+!work/tools/jadxlibs/smali-3.0.8.jar
+!work/tools/jadxlibs/smali-baksmali-3.0.8.jar
+!work/tools/jadxlibs/smali-dexlib2-3.0.8.jar
+!work/tools/jadxlibs/smali-util-3.0.8.jar
+!work/tools/jadxlibs/jcommander-2.0.jar
+!work/tools/jadxlibs/antlr-runtime-3.5.2.jar
+!work/tools/jadxlibs/antlr-3.5.2.jar
+!work/tools/jadxlibs/stringtemplate-3.2.1.jar
+!work/tools/jadxlibs/asm-9.7.1.jar

@@ -1,0 +1,43 @@
+function PVPReslutUIPanelData()
+	local spriteList={
+		{offset={y=33,x=0,},name='dialog_small_bg',comment='背景',pic='common/big_dialog_416_483.png',},
+		{offset={y=135,x=0,},name='bg_1',comment='背景1',pic='pvp/bg_1.png',},
+		{offset={y=40,x=0,},name='bg_2',comment='背景2',pic='pvp/bg_2.png',},
+		{offset={y=96,x=-112,},name='killed_icon',comment='击杀',pic='pvp/killed_icon.png',},
+		{offset={y=135,x=-110,},name='kill_icon',comment='被杀',pic='pvp/kill_icon.png',},
+		{offset={y=97,x=-40,},name='fail_num',comment='失败场次',pic='pvp/fail_num.png',},
+		{offset={y=172,x=-49,},name='max_num',comment='最高连胜',pic='pvp/max_num.png',},
+		{offset={y=136,x=-39,},name='win_num',comment='胜利场次',pic='pvp/win_num.png',},
+		{offset={y=38,x=-64,},name='count_num',comment='获得了',pic='pvp/count_num.png',},
+		{offset={y=38,x=11,},name='money_num',comment='银币',pic='common/icon_coin_small.png',},
+		{offset={y=243,x=-1,},name='reslut_title',comment='背景2',pic='pvp/reslut_title.png',},
+		{offset={y=236,x=184,},comment='退出',name='exit',btn={d='',p='common/button_close_pressed.png',n='common/button_close_normal.png',},pic='',},
+		{offset={y=-25,x=-125,},comment='头像1',scale={y=0.8,x=0.8,},name='head_img1',pic='common/head_img_normal.png',},
+		{offset={y=-25,x=-125,},name='iconbox1',scale={y=0.8,x=0.8,},comment='头像背景',pic='10.UIHelp/handbook_icon_frame_0.png',},
+		{offset={y=-72,x=-125,},comment='名字1',name='exchange_bg1',pic='events/exchange_bg.png',},
+		{offset={y=-25,x=-45,},comment='头像2',scale={y=0.8,x=0.8,},name='head_img2',pic='common/head_img_normal.png',},
+		{offset={y=-25,x=-45,},name='iconbox2',scale={y=0.8,x=0.8,},comment='头像背景',pic='10.UIHelp/handbook_icon_frame_0.png',},
+		{offset={y=-72,x=-45,},comment='名字2',name='exchange_bg2',pic='events/exchange_bg.png',},
+		{offset={y=-25,x=35,},comment='头像3',scale={y=0.8,x=0.8,},name='head_img3',pic='common/head_img_normal.png',},
+		{offset={y=-25,x=35,},name='iconbox3',scale={y=0.8,x=0.8,},comment='头像背景',pic='10.UIHelp/handbook_icon_frame_0.png',},
+		{offset={y=-72,x=35,},comment='名字3',name='exchange_bg3',pic='events/exchange_bg.png',},
+		{offset={y=-25,x=115,},comment='头像4',scale={y=0.8,x=0.8,},name='head_img4',pic='common/head_img_normal.png',},
+		{offset={y=-25,x=115,},name='iconbox4',scale={y=0.8,x=0.8,},comment='头像背景',pic='10.UIHelp/handbook_icon_frame_0.png',},
+		{offset={y=-72,x=115,},comment='名字4',name='exchange_bg4',pic='events/exchange_bg.png',},
+	}
+	local txtList={
+		{offset={y=-53,x=-95,},comment='200',align=2,atlas={fnt='fnt/num_13_white.fnt',},name='tool_num1',txt='x20',},
+		{offset={y=-75,x=-128,},comment='名称1',txt='名称1',align=1,color={b=255,g=255,r=255,},name='name_text1',size=12,},
+		{offset={y=-53,x=-15,},comment='200',align=2,atlas={fnt='fnt/num_13_white.fnt',},name='tool_num2',txt='x20',},
+		{offset={y=-75,x=-48,},comment='名称2',txt='名称2',align=1,color={b=255,g=255,r=255,},name='name_text2',size=12,},
+		{offset={y=-53,x=65,},comment='200',align=2,atlas={fnt='fnt/num_13_white.fnt',},name='tool_num3',txt='x20',},
+		{offset={y=-75,x=32,},comment='名称3',txt='名称3',align=1,color={b=255,g=255,r=255,},name='name_text3',size=12,},
+		{offset={y=-53,x=145,},comment='200',align=2,atlas={fnt='fnt/num_13_white.fnt',},name='tool_num4',txt='x20',},
+		{offset={y=-75,x=112,},comment='名称4',txt='名称4',align=1,color={b=255,g=255,r=255,},name='name_text4',size=12,},
+		{offset={y=164,x=26,},comment='999',align=0,atlas={fnt='fnt/success_num.fnt',},name='win_num1',txt='999',},
+		{offset={y=133,x=26,},comment='999',align=0,atlas={fnt='fnt/success_num.fnt',},name='win_num2',txt='999',},
+		{offset={y=95,x=26,},comment='999',align=0,atlas={fnt='fnt/success_num.fnt',},name='win_num3',txt='999',},
+		{offset={y=36,x=36,},comment='999',align=0,atlas={fnt='fnt/num_16_white_new.fnt',},name='win_num4',txt='999',},
+	}
+	return spriteList,txtList
+end

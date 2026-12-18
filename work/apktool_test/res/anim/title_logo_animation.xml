@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<set
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <translate android:duration="292" android:fromYDelta="-500.0" android:toYDelta="5.0" />
+    <translate android:duration="125" android:startOffset="293" android:fromYDelta="0.0" android:toYDelta="-10.0" />
+    <translate android:duration="83" android:startOffset="126" android:fromYDelta="0.0" android:toYDelta="10.0" />
+</set>

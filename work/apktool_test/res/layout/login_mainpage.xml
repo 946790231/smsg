@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:background="@drawable/login_bg" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="fill_parent" android:weightSum="7.0">
+        <LinearLayout android:gravity="center_horizontal" android:id="@id/login_animation_area" android:visibility="visible" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_weight="3.0">
+            <include android:layout_gravity="center" android:fitsSystemWindows="true" android:layout_width="336.0dip" android:layout_height="202.0dip" android:layout_marginTop="20.0dip" layout="@layout/login_page_part" />
+        </LinearLayout>
+        <RelativeLayout android:gravity="center_horizontal" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_weight="4.0">
+            <RelativeLayout android:id="@id/select_server_layout" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_marginTop="5.0dip" android:layout_alignParentTop="true">
+                <LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_marginTop="10.0dip">
+                    <RelativeLayout android:gravity="center" android:layout_gravity="center" android:id="@id/relativeLayout1" android:background="@drawable/server_label_bg" android:layout_width="154.0dip" android:layout_height="wrap_content" android:layout_marginTop="30.0dip">
+                        <ImageButton android:id="@id/select_server_btn" android:background="@drawable/change_server_selector" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="4.0dip" android:layout_alignParentRight="true" android:layout_centerVertical="true" />
+                        <TextView android:textColor="#fffefefe" android:id="@id/cur_gamecenter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="10.0dip" android:layout_alignParentLeft="true" android:layout_centerVertical="true" />
+                    </RelativeLayout>
+                    <RelativeLayout android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="30.0dip">
+                        <ImageButton android:layout_gravity="center" android:id="@id/begin_game" android:background="@drawable/begin_game_btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerHorizontal="true" />
+                    </RelativeLayout>
+                </LinearLayout>
+            </RelativeLayout>
+            <RelativeLayout android:layout_width="fill_parent" android:layout_height="wrap_content">
+                <ImageButton android:layout_gravity="bottom" android:id="@id/usercenter_btn" android:background="@drawable/account_manage_btn_selector" android:visibility="invisible" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentRight="true" android:layout_alignParentBottom="true" />
+                <TextView android:textSize="11.0dip" android:id="@id/textview_version" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="v1.0.0.1.0.0" android:layout_alignParentLeft="true" android:layout_alignParentBottom="true" />
+            </RelativeLayout>
+        </RelativeLayout>
+    </LinearLayout>
+</FrameLayout>

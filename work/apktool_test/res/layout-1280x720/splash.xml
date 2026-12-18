@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/splash_main" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:gravity="bottom|center" android:orientation="vertical" android:id="@id/splash_loading" android:background="@drawable/splash_bg" android:layout_width="fill_parent" android:layout_height="fill_parent">
+        <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="152.0dip">
+            <ImageView android:background="@drawable/loading_progress_bg" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <ProgressBar android:id="@id/load_progress" android:layout_width="285.0dip" android:layout_height="421.0dip" android:max="100" android:progress="0" android:progressDrawable="@drawable/loading_progress" style="?android:attr/progressBarStyleHorizontal" />
+        </FrameLayout>
+    </LinearLayout>
+    <LinearLayout android:gravity="bottom|center" android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="fill_parent">
+        <TextView android:textColor="@android:color/white" android:id="@id/loading_tips" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="15.0dip" android:text="正在初始化游戏..." />
+        <TextView android:textColor="@android:color/white" android:gravity="center" android:id="@id/loading_first_tips" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="60.0dip" android:text="第一次进入游戏，加载时间会稍长\n请耐心等待..." />
+    </LinearLayout>
+    <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/studio_layout" android:background="#ffffffff" android:layout_width="fill_parent" android:layout_height="fill_parent">
+        <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/studio_logos" android:background="#ffffffff" android:paddingBottom="50.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content">
+            <ImageView android:id="@id/loading_studio_anim" android:background="@anim/anim_studio" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <ImageView android:id="@id/loading_ld_logo" android:background="@drawable/logo_ld" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="30.0dip" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/egame_layout" android:background="#ffffffff" android:layout_width="fill_parent" android:layout_height="fill_parent">
+        <ImageView android:id="@id/egame_logo" android:background="@drawable/logo_egames" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="50.0dip" />
+    </LinearLayout>
+</FrameLayout>

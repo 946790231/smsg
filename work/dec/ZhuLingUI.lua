@@ -1,0 +1,40 @@
+function ZhuLingUIPanelData()
+	local spriteList={
+		{offset={y=-20,x=0,},name='task_panel1',comment='背景',pic='common/pop_setting_bg.png',},
+		{offset={y=231,x=-4,},comment='神器注灵',name='title_txt',pic='SmeltingFurnace/ZhuLingUI/ZhuLing_title.png',},
+		{offset={y=238,x=-168,},name='button_txt_strengthen',comment='返回按钮',btn={p='common/left_btn_pressed.png',d='',n='common/left_btn.png',},pic='common/back_txt.png',},
+		{offset={y=-45,x=0,},comment='背景',name='cxt_bg',pic='6.3equiment/cxt_bg.png',},
+		{offset={y=69,x=-105,},comment='武器图',name='button_heroCardBox1',btn={p='common/fight_card.png',d='',n='common/fight_card.png',},pic='',},
+		{offset={y=-143,x=0,},comment='神器bg1',name='ZhuLing_bg1',pic='SmeltingFurnace/ZhuLingUI/ZhuLing_bg.png',},
+		{offset={y=69,x=108,},comment='神器bg2',name='ZhuLing_bg2',pic='SmeltingFurnace/ZhuLingUI/ZhuLing_bg2.png',},
+		{offset={y=92,x=47,},comment='属性图',name='att_img',pic='SmeltingFurnace/ZhuLingUI/att_img.png',},
+		{offset={y=-262,x=0,},name='zhuLing_btn',comment='注灵按钮',btn={p='common/button124_pressed.png',d='common/button124_disable.png',n='common/button124_normal.png',},pic='SmeltingFurnace/ZhuLingUI/zhuling_btn_txt.png',},
+		{offset={y=157,x=106,},comment='图标',name='icon',pic='SmeltingFurnace/ZhuLingUI/icon_atk.png',},
+		{offset={y=-79,x=-130,},comment='注灵材料',name='zhuling_material',pic='SmeltingFurnace/ZhuLingUI/zhuling_material.png',},
+		{offset={y=-79,x=74,},comment='辅助材料',name='supple_material',pic='SmeltingFurnace/ZhuLingUI/supple_material.png',},
+		{offset={y=-138,x=-129,},comment='头像1',name='head_img1',pic='common/iconbox.png',},
+		{offset={y=-138,x=-129,},name='iconbox1',comment='头像背景',pic='10.UIHelp/handbook_icon_frame_0.png',},
+		{offset={y=-196,x=-129,},name='exchange_bg1',comment='名字1',pic='events/goods_maxname_bg.png',},
+		{offset={y=-138,x=20,},comment='头像2',name='head_img2',pic='common/iconbox.png',},
+		{offset={y=-138,x=20,},name='iconbox2',comment='头像背景',pic='10.UIHelp/handbook_icon_frame_0.png',},
+		{offset={y=-196,x=20,},name='exchange_bg2',comment='名字2',pic='events/goods_maxname_bg.png',},
+		{offset={y=-142,x=20,},name='canSelect_img2',comment='可以选择2',pic='SmeltingFurnace/ZhuLingUI/canSelect_img.png',},
+		{offset={y=-138,x=130,},comment='头像3',name='head_img3',pic='common/iconbox.png',},
+		{offset={y=-138,x=130,},name='iconbox3',comment='头像背景',pic='10.UIHelp/handbook_icon_frame_0.png',},
+		{offset={y=-196,x=130,},name='exchange_bg3',comment='名字3',pic='events/goods_maxname_bg.png',},
+		{offset={y=-141,x=130,},name='canSelect_img3',comment='可以选择3',pic='SmeltingFurnace/ZhuLingUI/canSelect_img.png',},
+		{offset={y=-221,x=-51,},name='succ_img',comment='succ_img',pic='SmeltingFurnace/succ_img.png',},
+	}
+	local txtList={
+		{offset={y=124,x=86,},comment='+1',txt='+1',align=0,name='add_succ',color={r=0,g=255,b=0,},size=14,},
+		{offset={y=93,x=86,},comment='-1',txt='-1',align=0,name='add_fail',color={r=255,g=0,b=0,},size=14,},
+		{offset={y=61,x=86,},comment='技能',txt=' ',align=0,name='skill_name',color={r=255,g=255,b=255,},size=14,},
+		{offset={y=1,x=86,},dimension={w=115,h=66,},comment='技能描述',txt=' ',align=0,name='skill_desc',color={r=255,g=255,b=255,},size=14,},
+		{offset={y=-196,x=-129,},comment='名称1',txt=' ',align=1,name='name_text1',color={r=255,g=255,b=255,},size=12,},
+		{offset={y=-196,x=20,},comment='名称2',txt=' ',align=1,name='name_text2',color={r=255,g=255,b=255,},size=12,},
+		{offset={y=-196,x=130,},comment='名称3',txt=' ',align=1,name='name_text3',color={r=255,g=255,b=255,},size=12,},
+		{offset={y=-167,x=-93,},comment='数量',txt='0/0',align=2,atlas={fnt='fnt/num_14_img.fnt',},name='name_num1',size=18,},
+		{offset={y=-221,x=0,},comment='成功率',txt='0%',align=0,atlas={fnt='fnt/num_24.fnt',},name='succ_txt',size=18,},
+	}
+	return spriteList,txtList
+end

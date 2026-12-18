@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:orientation="vertical" android:background="@drawable/alert_dlg_bg" android:layout_width="332.0dip" android:layout_height="386.0dip"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:id="@id/btn_rlayout" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginLeft="25.0dip" android:layout_marginRight="25.0dip" android:layout_marginBottom="20.0dip" android:layout_alignParentBottom="true">
+        <ImageButton android:id="@id/positive_btn" android:background="@drawable/dig_btn_click" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleType="center" android:adjustViewBounds="true" android:layout_alignParentLeft="true" />
+        <ImageButton android:id="@id/cacel_btn" android:background="@drawable/dig_btn_click" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleType="center" android:adjustViewBounds="true" android:layout_alignParentRight="true" />
+        <ImageView android:id="@id/imageView1" android:clickable="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="38.0dip" android:src="@drawable/positive_btn_img" android:layout_alignParentLeft="true" android:layout_centerVertical="true" />
+        <ImageView android:id="@id/imageView2" android:clickable="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="38.0dip" android:src="@drawable/cancel_btn_img" android:layout_alignParentRight="true" android:layout_centerVertical="true" />
+    </RelativeLayout>
+    <ImageView android:id="@id/title" android:clickable="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dip" android:src="@drawable/alert_title_img" android:layout_alignBottom="@id/title" android:layout_alignParentTop="true" android:layout_centerHorizontal="true" />
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginLeft="25.0dip" android:layout_marginTop="14.0dip" android:layout_marginRight="25.0dip" android:layout_marginBottom="5.0dip" android:layout_above="@id/btn_rlayout" android:layout_below="@id/title" android:layout_centerHorizontal="true">
+        <ScrollView android:layout_width="fill_parent" android:layout_height="wrap_content">
+            <TextView android:textSize="17.0dip" android:textStyle="bold" android:textColor="#ff331706" android:gravity="center|left" android:id="@id/show_msg" android:clickable="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tip" />
+        </ScrollView>
+    </LinearLayout>
+</RelativeLayout>

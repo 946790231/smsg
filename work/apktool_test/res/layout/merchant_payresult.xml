@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:gravity="center" android:background="#ffffb90f" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_weight="0.4">
+        <TextView android:textAppearance="?android:textAppearanceLarge" android:textSize="22.0sp" android:textColor="#ffffffff" android:id="@id/titleView" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="支付结果" />
+    </LinearLayout>
+    <ScrollView android:background="#ffffffff" android:paddingLeft="10.0dip" android:paddingTop="15.0dip" android:paddingRight="10.0dip" android:paddingBottom="5.0dip" android:layout_width="fill_parent" android:layout_height="0.0dip" android:layout_weight="9.1">
+        <LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="wrap_content">
+            <TextView android:textSize="18.0sp" android:textColor="@color/textColorBlack" android:gravity="center" android:id="@id/payResult_payState_edit" android:padding="5.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content" />
+            <Button android:id="@id/bt_close" android:layout_marginTop="25.0dip" android:text="关     闭" style="@style/pluginButtonSingle" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

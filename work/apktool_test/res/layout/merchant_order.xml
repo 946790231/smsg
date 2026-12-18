@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:gravity="center" android:background="#ffffb90f" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_weight="0.4">
+        <TextView android:textAppearance="?android:textAppearanceLarge" android:textSize="22.0sp" android:textColor="#ffffffff" android:id="@id/titleView" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="确认订单" />
+    </LinearLayout>
+    <ScrollView android:background="#ffffffff" android:paddingLeft="5.0dip" android:paddingTop="8.0dip" android:paddingRight="5.0dip" android:paddingBottom="5.0dip" android:layout_width="fill_parent" android:layout_height="0.0dip" android:layout_weight="9.1">
+        <LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="wrap_content">
+            <LinearLayout android:orientation="vertical" android:id="@id/merchantOrderInfoLayout" android:layout_width="fill_parent" android:layout_height="wrap_content">
+                <RelativeLayout style="@style/pluginTitleLayout">
+                    <TextView android:id="@id/merchantOrder_title_tv" android:text="@string/order_detail" style="@style/pluginTitleText" />
+                    <ImageView android:layout_below="@id/merchantOrder_title_tv" style="@style/activeLineStyle" />
+                </RelativeLayout>
+                <RelativeLayout android:id="@id/OrderIdLayout" android:visibility="gone" style="@style/pluginNormalLayout">
+                    <TextView android:id="@id/merchantOrder_orderId_tv" android:text="@string/order_detail_orderId" style="@style/pluginNormalText" />
+                    <TextView android:id="@id/merchantOrder_orderId_edit" android:layout_toRightOf="@id/merchantOrder_orderId_tv" style="@style/pluginNormalText2" />
+                    <ImageView style="@style/activeLineStyle" />
+                </RelativeLayout>
+                <RelativeLayout style="@style/pluginNormalLayout">
+                    <TextView android:id="@id/merchantOrder_productName_tv" android:text="@string/order_detail_productName" style="@style/pluginNormalText" />
+                    <Spinner android:id="@id/merchantOrder_productName_edit" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_marginLeft="10.0dip" android:layout_toRightOf="@id/merchantOrder_productName_tv" />
+                    <TextView android:id="@id/merchantOrder_productName_showTv" android:visibility="gone" android:layout_toRightOf="@id/merchantOrder_productName_edit" style="@style/pluginNormalText2" />
+                    <ImageView style="@style/activeLineStyle" />
+                </RelativeLayout>
+                <LinearLayout android:orientation="vertical" android:id="@id/merchantLotteryLayout" android:visibility="gone" android:layout_width="fill_parent" android:layout_height="wrap_content">
+                    <RelativeLayout style="@style/pluginNormalLayout">
+                        <TextView android:id="@id/merchantOrder_lotteryId_tv" android:text="彩票账号:" style="@style/pluginNormalText" />
+                        <EditText android:textSize="16.0sp" android:id="@id/merchantOrder_lotteryId_edit" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_marginLeft="10.0dip" android:text="\ 235463787436" android:hint="输入彩票账户" android:maxLength="12" android:layout_toRightOf="@id/merchantOrder_lotteryId_tv" />
+                        <TextView android:id="@id/merchantOrder_lotteryId_showTv" android:visibility="gone" android:layout_toRightOf="@id/merchantOrder_lotteryId_edit" style="@style/pluginNormalText2" />
+                        <ImageView style="@style/activeLineStyle" />
+                    </RelativeLayout>
+                    <RelativeLayout style="@style/pluginNormalLayout">
+                        <TextView android:id="@id/merchantOrder_orderUserName_tv" android:text="姓        名:" style="@style/pluginNormalText" />
+                        <EditText android:textSize="16.0sp" android:id="@id/merchantOrder_orderUserName_edit" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_marginLeft="10.0dip" android:hint="输入姓名" android:layout_toRightOf="@id/merchantOrder_orderUserName_tv" />
+                        <TextView android:id="@id/merchantOrder_orderUserName_showTv" android:visibility="gone" android:layout_toRightOf="@id/merchantOrder_orderUserName_tv" style="@style/pluginNormalText2" />
+                        <ImageView style="@style/activeLineStyle" />
+                    </RelativeLayout>
+                    <RelativeLayout style="@style/pluginNormalLayout">
+                        <TextView android:id="@id/merchantOrder_orderIdNum_tv" android:text="证件号码:" style="@style/pluginNormalText" />
+                        <EditText android:textSize="16.0sp" android:id="@id/merchantOrder_orderIdNum_edit" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_marginLeft="10.0dip" android:hint="输入身份证号码" android:maxLength="18" android:digits="0123456789xX" android:layout_toRightOf="@id/merchantOrder_orderIdNum_tv" />
+                        <TextView android:id="@id/merchantOrder_orderIdNum_showTv" android:visibility="gone" android:layout_toRightOf="@id/merchantOrder_orderIdNum_tv" style="@style/pluginNormalText2" />
+                        <ImageView style="@style/activeLineStyle" />
+                    </RelativeLayout>
+                    <RelativeLayout style="@style/pluginNormalLayout">
+                        <TextView android:id="@id/merchantOrder_orderPan_tv" android:text="银行卡号:" style="@style/pluginNormalText" />
+                        <EditText android:textSize="16.0sp" android:id="@id/merchantOrder_orderPan_edit" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_marginLeft="10.0dip" android:hint="输入银行卡号" android:layout_toRightOf="@id/merchantOrder_orderPan_tv" />
+                        <TextView android:id="@id/merchantOrder_orderPan_showTv" android:visibility="gone" android:layout_toRightOf="@id/merchantOrder_orderPan_tv" style="@style/pluginNormalText2" />
+                        <ImageView style="@style/activeLineStyle" />
+                    </RelativeLayout>
+                </LinearLayout>
+                <LinearLayout android:orientation="vertical" android:id="@id/merchantAirTicketLayout" android:visibility="gone" android:layout_width="fill_parent" android:layout_height="wrap_content">
+                    <RelativeLayout style="@style/pluginNormalLayout">
+                        <TextView android:id="@id/merchantOrder_orderBenifitName_tv" android:text="受  益  人:" style="@style/pluginNormalText" />
+                        <EditText android:textSize="16.0sp" android:id="@id/merchantOrder_orderBenifitName_edit" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_marginLeft="10.0dip" android:hint="受益人" android:layout_toRightOf="@id/merchantOrder_orderBenifitName_tv" />
+                        <TextView android:id="@id/merchantOrder_orderBenifitName_showTv" android:visibility="gone" android:layout_toRightOf="@id/merchantOrder_orderBenifitName_tv" style="@style/pluginNormalText2" />
+                        <ImageView style="@style/activeLineStyle" />
+                    </RelativeLayout>
+                </LinearLayout>
+                <RelativeLayout style="@style/pluginNormalLayout">
+                    <TextView android:id="@id/merchantOrder_mobileNum_tv" android:text="手机号码:" style="@style/pluginNormalText" />
+                    <EditText android:textSize="16.0sp" android:id="@id/merchantOrder_mobileNum_edit" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_marginLeft="10.0dip" android:hint="输入手机号码" android:maxLength="11" android:layout_toRightOf="@id/merchantOrder_mobileNum_tv" android:inputType="phone" />
+                    <TextView android:id="@id/merchantOrder_mobileNum_showTv" android:visibility="gone" android:layout_toRightOf="@id/merchantOrder_mobileNum_edit" style="@style/pluginNormalText2" />
+                    <ImageView style="@style/activeLineStyle" />
+                </RelativeLayout>
+                <RelativeLayout style="@style/pluginNormalLayout">
+                    <TextView android:id="@id/merchantOrder_orderAmt_tv" android:text="@string/order_detail_orderAmt" style="@style/pluginNormalText" />
+                    <EditText android:textSize="16.0sp" android:id="@id/merchantOrder_orderAmt_edit" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_marginLeft="10.0dip" android:hint="输入订单金额" android:layout_toRightOf="@id/merchantOrder_orderAmt_tv" android:inputType="numberDecimal" />
+                    <TextView android:id="@id/merchantOrder_orderAmt_showTv" android:visibility="gone" android:layout_toRightOf="@id/merchantOrder_orderAmt_tv" style="@style/pluginNormalText2" />
+                    <ImageView style="@style/activeLineStyle" />
+                </RelativeLayout>
+                <RelativeLayout style="@style/pluginNormalLayout">
+                    <TextView android:id="@id/merchantOrder_orderTime_tv" android:text="@string/order_detail_orderTime" style="@style/pluginNormalText" />
+                    <TextView android:id="@id/merchantOrder_orderTime_edit" android:layout_toRightOf="@id/merchantOrder_orderTime_tv" style="@style/pluginNormalText2" />
+                    <ImageView style="@style/activeLineStyle" />
+                </RelativeLayout>
+                <RelativeLayout style="@style/pluginNormalLayout">
+                    <TextView android:id="@id/merchantOrder_productDesc_tv" android:text="@string/order_detail_description" style="@style/pluginNormalText" />
+                    <TextView android:id="@id/merchantOrder_productDesc_edit" android:layout_toRightOf="@id/merchantOrder_productDesc_tv" style="@style/pluginNormalText2" />
+                    <ImageView style="@style/activeLineStyle" />
+                </RelativeLayout>
+            </LinearLayout>
+            <LinearLayout android:gravity="center" android:id="@id/submitButtonLayout" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="20.0dip">
+                <Button android:id="@id/bt_submit_order" android:text="提交订单" style="@style/pluginButtonSingle" />
+            </LinearLayout>
+            <LinearLayout android:gravity="center" android:id="@id/payButtonLayout" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="20.0dip">
+                <Button android:id="@id/bt_pay_order" android:text="支     付" style="@style/pluginButtonSingle" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

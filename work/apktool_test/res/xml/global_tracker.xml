@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="ga_sessionTimeout">300</integer>
+    <bool name="ga_autoActivityTracking">true</bool>
+    <string name="ga_trackingId">UA-52563929-2</string>
+    <screenName name="com.easou.game.sghhr.common.BaseLoginActivity">StartActivity</screenName>
+    <screenName name="com.easou.game.sghhr.splash.SplashBaseActivity">UpdateActivity</screenName>
+    <screenName name="com.fanting.sghhr.zh.LoginCenterActivity">LoginActivity</screenName>
+    <screenName name="com.easou.game.ldsg.GameEntryActivity">GameActivity</screenName>
+</resources>

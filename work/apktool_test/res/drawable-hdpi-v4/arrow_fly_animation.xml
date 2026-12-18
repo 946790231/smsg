@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animation-list
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:duration="55" android:drawable="@drawable/arrow1" />
+    <item android:duration="55" android:drawable="@drawable/arrow2" />
+    <item android:duration="55" android:drawable="@drawable/arrow3" />
+    <item android:duration="55" android:drawable="@drawable/arrow4" />
+    <item android:duration="55" android:drawable="@drawable/arrow5" />
+    <item android:duration="55" android:drawable="@drawable/arrow6" />
+    <item android:duration="55" android:drawable="@drawable/arrow7" />
+    <item android:duration="55" android:drawable="@drawable/arrow8" />
+    <item android:duration="55" android:drawable="@drawable/arrow9" />
+    <item android:duration="55" android:drawable="@drawable/arrow10" />
+    <item android:duration="55" android:drawable="@drawable/arrow11" />
+    <item android:duration="55" android:drawable="@drawable/arrow12" />
+</animation-list>
