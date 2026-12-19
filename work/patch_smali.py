@@ -124,4 +124,79 @@ if needle3 not in s2:
     sys.exit(1)
 s2 = s2.replace(needle3, repl3, 1)
 open(p2, 'w', encoding='utf-8').write(s2)
+
+# 5) SpHelper.isUpdated(): use APK lastUpdateTime instead of versionCode so
+#    reinstalling a same-version APK also refreshes files/script (keeps gm_save.json).
+p3 = os.path.join(dst, 'com/easou/game/sghhr/SpHelper.smali')
+s3 = open(p3, encoding='utf-8').read()
+start3 = s3.find('.method public static isUpdated()Z')
+end3 = s3.find('.end method', start3)
+if start3 < 0 or end3 < 0:
+    print('ERROR: SpHelper.isUpdated() not found')
+    sys.exit(1)
+end3 += len('.end method')
+new_is_updated = """.method public static isUpdated()Z
+    .registers 10
+
+    sget-object v0, Lcom/easou/game/sghhr/SpHelper;->context:Landroid/content/Context;
+
+    const-string v1, "EASOU_PREFERENCES"
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+
+    move-result-object v3
+
+    const-string v1, "APK_UPDATE_TIME"
+
+    const-wide/16 v4, 0x0
+
+    invoke-interface {v3, v1, v4, v5}, Landroid/content/SharedPreferences;->getLong(Ljava/lang/String;J)J
+
+    move-result-wide v4
+
+    invoke-virtual {v0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+
+    move-result-object v8
+
+    invoke-virtual {v0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+
+    move-result-object v9
+
+    invoke-virtual {v8, v9, v2}, Landroid/content/pm/PackageManager;->getPackageInfo(Ljava/lang/String;I)Landroid/content/pm/PackageInfo;
+
+    move-result-object v9
+
+    iget-wide v6, v9, Landroid/content/pm/PackageInfo;->lastUpdateTime:J
+
+    invoke-interface {v3}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    const-string v1, "APK_UPDATE_TIME"
+
+    invoke-interface {v0, v1, v6, v7}, Landroid/content/SharedPreferences$Editor;->putLong(Ljava/lang/String;J)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->commit()Z
+
+    cmp-long v0, v4, v6
+
+    if-eqz v0, :cond_same
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :cond_same
+
+    const/4 v0, 0x0
+
+    return v0
+.end method"""
+s3 = s3[:start3] + new_is_updated + s3[end3:]
+open(p3, 'w', encoding='utf-8').write(s3)
+
 print('patched ok')

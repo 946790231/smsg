@@ -53,14 +53,14 @@ function MainMenuUIPanel:Create(para)
 		{y=34,x=205,isShowTip=true,n='1.main_menu/manu_item_task_normal.png',p='1.main_menu/manu_item_task_pressed.png',func=function() self:ChangeCenter("TaskPanel") BtnSoundEffect()end},
 		{y=37,x=280,isShowTip=true,n='1.main_menu/menu_item_inn_normal.png',p='1.main_menu/menu_item_inn_pressed.png',func=function() self:ChangeCenter("TavernPanel") SoundEffect.playSoundEffect("inn")end},
 		
-		{y=36,x=360,isShowTip=true,n='1.main_menu/menu_item_pk_normal.png',p='1.main_menu/menu_item_pk_pressed.png',func=function() self:ChangeCenter("PKEntranceUIPanel") BtnSoundEffect()end},
-		{y=37,x=440,isShowTip=true,n='1.main_menu/menu_item_faction_normal.png',p='1.main_menu/menu_item_faction_pressed.png',func=function() self:ChangeCenter("FactionUIPanel") BtnSoundEffect()end},
+		{y=37,x=360,isShowTip=false,n='1.main_menu/menu_item_soul_normal.png',p='1.main_menu/menu_item_soul__pressed.png',func=function() self:ChangeCenter("HeroSoulOutPutUIPanel") BtnSoundEffect()end},
+		{y=36,x=440,isShowTip=true,n='1.main_menu/menu_item_pk_normal.png',p='1.main_menu/menu_item_pk_pressed.png',func=function() self:ChangeCenter("PKEntranceUIPanel") BtnSoundEffect()end},
+		{y=37,x=520,isShowTip=true,n='1.main_menu/menu_item_faction_normal.png',p='1.main_menu/menu_item_faction_pressed.png',func=function() self:ChangeCenter("FactionUIPanel") BtnSoundEffect()end},
 		-- {y=35,x=440,isShowTip=true,n='1.main_menu/menu_item_email_normal.png',p='1.main_menu/menu_item_email_pressed.png',func=function() self:ChangeCenter("EmailSystemUIPanel") BtnSoundEffect()end},
-		{y=35,x=520,isShowTip=true,n='1.main_menu/menu_item_email_normal.png',p='1.main_menu/menu_item_email_pressed.png',func=function() getMailList() BtnSoundEffect()end},
+		{y=35,x=600,isShowTip=true,n='1.main_menu/menu_item_email_normal.png',p='1.main_menu/menu_item_email_pressed.png',func=function() getMailList() BtnSoundEffect()end},
 		
-		{y=35,x=600,isShowTip=false,n='1.main_menu/manu_item_rank_normal.png',p='1.main_menu/manu_item_rank_pressed.png',func=function() self:ChangeCenter("TopRankUIPanel") BtnSoundEffect()end},
-		{y=37,x=680,isShowTip=false,n='1.main_menu/menu_item_help_normal.png',p='1.main_menu/menu_item_help_pressed.png',func=function() self:ChangeCenter("HelpUIPanel") BtnSoundEffect()end},
-		{y=37,x=760,isShowTip=false,n='1.main_menu/menu_item_soul_normal.png',p='1.main_menu/menu_item_soul__pressed.png',func=function() self:ChangeCenter("HeroSoulOutPutUIPanel") BtnSoundEffect()end},
+		{y=35,x=680,isShowTip=false,n='1.main_menu/manu_item_rank_normal.png',p='1.main_menu/manu_item_rank_pressed.png',func=function() self:ChangeCenter("TopRankUIPanel") BtnSoundEffect()end},
+		{y=37,x=760,isShowTip=false,n='1.main_menu/menu_item_help_normal.png',p='1.main_menu/menu_item_help_pressed.png',func=function() self:ChangeCenter("HelpUIPanel") BtnSoundEffect()end},
 		
 	}
 	panel.home_btn_btn.item:registerScriptTapHandler(function() self:ChangeCenter("HomePanel") BtnSoundEffect() end)
@@ -220,7 +220,7 @@ function MainMenuUIPanel:Create(para)
         x = x - sx
         
         if isScrollToRight then
-            x = x + item_width*(#self.btnCc-6)
+            x = x + item_width*(#self.btnCc-5)
         end
         
         for i=1,#self.btnCc do
