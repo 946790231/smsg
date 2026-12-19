@@ -42,6 +42,16 @@ public class TaskTest {
         return c.payloads.isEmpty() ? null : c.payloads.get(0);
     }
 
+    static JSONObject findHeroInState(JSONObject st, String uhid) {
+        JSONArray arr = st.optJSONArray("hls");
+        if (arr == null) return null;
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject h = arr.optJSONObject(i);
+            if (h != null && uhid.equals(String.valueOf(h.opt("uhid")))) return h;
+        }
+        return null;
+    }
+
     static JSONObject find(JSONArray arr, int tid) {
         if (arr == null) return null;
         for (int i = 0; i < arr.length(); i++) {
@@ -322,6 +332,7 @@ public class TaskTest {
                 "pushed full state contains updated task window");
 
         // 12. equipment upgrade returns full eq view and pushes updated level
+        st3.getJSONObject("uinfo").put("lv", 100);
         JSONObject eqsStatic = LocalServer.STATIC.optJSONObject("equipments");
         int seid = 0, etype = 1;
         JSONObject se = null;
@@ -478,6 +489,270 @@ public class TaskTest {
         check(mdt != null && mdt.optJSONObject("eq").optInt("elv", 0) == 20,
                 "Equipment.merge keeps level 20 after advancement");
         check(toolCount(st3, 11005) == 0, "Equipment.merge consumes 10 绿色武魂");
+
+        // 16. 校场教头/神级经验卡专用吞噬经验（预览与结算一致）
+        st3.getJSONObject("uinfo").put("lv", 100);
+        JSONObject target = new JSONObject();
+        target.put("uhid", "800001"); target.put("shid", 1387); target.put("lv", 1); target.put("exp", 0);
+        target.put("hp", 1000); target.put("pha", 100); target.put("phd", 50); target.put("pos", 0); target.put("stage", 0);
+        int[] instructorShids = {681, 894, 895, 1447, 1448, 1450, 99999};
+        int[] instructorExp = {5000, 10000, 20000, 50000, 100000, 200000, 100000000};
+        JSONArray hls16 = new JSONArray();
+        hls16.put(target);
+        JSONArray foodObjs = new JSONArray();
+        JSONArray foodIds = new JSONArray();
+        for (int i = 0; i < instructorShids.length; i++) {
+            JSONObject f = new JSONObject();
+            f.put("uhid", String.valueOf(800002 + i));
+            f.put("shid", instructorShids[i]); f.put("lv", 1); f.put("exp", 0);
+            f.put("hp", 100); f.put("pha", 10); f.put("phd", 10); f.put("pos", 0); f.put("stage", 0);
+            hls16.put(f); foodObjs.put(f); foodIds.put(String.valueOf(800002 + i));
+        }
+        JSONObject env = new JSONObject();
+        env.put("dt", new JSONObject().put("hls", foodObjs));
+        LocalServerExt.normalizeOutgoing(env);
+        for (int i = 0; i < instructorShids.length; i++) {
+            int got = env.optJSONObject("dt").optJSONArray("hls").optJSONObject(i).optInt("dexp", -1);
+            check(got == instructorExp[i], "instructor shid " + instructorShids[i] + " dexp=" + instructorExp[i] + " got=" + got);
+        }
+        st3.put("hls", hls16);
+        st3.getJSONObject("uinfo").put("co", 100000L);
+        JSONObject preReq = new JSONObject();
+        preReq.put("uhid", "800001");
+        JSONArray twoFoods = new JSONArray(); twoFoods.put("800002"); twoFoods.put("800003");
+        preReq.put("uhids", twoFoods);
+        c3.payloads.clear();
+        LocalServerExt.handle(c3, "Hero.devourPre", 6, preReq);
+        JSONObject preRsp = c3.payloads.isEmpty() ? null : c3.payloads.get(0);
+        JSONObject preHero = preRsp == null || preRsp.optJSONObject("dt") == null ? null : preRsp.optJSONObject("dt").optJSONObject("hero");
+        check(preRsp != null && preRsp.optInt("rc", -1) == 1000 && preHero != null, "Hero.devourPre succeeds");
+        check(preHero != null && preHero.optLong("exp", 0) == 15000L, "devour preview white+green = 5000+10000 = 15000 exp");
+        check(preHero != null && preHero.optInt("lv", 0) > 1, "devour preview levels up target hero");
+        check(preRsp != null && preRsp.optJSONObject("dt").optInt("co", -1) == 400, "devour preview silver cost = 2*200");
+        JSONObject devReq = new JSONObject();
+        devReq.put("uhid", "800001");
+        devReq.put("uhids", twoFoods);
+        c3.payloads.clear();
+        LocalServerExt.handle(c3, "Hero.devour", 7, devReq);
+        JSONObject devRsp = c3.payloads.isEmpty() ? null : c3.payloads.get(0);
+        JSONObject devHero = devRsp == null || devRsp.optJSONObject("dt") == null ? null : devRsp.optJSONObject("dt").optJSONObject("hero");
+        check(devRsp != null && devRsp.optInt("rc", -1) == 1000, "Hero.devour succeeds");
+        check(devHero != null && devHero.optLong("exp", 0) == 15000L, "devour actual gives 15000 exp from white+green instructors");
+        check(st3.getJSONObject("uinfo").optLong("co", 0) == 100000L - 400L, "devour deducts 400 silver");
+        check(findHeroInState(st3, "800002") == null && findHeroInState(st3, "800003") == null,
+                "devour removes consumed instructor cards");
+        check(findHeroInState(st3, "800001") != null, "devour keeps target hero");
+
+        // 17. 布阵位置保存并在后续请求/重登中保持
+        JSONArray hls17 = st3.getJSONArray("hls");
+        JSONObject ha = new JSONObject(); ha.put("uhid", "111"); ha.put("shid", 1); ha.put("lv", 1); ha.put("exp", 0); ha.put("hp", 1000); ha.put("pha", 100); ha.put("phd", 50); ha.put("pos", 0); hls17.put(ha);
+        JSONObject hb = new JSONObject(); hb.put("uhid", "222"); hb.put("shid", 1); hb.put("lv", 1); hb.put("exp", 0); hb.put("hp", 1000); hb.put("pha", 100); hb.put("phd", 50); hb.put("pos", 0); hls17.put(hb);
+        JSONObject hc = new JSONObject(); hc.put("uhid", "333"); hc.put("shid", 1); hc.put("lv", 1); hc.put("exp", 0); hc.put("hp", 1000); hc.put("pha", 100); hc.put("phd", 50); hc.put("pos", 0); hls17.put(hc);
+        JSONObject amendMsg = new JSONObject();
+        amendMsg.put("act", "Embattle.amend");
+        amendMsg.put("reqId", 8);
+        JSONObject amendDt = new JSONObject();
+        amendDt.put("p1", "222"); amendDt.put("p2", "111"); amendDt.put("p3", "333");
+        amendMsg.put("dt", amendDt);
+        c3.payloads.clear();
+        LocalServerExt.beforeHandle(c3, amendMsg);
+        check(findHeroInState(st3, "222").optInt("pos", 0) == 1
+                        && findHeroInState(st3, "111").optInt("pos", 0) == 2
+                        && findHeroInState(st3, "333").optInt("pos", 0) == 3,
+                "Embattle.amend saves hero positions (p1/p2/p3)");
+        before(c3, "System.getTime");
+        check(findHeroInState(st3, "222").optInt("pos", 0) == 1
+                        && findHeroInState(st3, "111").optInt("pos", 0) == 2
+                        && findHeroInState(st3, "333").optInt("pos", 0) == 3,
+                "hero positions remain after normal migrate cycle (next stage)");
+        // 旧存档：只有 lineup 没有写入 pos 时迁移一次
+        st3.remove("embattle_ver");
+        JSONObject oldLine = new JSONObject(); oldLine.put("1", "333"); oldLine.put("2", "222");
+        st3.put("lineup", oldLine);
+        findHeroInState(st3, "222").put("pos", 0);
+        findHeroInState(st3, "111").put("pos", 0);
+        findHeroInState(st3, "333").put("pos", 0);
+        before(c3, "System.getTime");
+        check(findHeroInState(st3, "333").optInt("pos", 0) == 1 && findHeroInState(st3, "222").optInt("pos", 0) == 2
+                        && findHeroInState(st3, "111").optInt("pos", 0) == 0,
+                "old save lineup is applied to hero positions on migration");
+
+        // 18. 军医职业只治疗己方，普攻治疗血量最低己方，不对敌方造成伤害
+        java.util.List<LocalServer.Unit> atkUnits = new java.util.ArrayList<LocalServer.Unit>();
+        atkUnits.add(new LocalServer.Unit("a1", 125, "貂蝉", 60, 5000, 500, 510)); // 医者
+        atkUnits.add(new LocalServer.Unit("a2", 1, "刘备", 60, 1000, 100, 10000));
+        java.util.List<LocalServer.Unit> defUnits = new java.util.ArrayList<LocalServer.Unit>();
+        defUnits.add(new LocalServer.Unit("d2", 923, "稻草人", 10, 200000, 160, 10000));
+        JSONObject sim = LocalServerExt.simulateBattle(atkUnits, defUnits);
+        JSONArray rpAtl = sim.optJSONObject("rp").optJSONArray("atl");
+        int medicActions = 0, medicHealOnLowest = 0, medicDamage = 0, badAnim = 0, normalHealAnim = 0;
+        for (int i = 0; i < rpAtl.length(); i++) {
+            JSONArray act = rpAtl.optJSONArray(i);
+            if (act == null) continue;
+            JSONArray atkInfo = act.optJSONArray(0);
+            if (atkInfo == null || !"a1".equals(atkInfo.optString(0, ""))) continue;
+            medicActions++;
+            int skillId = atkInfo.optInt(2, 0);
+            if (skillId == 10002) normalHealAnim++;
+            JSONArray defs = act.optJSONArray(1);
+            // 不能是 "0" 哨兵（会跳过医者出手动画），且只能指向己方存活目标
+            if (defs == null || defs.length() == 0 || "0".equals(defs.optJSONArray(0).optString(0, ""))
+                    || !defs.optJSONArray(0).optString(0, "").startsWith("a")
+                    || defs.optJSONArray(0).optInt(1, 0) != 1) badAnim++;
+            JSONArray buffs = act.optJSONArray(2);
+            if (buffs != null) {
+                for (int b = 0; b < buffs.length(); b++) {
+                    JSONArray bf = buffs.optJSONArray(b);
+                    if (bf == null) continue;
+                    String tpos = bf.optString(0, "");
+                    int delta = bf.optInt(1, 0);
+                    if (bf.optInt(2, 0) == 184 && delta < 0) medicDamage++;
+                    if (tpos.startsWith("d") && delta != 0) medicDamage++;
+                    if ("a2".equals(tpos) && delta > 0) medicHealOnLowest++;
+                }
+            }
+        }
+        check(medicActions > 0, "medic acted in simulated battle");
+        check(badAnim == 0, "medic actions target allies (no sentinel) so attack animation plays");
+        check(normalHealAnim > 0, "medic normal action uses skill 10002 (医者普通攻击 animation)");
+        check(medicDamage == 0, "medic never deals damage to any unit");
+        check(medicHealOnLowest > 0, "medic heal targets lowest-hp ally a2");
+
+        // 19. 人物等级不能超过主公等级
+        st3.getJSONObject("uinfo").put("lv", 5);
+        JSONObject capTarget = new JSONObject();
+        capTarget.put("uhid", "810001"); capTarget.put("shid", 1); capTarget.put("lv", 1); capTarget.put("exp", 0);
+        capTarget.put("hp", 1000); capTarget.put("pha", 100); capTarget.put("phd", 50); capTarget.put("pos", 0); capTarget.put("stage", 0);
+        st3.getJSONArray("hls").put(capTarget);
+        JSONObject godFood = new JSONObject();
+        godFood.put("uhid", "810002"); godFood.put("shid", 99999); godFood.put("lv", 1); godFood.put("exp", 0);
+        godFood.put("hp", 100); godFood.put("pha", 10); godFood.put("phd", 10); godFood.put("pos", 0); godFood.put("stage", 0);
+        st3.getJSONArray("hls").put(godFood);
+        JSONObject capReq = new JSONObject();
+        capReq.put("uhid", "810001");
+        JSONArray capFoods = new JSONArray(); capFoods.put("810002");
+        capReq.put("uhids", capFoods);
+        c3.payloads.clear();
+        LocalServerExt.handle(c3, "Hero.devourPre", 9, capReq);
+        JSONObject capDt = c3.payloads.isEmpty() ? null : c3.payloads.get(0).optJSONObject("dt");
+        JSONObject capHero = capDt == null ? null : capDt.optJSONObject("hero");
+        check(capHero != null && capHero.optInt("lv", 0) == 5, "hero level capped by player level (5)");
+        c3.payloads.clear();
+        LocalServerExt.handle(c3, "Hero.devour", 10, capReq);
+        JSONObject capDevDt = c3.payloads.isEmpty() ? null : c3.payloads.get(0).optJSONObject("dt");
+        check(capDevDt != null && capDevDt.optJSONObject("hero") != null
+                        && capDevDt.optJSONObject("hero").optInt("lv", 0) == 5,
+                "actual devour level also capped by player level (5)");
+
+        // 20. 装备强化不能超过主公等级
+        st3.getJSONObject("uinfo").put("lv", 9);
+        st3.getJSONObject("uinfo").put("co", 1000000L);
+        JSONObject ceq = new JSONObject();
+        ceq.put("uhid", ""); ceq.put("ueid", 90003L); ceq.put("seid", 101001); ceq.put("etype", 1);
+        ceq.put("elv", 8); ceq.put("pha", 300); ceq.put("phd", 150); ceq.put("life", 1500); ceq.put("pric", 5000);
+        JSONObject cuep = new JSONObject(); cuep.put("pha", 0); cuep.put("phd", 0); cuep.put("life", 0);
+        ceq.put("uep", cuep); ceq.put("st", 1);
+        st3.getJSONArray("eqs").put(ceq);
+        c3.payloads.clear();
+        LocalServerExt.handle(c3, "Equipment.autoUpgrade", 11, req("ueid", 90003L));
+        JSONObject cr = c3.payloads.isEmpty() ? null : c3.payloads.get(0);
+        JSONObject ceqAfter = null; for (int i = 0; i < st3.getJSONArray("eqs").length(); i++) {
+            JSONObject e = st3.getJSONArray("eqs").optJSONObject(i);
+            if (e != null && e.optLong("ueid", 0) == 90003L) ceqAfter = e;
+        }
+        check(cr != null && cr.optInt("rc", -1) == 1000 && ceqAfter != null && ceqAfter.optInt("elv", 0) == 9,
+                "autoUpgrade stops at player level 9");
+        c3.payloads.clear();
+        LocalServerExt.handle(c3, "Equipment.upgrade", 12, req("ueid", 90003L));
+        JSONObject up9 = c3.payloads.isEmpty() ? null : c3.payloads.get(0);
+        check(up9 != null && up9.optInt("rc", -1) == 2003, "single upgrade at player level cap returns 2003");
+        c3.payloads.clear();
+        LocalServerExt.handle(c3, "Equipment.upgradePre", 13, req("ueid", 90003L));
+        JSONObject pre9 = c3.payloads.isEmpty() ? null : c3.payloads.get(0);
+        check(pre9 != null && pre9.optJSONObject("dt") != null && pre9.optJSONObject("dt").optInt("st", 0) == -2,
+                "upgradePre reports capped status at player level");
+
+        // 21. 活动副本敌人按关卡等级与难度档位配置（劫富济贫 / 逐鹿群雄 / 百鬼夜行 / 鬼神乱斗）
+        java.lang.reflect.Method mUnitCtor = LocalServerExt.class.getDeclaredMethod("newUnitCtor");
+        mUnitCtor.setAccessible(true);
+        java.lang.reflect.Constructor unitCtor = (java.lang.reflect.Constructor) mUnitCtor.invoke(null);
+        java.lang.reflect.Method mBuildActivity = LocalServerExt.class.getDeclaredMethod(
+                "buildActivityDefenderUnits", JSONObject.class, java.lang.reflect.Constructor.class);
+        mBuildActivity.setAccessible(true);
+        JSONObject forcesDic = LocalServer.STATIC.getJSONObject("forces");
+        JSONObject heroesDic = LocalServer.STATIC.getJSONObject("heroes");
+
+        int[] jfIds = {30101, 30102, 30103, 30104, 30105};
+        int[] jfLv = {13, 23, 33, 43, 53};
+        int[] jfCnt = {2, 3, 4, 5, 6};
+        int[] jfColor = {-1, -1, -1, -1, -1};
+        int prevHp = 0, prevAtk = 0, prevTotalHp = 0;
+        boolean jfOk = true, jfNameOk = true, jfColorOk = true, jfStatOk = true;
+        for (int i = 0; i < jfIds.length; i++) {
+            JSONObject f = forcesDic.optJSONObject(String.valueOf(jfIds[i]));
+            java.util.List<?> def = (java.util.List<?>) mBuildActivity.invoke(null, f, unitCtor);
+            LocalServer.Unit u0 = (LocalServer.Unit) def.get(0);
+            int totalHp = 0;
+            for (int k = 0; k < def.size(); k++) totalHp += ((LocalServer.Unit) def.get(k)).maxhp;
+            JSONObject sh = heroesDic.optJSONObject(String.valueOf(u0.shid));
+            int color = sh == null ? -1 : sh.optInt("color", -1);
+            jfColor[i] = color;
+            if (def.size() != jfCnt[i]) jfOk = false;
+            if (u0.lv != jfLv[i]) jfOk = false;
+            if (!"大财主".equals(u0.name)) jfNameOk = false;
+            if (i > 0 && color <= jfColor[i - 1]) jfColorOk = false;
+            if (prevHp > 0 && (u0.maxhp <= prevHp || u0.atk <= prevAtk || totalHp <= prevTotalHp)) jfStatOk = false;
+            prevHp = u0.maxhp; prevAtk = u0.atk; prevTotalHp = totalHp;
+        }
+        check(jfOk, "劫富济贫 5 档难度等级/数量递增 (13/23/33/43/53, 2~6 人)");
+        check(jfNameOk, "劫富济贫敌人为对应主题卡（大财主）");
+        check(jfColorOk, "劫富济贫敌人品质随难度递增");
+        check(jfStatOk, "劫富济贫敌人血量/攻击/总血量随难度递增");
+
+        int[] zlIds = {30301, 30302, 30303, 30304};
+        int[] zlLv = {17, 27, 37, 47};
+        boolean zlOk = true, zlStat = true;
+        prevHp = 0; prevAtk = 0; prevTotalHp = 0;
+        for (int i = 0; i < zlIds.length; i++) {
+            JSONObject f = forcesDic.optJSONObject(String.valueOf(zlIds[i]));
+            java.util.List<?> def = (java.util.List<?>) mBuildActivity.invoke(null, f, unitCtor);
+            LocalServer.Unit u0 = (LocalServer.Unit) def.get(0);
+            int totalHp = 0;
+            for (int k = 0; k < def.size(); k++) totalHp += ((LocalServer.Unit) def.get(k)).maxhp;
+            if (u0.lv != zlLv[i] || def.size() != 2 + i || u0.shid == 661) zlOk = false;
+            if (prevHp > 0 && (u0.maxhp <= prevHp || u0.atk <= prevAtk || totalHp <= prevTotalHp)) zlStat = false;
+            prevHp = u0.maxhp; prevAtk = u0.atk; prevTotalHp = totalHp;
+        }
+        check(zlOk, "逐鹿群雄 4 档难度使用匹配品质英雄且等级递增");
+        check(zlStat, "逐鹿群雄敌人属性随难度递增");
+
+        int[] bhIds = {310051, 310052, 310053};
+        int[] bhLv = {31, 91, 150};
+        int[] bhColor = {1, 3, 5};
+        boolean bhOk = true;
+        for (int i = 0; i < bhIds.length; i++) {
+            JSONObject f = forcesDic.optJSONObject(String.valueOf(bhIds[i]));
+            java.util.List<?> def = (java.util.List<?>) mBuildActivity.invoke(null, f, unitCtor);
+            LocalServer.Unit u0 = (LocalServer.Unit) def.get(0);
+            JSONObject sh = heroesDic.optJSONObject(String.valueOf(u0.shid));
+            int color = sh == null ? -1 : sh.optInt("color", -1);
+            if (u0.lv != bhLv[i] || def.size() != 2 + i || color != bhColor[i]) bhOk = false;
+        }
+        check(bhOk, "百鬼夜行 3 档按 1~180 级分区并匹配 1/3/5 品质");
+
+        int[] gsIds = {310111, 310112, 310113, 310114};
+        int[] gsLv = {93, 118, 143, 168};
+        int[] gsColor = {5, 6, 7, 7};
+        boolean gsOk = true;
+        for (int i = 0; i < gsIds.length; i++) {
+            JSONObject f = forcesDic.optJSONObject(String.valueOf(gsIds[i]));
+            java.util.List<?> def = (java.util.List<?>) mBuildActivity.invoke(null, f, unitCtor);
+            LocalServer.Unit u0 = (LocalServer.Unit) def.get(0);
+            JSONObject sh = heroesDic.optJSONObject(String.valueOf(u0.shid));
+            int color = sh == null ? -1 : sh.optInt("color", -1);
+            if (u0.lv != gsLv[i] || def.size() != 2 + i || color != gsColor[i]) gsOk = false;
+        }
+        check(gsOk, "鬼神乱斗 4 档按 80~180 级分区并匹配 5/6/7/7 高品质卡");
 
         System.out.println("RESULT pass=" + pass + " fail=" + fail);
         if (fail > 0) System.exit(1);
