@@ -1,0 +1,51 @@
+function HeroSoulUIPanelData()
+	local spriteList={
+		{offset={y=-20,x=0,},comment='背景',hide=0,name='pic_bg',pic='common/pop_setting_bg.png',},
+		{offset={y=230,x=0,},name='label_tavern',comment='武魂',pic='heroSoul/title_txt.png',},
+		{offset={y=170,x=1,},comment='tab',pic='common/page_bottom_bg.png',name='tab',hide=0,},
+		{offset={y=169,x=-139,},name='menu_lianhun',comment='炼魂标签',btn={p='heroSoul/lianhun_on.png',d='heroSoul/lianhun.png',n='heroSoul/lianhun.png',},pic='',},
+		{offset={y=169,x=5,},name='menu_herosoul',comment='武魂标签',btn={p='heroSoul/herosoul_on.png',d='heroSoul/herosoul_on.png',n='heroSoul/herosoul_on.png',},pic='',},
+		{offset={y=169,x=150,},name='menu_bag',comment='背包标签',btn={p='heroSoul/bag_on.png',d='heroSoul/bag.png',n='heroSoul/bag.png',},pic='',},
+		{offset={y=237,x=-167,},name='btn_back',comment='返回按钮',btn={p='common/button140_pressed.png',d='common/button140_normal.png',n='common/button140_normal.png',},pic='common/back_txt.png',},
+		{offset={y=-76,x=0,},comment='武将底',pic='heroSoul/info_bg5.png',name='info_bg3',hide=0,},
+		{offset={y=83,x=0,},comment='武将底',pic='heroSoul/info_bg3.png',name='info_bg1',hide=0,},
+		{offset={y=-127,x=150,},comment='属性底',pic='heroSoul/info_bg4.png',name='info_bg2',hide=0,},
+		{offset={y=84,x=210,},name='arrow_next1',comment='小箭头',pic='1.home/arrow_next.png',},
+		{offset={y=84,x=-208,},comment='小箭头',flip={x=1,},name='arrow_next2',pic='1.home/arrow_next.png',},
+		{offset={y=91,x=-163,},name='head_icon',item=1,comment='英雄头像',pic='common/head_color_0s.png',},
+		{offset={y=6,x=151,},name='property',comment='属性',pic='heroSoul/property.png',},
+		{offset={y=-23,x=113,},name='property1',comment='属性',pic='heroSoul/1.png',},
+		{offset={y=-53,x=113,},name='property2',comment='属性',pic='heroSoul/2.png',},
+		{offset={y=-83,x=113,},name='property3',comment='属性',pic='heroSoul/3.png',},
+		{offset={y=-113,x=113,},name='property4',comment='属性',pic='heroSoul/4.png',},
+		{offset={y=-143,x=113,},name='property5',comment='属性',pic='heroSoul/5.png',},
+		{offset={y=-173,x=113,},name='property6',comment='属性',pic='heroSoul/6.png',},
+		{offset={y=-204,x=113,},name='property7',comment='属性',pic='heroSoul/7.png',},
+		{offset={y=-233,x=113,},name='property8',comment='属性',pic='heroSoul/8.png',},
+		{offset={y=-263,x=113,},name='property9',comment='属性',pic='heroSoul/9.png',},
+		{offset={y=-1,x=-151,},comment='添加',name='add1',btn={p='heroSoul/add.png',d='heroSoul/add.png',n='heroSoul/add.png',},pic='heroSoul/add.png',},
+		{offset={y=-1,x=-75,},comment='添加',name='add2',btn={p='heroSoul/add.png',d='heroSoul/add.png',n='heroSoul/add.png',},pic='heroSoul/add.png',},
+		{offset={y=-1,x=3,},comment='添加',name='add3',btn={p='heroSoul/add.png',d='heroSoul/add.png',n='heroSoul/add.png',},pic='heroSoul/add.png',},
+		{offset={y=-84,x=36,},comment='添加',name='add4',btn={p='heroSoul/add.png',d='heroSoul/add.png',n='heroSoul/add.png',},pic='heroSoul/add.png',},
+		{offset={y=-174,x=36,},comment='添加',name='add5',btn={p='heroSoul/add.png',d='heroSoul/add.png',n='heroSoul/add.png',},pic='heroSoul/add.png',},
+		{offset={y=-240,x=-25,},comment='添加',name='add6',btn={p='heroSoul/add.png',d='heroSoul/add.png',n='heroSoul/add.png',},pic='heroSoul/add.png',},
+		{offset={y=-240,x=-114,},comment='添加',name='add7',btn={p='heroSoul/add.png',d='heroSoul/add.png',n='heroSoul/add.png',},pic='heroSoul/add.png',},
+		{offset={y=-174,x=-187,},comment='添加',name='add8',btn={p='heroSoul/add.png',d='heroSoul/add.png',n='heroSoul/add.png',},pic='heroSoul/add.png',},
+		{offset={y=-84,x=-187,},comment='添加',name='add9',btn={p='heroSoul/add.png',d='heroSoul/add.png',n='heroSoul/add.png',},pic='heroSoul/add.png',},
+	}
+	local txtList={
+		{txt='曹操',name='hero_name',align=1,offset={y=50,x=-165,},item=1,size=14,},
+		{txt='876543',name='value_1',align=0,atlas={fnt='fnt/num16_img.fnt',},offset={y=-24,x=138,},},
+		{txt='656',name='value_2',align=0,atlas={fnt='fnt/num16_img.fnt',},offset={y=-54,x=138,},},
+		{txt='1544',name='value_3',align=0,atlas={fnt='fnt/num16_img.fnt',},offset={y=-83,x=138,},},
+		{txt='11',name='value_4',align=0,atlas={fnt='fnt/num16_img.fnt',},offset={y=-114,x=138,},},
+		{txt='0',name='value_5',align=0,atlas={fnt='fnt/num16_img.fnt',},offset={y=-144,x=138,},},
+		{txt='22222',name='value_6',align=0,atlas={fnt='fnt/num16_img.fnt',},offset={y=-173,x=138,},},
+		{txt='33333',name='value_7',align=0,atlas={fnt='fnt/num16_img.fnt',},offset={y=-204,x=138,},},
+		{txt='4444',name='value_8',align=0,atlas={fnt='fnt/num16_img.fnt',},offset={y=-233,x=138,},},
+		{txt='55555',name='value_9',align=0,atlas={fnt='fnt/num16_img.fnt',},offset={y=-264,x=138,},},
+	}
+	local scroll_info={item_h=90,x=40,view_w=400,y=440,direction=0,view_h=95,item_w=80,}
+	
+	return spriteList,txtList,scroll_info
+end

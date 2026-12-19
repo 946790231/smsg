@@ -754,6 +754,161 @@ public class TaskTest {
         }
         check(gsOk, "鬼神乱斗 4 档按 80~180 级分区并匹配 5/6/7/7 高品质卡");
 
+        // 22. 新客户端基线：80 章 / 160 级 / 武魂 / 商城目录 / 精英增强 / 引导 / 公告 / 登录奖励
+        JSONObject scenesDic = LocalServer.STATIC.getJSONObject("scenes");
+        JSONObject forcesDic2 = LocalServer.STATIC.getJSONObject("forces");
+        JSONObject heroesDic2 = LocalServer.STATIC.getJSONObject("heroes");
+        check(scenesDic.optJSONObject("80") != null && scenesDic.optJSONObject("20080") != null,
+                "new chapters 71~80 and elite 20071~20080 loaded");
+        check(heroesDic2.optJSONObject("1451") != null && heroesDic2.length() == 1404,
+                "base hero table loaded (1404 rows)");
+        check(LocalServer.STATIC.optJSONObject("systemSoul").length() == 361, "systemSoul has 361 rows");
+        check(LocalServer.STATIC.optJSONObject("level_exp").has("160")
+                        && LocalServer.STATIC.optJSONObject("hero_level_exp").has("160"),
+                "user/hero level tables extended to 160");
+        java.lang.reflect.Method mNextNormal = LocalServerExt.class.getDeclaredMethod("nextNormalFid", int.class);
+        mNextNormal.setAccessible(true);
+        java.lang.reflect.Method mNextElite = LocalServerExt.class.getDeclaredMethod("nextEliteFid", int.class);
+        mNextElite.setAccessible(true);
+        check(((Integer) mNextNormal.invoke(null, 7012)).intValue() == 7101
+                        && ((Integer) mNextNormal.invoke(null, 8012)).intValue() == 8012,
+                "story progression reaches chapter 80 and stops at 8012");
+        check(((Integer) mNextElite.invoke(null, 27012)).intValue() == 27101
+                        && ((Integer) mNextElite.invoke(null, 28012)).intValue() == 28012,
+                "elite progression reaches chapter 80 and stops at 28012");
+
+        LocalServer.state = new JSONObject();
+        LocalServer.Client c4 = new LocalServer.Client();
+        JSONObject create4 = new JSONObject();
+        create4.put("act", "User.create");
+        create4.put("reqId", 1);
+        create4.put("dt", req("rn", "基线测试", "sh", 2));
+        LocalServerExt.beforeHandle(c4, create4);
+        JSONObject st4 = LocalServer.state;
+        JSONObject u4 = st4.getJSONObject("uinfo");
+
+        // 23. 商城目录与 VIP 尊享礼包
+        JSONObject ml2 = send(c4, "Mall.getMallList", req("tp", 2));
+        JSONArray vipOffers = ml2 == null || ml2.optJSONObject("dt") == null ? null : ml2.optJSONObject("dt").optJSONArray("ml");
+        boolean vip11 = vipOffers != null && vipOffers.length() == 11;
+        if (vip11) {
+            for (int i = 0; i < vipOffers.length(); i++) {
+                JSONObject o = vipOffers.optJSONObject(i);
+                if (o == null || o.optInt("tid", 0) != 40033 + i || o.optInt("nvl", 0) != i + 1
+                        || o.optInt("svl", 0) != i + 1) { vip11 = false; break; }
+            }
+        }
+        check(vip11, "VIP mall lists 11 VIP1~VIP11 packs with VIP level requirements");
+        JSONObject ml1 = send(c4, "Mall.getMallList", req("tp", 1));
+        JSONArray catalog1 = ml1 == null || ml1.optJSONObject("dt") == null ? null : ml1.optJSONObject("dt").optJSONArray("catalog");
+        check(catalog1 != null && catalog1.length() > 0, "mall list returns catalog rows for base client");
+        u4.put("gd", 100000L);
+        long gdVip0 = u4.optLong("gd", 0);
+        JSONObject buyVip = send(c4, "Mall.buy", req("mid", 40033, "nm", 1, "dc", 100));
+        check(buyVip != null && buyVip.optInt("rc", -1) == 1000 && toolCount(st4, 40033) == 1,
+                "buy VIP1 pack deducts gold and adds pack tool");
+        check(u4.optLong("gd", 0) == gdVip0 - 100, "VIP1 pack costs 100 gold");
+        JSONObject buyVipAgain = send(c4, "Mall.buy", req("mid", 40033, "nm", 1, "dc", 100));
+        check(buyVipAgain != null && buyVipAgain.optInt("rc", -1) == 2006, "VIP pack total limit blocks repeat buy");
+        JSONObject openVip = send(c4, "Tool.openGiftBox", req("tid", 40033));
+        check(openVip != null && openVip.optInt("rc", -1) == 1000
+                        && openVip.optJSONObject("dt").optJSONObject("dr").optJSONArray("tls").length() > 0
+                        && toolCount(st4, 40033) == 0,
+                "opening VIP1 pack grants configured rewards");
+        u4.put("vl", 0);
+        JSONObject buyVipLow = send(c4, "Mall.buy", req("mid", 40034, "nm", 1, "dc", 100));
+        check(buyVipLow != null && buyVipLow.optInt("rc", -1) == 2005, "VIP level gate rejects lower VIP");
+        u4.put("vl", 11);
+
+        // 24. 武魂系统
+        JSONObject soulEnter = send(c4, "Soul.enter", req());
+        check(soulEnter != null && soulEnter.optInt("rc", -1) == 1000
+                        && soulEnter.optJSONObject("dt").optJSONArray("sls") != null,
+                "Soul.enter returns soul state");
+        u4.put("co", 1000000L);
+        JSONObject refine = send(c4, "Soul.autoRefine", req("tp", 1));
+        JSONArray newSouls = refine == null || refine.optJSONObject("dt") == null ? null : refine.optJSONObject("dt").optJSONArray("sls");
+        check(refine != null && refine.optInt("rc", -1) == 1000 && newSouls != null && newSouls.length() == 1,
+                "Soul.autoRefine creates one soul for silver");
+        long usid = newSouls == null || newSouls.length() == 0 ? 0 : newSouls.optJSONObject(0).optLong("usid", 0);
+        JSONObject pickup = send(c4, "Soul.pickup", req("cl", 1));
+        check(pickup != null && pickup.optInt("rc", -1) == 1000
+                        && pickup.optJSONObject("dt").optJSONArray("sls").length() == 1,
+                "Soul.pickup moves soul into bag");
+        JSONObject dress = send(c4, "Soul.dress", req("usid", usid, "uhid", "100001", "pos", 1));
+        check(dress != null && dress.optInt("rc", -1) == 1000
+                        && st4.getJSONArray("sls").optJSONObject(0).optString("uhid", "").equals("100001"),
+                "Soul.dress equips soul on hero");
+        st4.put("se", 100000L);
+        JSONObject upgrade = send(c4, "Soul.upgrad", req("usid", usid, "tp", 2));
+        check(upgrade != null && upgrade.optInt("rc", -1) == 1000
+                        && upgrade.optJSONObject("dt").optJSONObject("sl").optInt("lv", 0) == 2,
+                "Soul.upgrad raises soul level using soul exp");
+        JSONObject unload = send(c4, "Soul.unload", req("usid", usid));
+        check(unload != null && unload.optInt("rc", -1) == 1000
+                        && st4.getJSONArray("sls").optJSONObject(0).optString("uhid", "").equals(""),
+                "Soul.unload removes equipped soul");
+        JSONArray sellIds = new JSONArray(); sellIds.put(usid);
+        JSONObject sell = send(c4, "Soul.sell", req("usids", sellIds));
+        check(sell != null && sell.optInt("rc", -1) == 1000
+                        && st4.getJSONArray("sls").length() == 0,
+                "Soul.sell converts soul to soul exp");
+
+        // 25. 精英副本增强：状态 / 突击 / 重置 / 剧情首领
+        st4.put("efid", 27201);
+        st4.put("eadf", 0);
+        st4.getJSONObject("force_times").put("27101", 1);
+        JSONObject ticket = new JSONObject(); ticket.put("tid", 12001); ticket.put("cnt", 2);
+        st4.getJSONArray("tls").put(ticket);
+        JSONObject eliteStatus = send(c4, "Scene.eliteStatus", req("sid", 20071));
+        check(eliteStatus != null && eliteStatus.optInt("rc", -1) == 1000
+                        && eliteStatus.optJSONObject("dt").optBoolean("bossOpen", false)
+                        && eliteStatus.optJSONObject("dt").optInt("last", 0) == 27112,
+                "Scene.eliteStatus reports boss open and last force");
+        int tktBefore = toolCount(st4, 12001);
+        JSONObject assault = send(c4, "Scene.assault", req("sid", 20071));
+        int tktAfter = toolCount(st4, 12001);
+        check(assault != null && assault.optInt("rc", -1) == 1000
+                        && assault.optJSONObject("dt").optJSONObject("elite").optInt("sid", 0) == 20071
+                        && assault.optJSONObject("dt").optJSONArray("fs") != null
+                        && tktAfter == tktBefore - 1,
+                "Scene.assault returns elite/fs and consumes ticket");
+        long coBeforeReset = u4.optLong("co", 0);
+        JSONObject resetElite = send(c4, "Scene.resetElite", req("sid", 20071));
+        check(resetElite != null && resetElite.optInt("rc", -1) == 1000
+                        && st4.optInt("elrst", 0) == 1
+                        && st4.getJSONObject("force_times").optInt("27101", 0) == 0
+                        && u4.optLong("co", 0) < coBeforeReset,
+                "Scene.resetElite restores attempts and deducts silver");
+        JSONObject bossHero = findHeroInState(st4, "100001");
+        bossHero.put("lv", 160); bossHero.put("hp", 10000000); bossHero.put("pha", 10000000);
+        JSONObject boss = send(c4, "Boss.challengeElite", req("sid", 20071));
+        check(boss != null && boss.optInt("rc", -1) == 1000
+                        && boss.optJSONObject("dt").optInt("rf", 0) == 1
+                        && boss.optJSONObject("dt").optJSONObject("elite").optBoolean("bossUsed", false),
+                "Boss.challengeElite fights elite boss and marks daily used");
+        JSONObject bossAgain = send(c4, "Boss.challengeElite", req("sid", 20071));
+        check(bossAgain != null && bossAgain.optInt("rc", -1) == 2002, "elite boss can only be fought once per day");
+
+        // 26. 新版 StarterGuide / 公告 / 登录奖励
+        st4.put("fid", 101); st4.put("adf", 0);
+        JSONObject sg1 = send(c4, "User.getStarterGuide", req());
+        check(sg1 != null && sg1.optJSONObject("dt").optInt("step", 0) == 1, "StarterGuide step 1 on fresh frontier 101");
+        st4.put("fid", 103); st4.put("adf", 1);
+        JSONObject sg2 = send(c4, "User.getStarterGuide", req());
+        check(sg2 != null && sg2.optJSONObject("dt").optInt("step", 0) == 5, "StarterGuide completes after training 101/102");
+        JSONObject notice = send(c4, "System.getAnnouncement", req());
+        check(notice != null && notice.optInt("rc", -1) == 1000
+                        && notice.optJSONObject("dt").optBoolean("enabled", false),
+                "System.getAnnouncement returns announcement for base client");
+        JSONObject lrList = send(c4, "Activity.getLoginRewardList", req("v", 2));
+        String lrDate = lrList == null || lrList.optJSONObject("dt") == null ? "" : lrList.optJSONObject("dt").optString("date", "");
+        check(lrDate.length() > 0, "login reward list returns claim date");
+        JSONObject lrBad = send(c4, "Activity.getLoginReward", req("date", "1999-01-01"));
+        check(lrBad != null && lrBad.optInt("rc", -1) == 2001, "login reward rejects stale date");
+        JSONObject lrGood = send(c4, "Activity.getLoginReward", req("date", lrDate));
+        check(lrGood != null && lrGood.optInt("rc", -1) == 1000, "login reward accepts current date");
+
         System.out.println("RESULT pass=" + pass + " fail=" + fail);
         if (fail > 0) System.exit(1);
     }
