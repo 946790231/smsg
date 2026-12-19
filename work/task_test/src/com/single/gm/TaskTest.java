@@ -909,6 +909,40 @@ public class TaskTest {
         JSONObject lrGood = send(c4, "Activity.getLoginReward", req("date", lrDate));
         check(lrGood != null && lrGood.optInt("rc", -1) == 1000, "login reward accepts current date");
 
+        // 27. 国别武将彩蛋：只能是 4~5 星且国家一致
+        JSONObject heroesStatic = LocalServer.STATIC.optJSONObject("heroes");
+        int[] eggIds = {11016, 11017, 11018, 11019, 30006, 30007, 30008, 30009};
+        int[] eggNations = {0, 1, 2, 3, 0, 1, 2, 3};
+        boolean eggOk = true;
+        boolean saw4 = false, saw5 = false;
+        String eggBad = "";
+        for (int e = 0; e < eggIds.length && eggOk; e++) {
+            for (int k = 0; k < 30; k++) {
+                JSONObject tl = find(st4.optJSONArray("tls"), eggIds[e]);
+                if (tl == null) {
+                    tl = new JSONObject();
+                    tl.put("tid", eggIds[e]);
+                    st4.optJSONArray("tls").put(tl);
+                }
+                tl.put("cnt", 1);
+                JSONObject eggResp = send(c4, "Tool.openGiftBox", req("tid", eggIds[e]));
+                JSONObject eggHero = eggResp != null && eggResp.optJSONObject("dt") != null && eggResp.optJSONObject("dt").optJSONObject("dr") != null
+                        ? eggResp.optJSONObject("dt").optJSONObject("dr").optJSONArray("hls").optJSONObject(0) : null;
+                JSONObject eggStat = eggHero == null ? null : heroesStatic.optJSONObject(String.valueOf(eggHero.optInt("shid", 0)));
+                int est = eggStat == null ? 0 : eggStat.optInt("heroStar", 0);
+                int nat = eggStat == null ? -1 : eggStat.optInt("nation", -1);
+                if (eggStat == null || nat != eggNations[e] || (est != 4 && est != 5)) {
+                    eggOk = false;
+                    eggBad = eggIds[e] + ":" + (eggStat == null ? "?" : eggStat.optString("heroName", "?")) + ":" + nat + ":" + est;
+                    break;
+                }
+                if (est == 4) saw4 = true;
+                if (est == 5) saw5 = true;
+            }
+        }
+        check(eggOk, "country eggs always give 4-5 star heroes of matching nation" + (eggOk ? "" : " (" + eggBad + ")"));
+        check(saw4 && saw5, "country eggs can roll both 4-star and 5-star heroes");
+
         System.out.println("RESULT pass=" + pass + " fail=" + fail);
         if (fail > 0) System.exit(1);
     }

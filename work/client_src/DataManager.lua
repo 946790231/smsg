@@ -720,13 +720,13 @@ function DataManager.insertToolsWithoutTranslate(tool_list)
 			if staticTool then
 				--动态数据
 				staticTool.toolNum = addTool.cnt
+				local tool = _tool_dic[staticTool.toolId]
+				if tool then
+					tool.toolNum = tool.toolNum + staticTool.toolNum
+				else
+					_tool_dic[staticTool.toolId] = staticTool
+				end
 			end
-    		local tool = _tool_dic[staticTool.toolId]
-            if tool then
-				tool.toolNum = tool.toolNum + staticTool.toolNum
-			else
-        		_tool_dic[staticTool.toolId] = staticTool
-            end
     	end
     end
 end	
@@ -743,13 +743,13 @@ function DataManager.insertToolsWithoutTranslateAndUpdateNum(tool_list)
 			if staticTool then
 				--动态数据
 				staticTool.toolNum = addTool.cnt
+				local tool = _tool_dic[staticTool.toolId]
+				if tool then
+					tool.toolNum = staticTool.toolNum
+				else
+					_tool_dic[staticTool.toolId] = staticTool
+				end
 			end
-    		local tool = _tool_dic[staticTool.toolId]
-            if tool then
-				tool.toolNum = staticTool.toolNum
-			else
-        		_tool_dic[staticTool.toolId] = staticTool
-            end
     	end
     end
 end	

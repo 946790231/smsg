@@ -3167,31 +3167,35 @@ public class LocalServerExt {
     private static int rollStar(double[] w) {
         double r = RND.nextDouble();
         double acc = 0;
+        int lastPositive = 0;
         for (int i = 0; i < w.length; i++) {
+            if (w[i] <= 0) continue;
+            lastPositive = i + 1;
             acc += w[i];
-            if (r <= acc) return i + 1;
+            if (r < acc) return i + 1;
         }
-        return 1;
+        return lastPositive > 0 ? lastPositive : 1;
     }
 
     private static int pickHeroForRange(int[] weights, int nation) throws Exception {
-        // weights for stars 1..5 (percent as doubles summing ~1)
-        double[] w = {weights[0], weights[1], weights[2], weights[3], weights[4]};
-        int star = rollStar(w);
-        int minStar = 1, maxStar = 5;
+        // weights for stars 1..5; normalize to 0..1 probabilities before rolling
+        double total = 0;
+        for (int i = 0; i < 5; i++) if (weights[i] > 0) total += weights[i];
+        if (total <= 0) return pickHeroByStar(1, nation, 1, 5);
+        double[] w = new double[5];
+        int minStar = 0, maxStar = 0;
         for (int i = 0; i < 5; i++) {
             if (weights[i] > 0) {
-                if (i + 1 < minStar) minStar = i + 1;
-                if (i + 1 > maxStar) maxStar = i + 1;
-                break;
+                if (minStar == 0) minStar = i + 1;
+                maxStar = i + 1;
+                w[i] = weights[i] / total;
             }
         }
-        for (int i = 4; i >= 0; i--) {
-            if (weights[i] > 0) {
-                if (i + 1 > maxStar) maxStar = i + 1;
-                break;
-            }
+        if (minStar == 0) {
+            minStar = 1;
+            maxStar = 5;
         }
+        int star = rollStar(w);
         return pickHeroByStar(star, nation, minStar, maxStar);
     }
 

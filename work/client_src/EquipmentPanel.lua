@@ -369,7 +369,7 @@ function EquipmentPanel:Create(para)
 			if msgObj.dt.tid then
                 _tool = DataManager.getToolById(msgObj.dt.tid)
 			end
-			if _tool.animation == "1" then
+			if _tool and _tool.animation == "1" then
 				if msgObj.dt.dr then
 					local heroList = msgObj.dt.dr.hls --掉落武将列表
 					local equipList = msgObj.dt.dr.eqs--掉落装备列表
@@ -386,7 +386,7 @@ function EquipmentPanel:Create(para)
                            ---抽取到五星将的分享
 		                for i,v in ipairs(heroList) do
 		                	local vhero = DataManager.getHeroById(v.uhid)
-		                	if vhero.heroStar >= 5 then 
+		                	if vhero and vhero.heroStar >= 5 then 
 		                       require("ShowOffUIPanel")
 		                       local sp = ShowOffUIPanel:New()
 		                       local panel = sp:Create({head="今日人品爆发，在《三国合伙人》的礼包开出五星武将"..vhero.heroName.."，超强成长，超炫技能！！"})

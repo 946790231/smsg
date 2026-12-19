@@ -868,11 +868,12 @@ function Callback.Task_pushTask(msgObj)
 end
 
 function Callback.Tool_openGiftBoxRq(msgObj)
+    WaitingUIPanel_Hide()
     if msgObj.rc == 1000 and StarterGuide then StarterGuide.refresh() end
 	if msgObj.rc == 1000 then
 		local dropList = msgObj.dt and msgObj.dt.dr
 		local remoList = msgObj.dt and msgObj.dt.ldr
-		if msgObj.dt.tid then
+		if msgObj.dt and msgObj.dt.tid then
 			DataManager.removeToolListAfterMerge(msgObj.dt.tid,1)
 		end
 		if dropList then
@@ -1137,19 +1138,24 @@ end
  --     }
  --}
 function Callback.Scene_sweepRq(msgObj)
-    if CampaignTroopUIPanel_sweepCallback then
+    WaitingUIPanel_Hide()
+    if LayerManager.IsLayerActive("CampaignEliteUIPanel") and CampaignGodUIPanel_sweepCallback then
+       CampaignGodUIPanel_sweepCallback(msgObj)
+    elseif CampaignTroopUIPanel_sweepCallback then
        CampaignTroopUIPanel_sweepCallback(msgObj)
     end
 end
 
 --加速扫荡
 function Callback.Scene_finishSweepRq(msgObj)
+    WaitingUIPanel_Hide()
     if SweepInfoUIPanel_finishSweepCallback then
      SweepInfoUIPanel_finishSweepCallback(msgObj)
     end
 end
 --停止扫荡
 function Callback.Scene_stopSweepRq(msgObj)
+	WaitingUIPanel_Hide()
 	if SweepInfoUIPanel_stopSweepCallback then
     	SweepInfoUIPanel_stopSweepCallback(msgObj)
 	end    
@@ -1157,6 +1163,7 @@ end
 
 --领取扫荡奖励回调
 function Callback.Scene_receiveSweepRq(msgObj)
+    WaitingUIPanel_Hide()
     if SweepInfoUIPanel_receiveCallback then
        SweepInfoUIPanel_receiveCallback(msgObj)
     end	
@@ -1215,7 +1222,10 @@ end
 
 --获取扫荡状态
 function Callback.getSweepStatusRq(msgObj)
-	DataManager.saveSweepStatus(msgObj.dt.st)
+    if msgObj.dt and msgObj.dt.st then
+        DataManager.saveSweepStatus(msgObj.dt.st)
+    end
+    WaitingUIPanel_Hide()
 end
 
 function Callback.Hero_pushTools(msgObj)
@@ -1229,6 +1239,7 @@ end
 
 --购买商品回调
 function Callback.buyRq(msgObj)
+	WaitingUIPanel_Hide()
 	-- if msgObj.rc == 1000 then
 	-- 	DataManager.insertHerosWithoutTranslate(msgObj.dt.dr.hls)
 	-- 	DataManager.insertToolsWithoutTranslate(msgObj.dt.dr.tls)
@@ -3339,6 +3350,7 @@ local callback_list={
 	["Scene.resetForcesTimesRq"] = Callback.Scene_resetForcesTimesRq,
 	["Scene.loadForcesRq"] = Callback.Scene_loadForcesRq,
 	["Scene.assaultRq"] = function(msg) require("EliteExtras"); EliteExtras.chapterReply(msg, true) end,
+	["Scene.resetEliteRq"] = function(msg) require("EliteExtras"); EliteExtras.chapterReply(msg, false) end,
 	["Scene.eliteStatusRq"] = function(msg) require("EliteExtras"); EliteExtras.statusReply(msg) end,
 	["Boss.challengeEliteRq"] = function(msg) require("EliteExtras"); EliteExtras.bossReply(msg) end,
 	["Soul.enterRq"] = Callback.Soul_enterRq,
@@ -3601,9 +3613,16 @@ function NetResponseHelper_onRecvMessage(msgObj)
 
 	local callback = callback_list[msgObj.act]
 	if callback then
-        callback(msgObj)
+        local ok, err = pcall(callback, msgObj)
+        if not ok then
+            cclog("callback error "..tostring(msgObj.act)..": "..tostring(err))
+            WaitingUIPanel_Hide()
+        end
     else
         cclog(msgObj.act.." can not be handled")
+        if msgObj.act and string.sub(msgObj.act, -2) == "Rq" then
+            WaitingUIPanel_Hide()
+        end
 	end 
 end
 

@@ -942,7 +942,7 @@ function DataTranslater.getStaticHero(systemHeroId)
 	_hero.skill4 = tmpStaticData and tmpStaticData.skill4				--天赋技能4ID
 	_hero.imgId = tmpStaticData and tmpStaticData.imgId				    --武将头像ID
 	_hero.cardId = tmpStaticData and tmpStaticData.cardId				--武将图片ID
-    _hero.maxLevel = tmpStaticData and tmpStaticData.maxLevel		    --依该品质的武将最多能升级的等级上限
+    _hero.maxLevel = (tmpStaticData and tmpStaticData.maxLevel) or 160		    --依该品质的武将最多能升级的等级上限
     local nextLevelExp = DataManager.getExpByHeroLevel(_hero.level+1)
     local curLevelExp = DataManager.getExpByHeroLevel(_hero.level)
     _hero.exp_info = (_hero.exp-curLevelExp).."/"..(nextLevelExp - curLevelExp)  --当前经验 与 升级所需经验
@@ -1043,7 +1043,7 @@ function DataTranslater.tranHero(hero)
 	_hero.userHeroId = hero.uhid			--用户武将ID
 	_hero.heroId = tmpStaticData and tmpStaticData.heroId or ""			--武将ID
 	_hero.heroName = tmpStaticData and tmpStaticData.heroName and 	tmpStaticData.heroName or ""	--武将名称
-	_hero.level = hero.lv					--武将等级
+	_hero.level = hero.lv or 1					--武将等级
 	_hero.exp = hero.exp or 0					--武将经验
 
 	_hero.color = tmpStaticData and tmpStaticData.color or 0					--武将品质，0:白 1:绿 2:蓝 3:紫 4:橙色 5:红
@@ -1073,20 +1073,21 @@ function DataTranslater.tranHero(hero)
 
 	_hero.imgId = tmpStaticData and tmpStaticData.imgId				    --武将头像ID
 	_hero.cardId = tmpStaticData and tmpStaticData.cardId				--武将图片ID
-    _hero.maxLevel = tmpStaticData and tmpStaticData.maxLevel		    --依该品质的武将最多能升级的等级上限
+    _hero.maxLevel = (tmpStaticData and tmpStaticData.maxLevel) or 160		    --依该品质的武将最多能升级的等级上限
     _hero.lockStatus = hero.ls or 0           --武将是否被锁定  
 
  
 
     local nextLevelExp --= DataManager.getExpByHeroLevel(_hero.level+1)
 	if _hero.level+1>_hero.maxLevel then
-	   nextLevelExp=DataManager.getExpByHeroLevel(_hero.level)
+	   nextLevelExp=DataManager.getExpByHeroLevel(_hero.level) or 0
 	else
-	   nextLevelExp=DataManager.getExpByHeroLevel(_hero.level+1)
+	   nextLevelExp=DataManager.getExpByHeroLevel(_hero.level+1) or 0
 	end
-    local curLevelExp = DataManager.getExpByHeroLevel(_hero.level)
-    _hero.exp_info = (_hero.exp-curLevelExp).."/"..(nextLevelExp - curLevelExp)  --当前经验 与 升级所需经验
-    _hero.exp_percentage = (_hero.exp-curLevelExp)*100 / (nextLevelExp - curLevelExp) --当前经验 与 升级所需经验的百分比值
+    local curLevelExp = DataManager.getExpByHeroLevel(_hero.level) or 0
+    local levelExpRange = nextLevelExp - curLevelExp
+    _hero.exp_info = (_hero.exp-curLevelExp).."/"..levelExpRange  --当前经验 与 升级所需经验
+    _hero.exp_percentage = levelExpRange > 0 and ((_hero.exp-curLevelExp)*100 / levelExpRange) or 0 --当前经验 与 升级所需经验的百分比值
 
     
 	_hero.pos = hero.pos					--布阵位置			
@@ -1096,7 +1097,7 @@ function DataTranslater.tranHero(hero)
 	_hero.can_update = _hero.level < _hero.maxLevel
 	_hero.icon = ResourcesManager.getHeroIcon(_hero.imgId)		--头像路径
 	_hero.level_info = _hero.level.."/".._hero.maxLevel		--武将等级信息
-	_hero.shardNum=tmpStaticData.shardNum --兑换碎片数
+	_hero.shardNum=tmpStaticData and tmpStaticData.shardNum or 0 --兑换碎片数
 	
 	_hero.planSkill = ""
 	_hero.skillInfo1 = ""
