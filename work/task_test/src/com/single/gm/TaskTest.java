@@ -1,0 +1,485 @@
+package com.single.gm;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.ByteArrayOutputStream;
+
+public class TaskTest {
+    static int pass = 0, fail = 0;
+
+    static void check(boolean ok, String msg) {
+        if (ok) { pass++; System.out.println("PASS " + msg); }
+        else { fail++; System.out.println("FAIL " + msg); }
+    }
+
+    static JSONObject req(Object... kv) throws Exception {
+        JSONObject o = new JSONObject();
+        for (int i = 0; i + 1 < kv.length; i += 2) o.put((String) kv[i], kv[i + 1]);
+        return o;
+    }
+
+    static JSONObject send(LocalServer.Client c, String act, JSONObject req) {
+        c.events.clear();
+        c.payloads.clear();
+        LocalServerExt.handle(c, act, 1, req == null ? new JSONObject() : req);
+        return c.payloads.isEmpty() ? null : c.payloads.get(0);
+    }
+
+    static JSONObject before(LocalServer.Client c, String act) {
+        c.events.clear();
+        c.payloads.clear();
+        JSONObject msg = new JSONObject();
+        try {
+            msg.put("act", act);
+            msg.put("reqId", 1);
+            msg.put("dt", new JSONObject());
+        } catch (Throwable ignore) {
+        }
+        LocalServerExt.beforeHandle(c, msg);
+        return c.payloads.isEmpty() ? null : c.payloads.get(0);
+    }
+
+    static JSONObject find(JSONArray arr, int tid) {
+        if (arr == null) return null;
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i);
+            if (o != null && o.optInt("tid", 0) == tid) return o;
+        }
+        return null;
+    }
+
+    static boolean containsInt(JSONArray arr, int v) {
+        if (arr == null) return false;
+        for (int i = 0; i < arr.length(); i++) if (arr.optInt(i, -1) == v) return true;
+        return false;
+    }
+
+    static int toolCount(JSONObject st, int tid) {
+        JSONArray tls = st.optJSONArray("tls");
+        if (tls == null) return 0;
+        for (int i = 0; i < tls.length(); i++) {
+            JSONObject t = tls.optJSONObject(i);
+            if (t != null && t.optInt("tid", 0) == tid) return t.optInt("cnt", 0);
+        }
+        return 0;
+    }
+
+    static JSONObject loadStatic() throws Exception {
+        File f = new File("work/apktool_test/assets/gm_static.json");
+        FileInputStream in = new FileInputStream(f);
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        int n;
+        while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
+        in.close();
+        return new JSONObject(new String(bos.toByteArray(), "UTF-8"));
+    }
+
+    public static void main(String[] args) throws Exception {
+        LocalServer.STATIC = loadStatic();
+        LocalServer.state = new JSONObject();
+        LocalServer.Client c = new LocalServer.Client();
+
+        // 1. create account -> task list built
+        c.events.clear(); c.payloads.clear();
+        JSONObject create = new JSONObject();
+        create.put("act", "User.create");
+        create.put("reqId", 1);
+        create.put("dt", req("rn", "测试主公", "sh", 2));
+        LocalServerExt.beforeHandle(c, create);
+        JSONObject st = LocalServer.state;
+        check(st.optBoolean("created", false), "account created");
+        JSONArray tks = st.optJSONArray("tks");
+        check(tks != null && tks.length() == 16, "task list has 16 tasks (12 growth + 4 daily), got " + (tks == null ? -1 : tks.length()));
+        JSONObject t1 = find(tks, 1);
+        check(t1 != null && t1.optInt("st", 0) == 1, "starter task 1 is claimable");
+        check(t1 != null && t1.optJSONArray("dr").optJSONObject(0).optInt("cnt", 0) == 10, "task 1 dr uses cnt=10");
+        check(find(tks, 1001) != null, "daily task 1001 visible");
+        check(find(st.optJSONArray("tks"), 4) != null && find(st.optJSONArray("tks"), 4).optInt("st", -1) == 0, "growth task 4 starts unfinished 0/1");
+
+        // 2. claim task 1 -> exact reward
+        long co0 = st.optJSONObject("uinfo").optLong("co", 0);
+        int wood0 = toolCount(st, 11001);
+        JSONObject r1 = send(c, "Task.receive", req("tid", 1));
+        check(r1 != null && r1.optInt("rc", -1) == 1000, "claim task 1 returns 1000");
+        JSONObject d1 = r1 == null ? null : r1.optJSONObject("dt");
+        check(d1 != null && d1.optJSONArray("tls") != null && d1.optJSONArray("tls").length() == 1
+                && d1.optJSONArray("tls").optJSONObject(0).optInt("tid", 0) == 11001
+                && d1.optJSONArray("tls").optJSONObject(0).optInt("cnt", 0) == 10, "claim task 1 gives 木令牌x10 in dt.tls");
+        check(st.optJSONObject("uinfo").optLong("co", 0) == co0 + 10000, "claim task 1 adds 10000 silver");
+        check(toolCount(st, 11001) == wood0 + 10, "server tool count increased by 10");
+        check(find(st.optJSONArray("tks"), 1) == null, "claimed task removed");
+        check(find(st.optJSONArray("tks"), 13) != null, "next growth task slides into window after claim");
+        check(st.optJSONArray("tks").length() == 16, "task list still has 16 items after claim");
+        boolean pushedState = false;
+        for (int i = 0; i < c.payloads.size(); i++) {
+            JSONObject p = c.payloads.get(i);
+            if ("User.pushUserData".equals(p.optString("act")) && p.optJSONObject("dt") != null
+                    && p.optJSONObject("dt").optJSONArray("tks") != null) pushedState = true;
+        }
+        check(pushedState, "claim pushes updated state with new task list");
+
+        // 3. duplicate claim / incomplete claim
+        JSONObject r1b = send(c, "Task.receive", req("tid", 1));
+        check(r1b != null && r1b.optInt("rc", -1) == 2002, "duplicate claim returns 2002");
+        JSONObject r4 = send(c, "Task.receive", req("tid", 4));
+        check(r4 != null && r4.optInt("rc", -1) == 2001, "incomplete task returns 2001");
+        check(find(st.optJSONArray("tks"), 4) != null, "incomplete task stays in list");
+
+        // 4. claim task 2 (item + silver) and task 3 (iron token + silver)
+        int exp0 = toolCount(st, 40008);
+        long co1 = st.optJSONObject("uinfo").optLong("co", 0);
+        JSONObject r2 = send(c, "Task.receive", req("tid", 2));
+        check(r2 != null && r2.optInt("rc", -1) == 1000, "claim task 2 succeeds");
+        check(toolCount(st, 40008) == exp0 + 1, "task 2 gives 高级经验卡包x1");
+        check(toolCount(st, 11001) == wood0 + 18, "task 2 gives 木令牌x8");
+        check(st.optJSONObject("uinfo").optLong("co", 0) == co1 + 10000, "task 2 gives 10000 silver");
+        JSONObject r3 = send(c, "Task.receive", req("tid", 3));
+        check(r3 != null && r3.optInt("rc", -1) == 1000, "claim task 3 succeeds");
+        check(toolCount(st, 11002) == 3, "task 3 gives 铁令牌x3");
+        check(st.optJSONObject("uinfo").optLong("co", 0) == co1 + 40000, "task 3 gives 30000 silver");
+
+        // 5. progress updates: story 12 cleared, hero level 60, silver
+        st.put("fid", 201);
+        st.put("adf", 1);
+        st.put("efid", 20102);
+        st.put("eadf", 1);
+        JSONArray hls = st.optJSONArray("hls");
+        hls.optJSONObject(0).put("lv", 60);
+        hls.optJSONObject(0).put("shid", 529);
+        while (hls.length() < 6) {
+            JSONObject copy = new JSONObject(hls.optJSONObject(0).toString());
+            copy.put("uhid", String.valueOf(100000 + hls.length()));
+            hls.put(copy);
+        }
+        st.optJSONObject("uinfo").put("co", 600000L);
+        before(c, "System.getTime");
+        tks = st.optJSONArray("tks");
+        for (int tid : new int[]{5, 8, 10, 11, 12, 13}) {
+            JSONObject t = find(tks, tid);
+            check(t != null && t.optInt("st", -1) == 1, "task " + tid + " becomes claimable from progress");
+        }
+        JSONObject t6 = find(tks, 6);
+        check(t6 != null && t6.optInt("ct", -1) == 12 && t6.optInt("st", -1) == 1, "task 6 shows 12/12 claimable");
+
+        // 6. claim gold-reward task 12
+        long gd0 = st.optJSONObject("uinfo").optLong("gd", 0);
+        JSONObject r12 = send(c, "Task.receive", req("tid", 12));
+        check(r12 != null && r12.optInt("rc", -1) == 1000, "claim task 12 succeeds");
+        check(st.optJSONObject("uinfo").optLong("gd", 0) == gd0 + 50, "task 12 grants 50 gold");
+        check(toolCount(st, 40009) >= 3, "task 12 grants 超级经验卡包x3");
+
+        // 7. daily task progress + claim + daily reset
+        JSONObject daily = st.getJSONObject("tk_daily");
+        daily.put("stage", 3);
+        before(c, "System.getTime");
+        tks = st.optJSONArray("tks");
+        JSONObject td = find(tks, 1001);
+        check(td != null && td.optInt("ct", -1) == 3 && td.optInt("st", -1) == 1, "daily task 1001 completes at 3/3");
+        long coBeforeDaily = st.optJSONObject("uinfo").optLong("co", 0);
+        JSONObject rd = send(c, "Task.receive", req("tid", 1001));
+        check(rd != null && rd.optInt("rc", -1) == 1000, "daily task 1001 claim succeeds");
+        check(st.optJSONObject("uinfo").optLong("co", 0) == coBeforeDaily + 30000, "daily task 1001 gives 30000 silver");
+        check(find(st.optJSONArray("tks"), 1001) == null, "claimed daily task hidden today");
+        st.put("daily_date", "2000-01-01");
+        before(c, "System.getTime");
+        check(find(st.optJSONArray("tks"), 1001) != null, "daily task returns after day reset");
+
+        // 8. exhaust every claimable task once and verify all rewards match displayed dr
+        st.put("fid", 7012);
+        st.put("adf", 1);
+        st.put("efid", 27012);
+        st.put("eadf", 1);
+        st.optJSONObject("uinfo").put("co", 2000000L);
+        JSONObject stats = st.getJSONObject("tk_stats");
+        stats.put("recruit", 5);
+        stats.put("hero_upg", 5);
+        stats.put("equip_merge", 1);
+        JSONObject dly = st.getJSONObject("tk_daily");
+        dly.put("stage", 5);
+        dly.put("recruit", 3);
+        dly.put("hero_upg", 3);
+        dly.put("sweep", 3);
+        // ensure enough heroes = 12 and at least one orange-quality hero (shid 529 曹操 color 4)
+        JSONArray heroList = st.getJSONArray("hls");
+        heroList.optJSONObject(0).put("shid", 529);
+        while (heroList.length() < 12) {
+            JSONObject copy = new JSONObject(heroList.optJSONObject(0).toString());
+            copy.put("uhid", String.valueOf(100000 + heroList.length()));
+            heroList.put(copy);
+        }
+        before(c, "System.getTime");
+        int claims = 0;
+        for (int guard = 0; guard < 40; guard++) {
+            tks = st.optJSONArray("tks");
+            JSONObject target = null;
+            for (int i = 0; i < tks.length(); i++) {
+                JSONObject t = tks.optJSONObject(i);
+                if (t != null && t.optInt("st", 0) == 1) { target = t; break; }
+            }
+            if (target == null) break;
+            int tid = target.optInt("tid", 0);
+            long coBefore = st.optJSONObject("uinfo").optLong("co", 0);
+            long gdBefore = st.optJSONObject("uinfo").optLong("gd", 0);
+            JSONArray dr = target.optJSONArray("dr");
+            long expCo = 0, expGd = 0;
+            int[] expTool = new int[dr.length()];
+            for (int i = 0; i < dr.length(); i++) {
+                JSONObject r = dr.optJSONObject(i);
+                int rtt = r.optInt("tt", 0), rtid = r.optInt("tid", 0), cnt = r.optInt("cnt", 0);
+                check(cnt > 0, "task " + tid + " reward " + i + " has positive cnt");
+                if (rtt == 2) expCo += cnt;
+                else if (rtt == 1) expGd += cnt;
+                else { expTool[i] = rtid; }
+            }
+            int[] beforeCnt = new int[expTool.length];
+            for (int i = 0; i < expTool.length; i++) if (expTool[i] > 0) beforeCnt[i] = toolCount(st, expTool[i]);
+            JSONObject rr = send(c, "Task.receive", req("tid", tid));
+            check(rr != null && rr.optInt("rc", -1) == 1000, "exhaust claim task " + tid + " rc=1000");
+            check(st.optJSONObject("uinfo").optLong("co", 0) == coBefore + expCo, "task " + tid + " silver matches dr");
+            check(st.optJSONObject("uinfo").optLong("gd", 0) == gdBefore + expGd, "task " + tid + " gold matches dr");
+            for (int i = 0; i < expTool.length; i++) {
+                if (expTool[i] > 0) {
+                    int expCnt = dr.optJSONObject(i).optInt("cnt", 0);
+                    check(toolCount(st, expTool[i]) == beforeCnt[i] + expCnt, "task " + tid + " item " + expTool[i] + " matches dr");
+                }
+            }
+            claims++;
+        }
+        check(claims == 20, "all remaining 20 tasks claimed (total 24 tasks, 1001 reset), claimed=" + claims);
+        check(find(st.optJSONArray("tks"), 1) == null, "no claimed tasks left in list");
+
+        // 9. old-save migration: task 1 was claimed in old version, tasks 2/3 remain
+        LocalServer.state = new JSONObject();
+        LocalServer.Client c2 = new LocalServer.Client();
+        JSONObject create2 = new JSONObject();
+        create2.put("act", "User.create");
+        create2.put("reqId", 2);
+        create2.put("dt", req("rn", "老玩家", "sh", 1));
+        LocalServerExt.beforeHandle(c2, create2);
+        JSONObject oldSt = LocalServer.state;
+        oldSt.remove("tk_ver");
+        oldSt.remove("tk_claimed");
+        oldSt.remove("tk_daily_claimed");
+        oldSt.remove("tk_daily");
+        oldSt.remove("tk_stats");
+        JSONArray oldTks = new JSONArray();
+        JSONObject ot2 = new JSONObject();
+        ot2.put("tid", 2); ot2.put("tn", "招兵买马"); ot2.put("nct", 1); ot2.put("ct", 1); ot2.put("st", 1); ot2.put("tt", 1);
+        JSONObject ot3 = new JSONObject();
+        ot3.put("tid", 3); ot3.put("tn", "富甲一方"); ot3.put("nct", 1); ot3.put("ct", 1); ot3.put("st", 1); ot3.put("tt", 1);
+        oldTks.put(ot2); oldTks.put(ot3);
+        oldSt.put("tks", oldTks);
+        before(c2, "System.getTime");
+        check(oldSt.optInt("tk_ver", 0) == 2, "old save migrated to task v2");
+        check(containsInt(oldSt.optJSONArray("tk_claimed"), 1), "old claimed task 1 kept claimed");
+        check(find(oldSt.optJSONArray("tks"), 1) == null, "claimed old task 1 not resurrected");
+        check(find(oldSt.optJSONArray("tks"), 2) != null && find(oldSt.optJSONArray("tks"), 2).optInt("st", 0) == 1, "old unclaimed task 2 preserved as claimable");
+        check(find(oldSt.optJSONArray("tks"), 4) != null, "new growth task 4 added for old save");
+        check(find(oldSt.optJSONArray("tks"), 1001) != null, "daily task added for old save");
+
+        // 10. devour preview dexp on outgoing heroes
+        boolean dexpOk = false;
+        for (int i = 0; i < c.payloads.size(); i++) {
+            JSONObject p = c.payloads.get(i);
+            if (p.optString("act").startsWith("User.pushUserData")) {
+                JSONArray hh = p.optJSONObject("dt") == null ? null : p.optJSONObject("dt").optJSONArray("hls");
+                if (hh != null && hh.length() > 0) {
+                    JSONObject h0 = hh.optJSONObject(0);
+                    if (h0 != null && h0.optInt("dexp", 0) > 0) dexpOk = true;
+                }
+            }
+        }
+        check(dexpOk, "outgoing hero objects contain computed dexp (>0)");
+
+        // 11. task reward is present in pushed full state (bag data source)
+        LocalServer.state = new JSONObject();
+        LocalServer.Client c3 = new LocalServer.Client();
+        create2.put("dt", req("rn", "背包测试", "sh", 1));
+        c3.payloads.clear();
+        LocalServerExt.beforeHandle(c3, create2);
+        JSONObject st3 = LocalServer.state;
+        int beforeWood = toolCount(st3, 11001);
+        long beforeCo = st3.optJSONObject("uinfo").optLong("co", 0);
+        c3.payloads.clear();
+        LocalServerExt.handle(c3, "Task.receive", 1, req("tid", 1));
+        JSONObject pushData = null;
+        for (int i = 0; i < c3.payloads.size(); i++) {
+            JSONObject p = c3.payloads.get(i);
+            if ("User.pushUserData".equals(p.optString("act"))) pushData = p.optJSONObject("dt");
+        }
+        check(pushData != null, "claim emits User.pushUserData");
+        check(pushData != null && toolCount(pushData, 11001) == beforeWood + 10,
+                "pushed full state contains claimed tools (木令牌 +10)");
+        check(pushData != null && pushData.optJSONObject("uinfo") != null
+                        && pushData.optJSONObject("uinfo").optLong("co", 0) == beforeCo + 10000,
+                "pushed full state contains claimed silver (+10000)");
+        check(pushData != null && find(pushData.optJSONArray("tks"), 1) == null
+                        && find(pushData.optJSONArray("tks"), 13) != null,
+                "pushed full state contains updated task window");
+
+        // 12. equipment upgrade returns full eq view and pushes updated level
+        JSONObject eqsStatic = LocalServer.STATIC.optJSONObject("equipments");
+        int seid = 0, etype = 1;
+        JSONObject se = null;
+        if (eqsStatic != null) {
+            java.util.Iterator<String> itk = eqsStatic.keys();
+            while (itk.hasNext()) {
+                JSONObject cand = eqsStatic.optJSONObject(itk.next());
+                if (cand != null && cand.optInt("maxLevel", 0) > 5) {
+                    seid = cand.optInt("systemEquipId", cand.optInt("equipId", 0));
+                    etype = cand.optInt("type", 1);
+                    se = cand;
+                    break;
+                }
+            }
+        }
+        check(seid > 0, "found equipment static def for upgrade test");
+        JSONObject eq = new JSONObject();
+        eq.put("uhid", "");
+        eq.put("ueid", 90001L);
+        eq.put("seid", seid);
+        eq.put("etype", etype);
+        eq.put("elv", 1);
+        eq.put("pha", 300); eq.put("phd", 150); eq.put("life", 1500); eq.put("pric", 5000);
+        JSONObject uep = new JSONObject(); uep.put("pha", 0); uep.put("phd", 0); uep.put("life", 0);
+        eq.put("uep", uep);
+        eq.put("st", 1);
+        st3.put("eqs", new JSONArray().put(eq));
+        st3.getJSONObject("uinfo").put("co", 1000000L);
+        c3.payloads.clear();
+        LocalServerExt.handle(c3, "Equipment.upgrade", 2, req("ueid", 90001L));
+        JSONObject er = null;
+        for (int i = 0; i < c3.payloads.size(); i++) {
+            if (c3.payloads.get(i).optString("act").startsWith("Equipment.upgradeRq")) er = c3.payloads.get(i);
+        }
+        check(er != null && er.optInt("rc", -1) == 1000, "Equipment.upgrade succeeds");
+        JSONObject edt = er == null ? null : er.optJSONObject("dt");
+        check(edt != null && edt.optJSONObject("eq") != null && edt.optJSONObject("eq").optInt("elv", 0) == 2,
+                "Equipment.upgrade response eq.elv updated to 2");
+        check(edt != null && edt.optJSONObject("eqPre") != null && edt.optJSONObject("eqPre").optInt("elv", 0) == 2,
+                "Equipment.upgrade response eqPre.elv updated to 2");
+        check(edt != null && edt.optJSONObject("eq") != null && edt.optJSONObject("eq").has("uhid"),
+                "Equipment.upgrade response eq includes uhid");
+        check(st3.getJSONObject("uinfo").optLong("co", 0) == 1000000L - 250L, "Equipment.upgrade deducts 250 silver");
+        JSONObject eqPush = null;
+        for (int i = 0; i < c3.payloads.size(); i++) {
+            JSONObject p = c3.payloads.get(i);
+            if ("User.pushUserData".equals(p.optString("act")) && p.optJSONObject("dt") != null) eqPush = p.optJSONObject("dt");
+        }
+        check(eqPush != null && eqPush.optJSONArray("eqs") != null
+                        && eqPush.optJSONArray("eqs").optJSONObject(0).optInt("elv", 0) == 2,
+                "pushed full state contains upgraded equipment level 2");
+        c3.payloads.clear();
+        LocalServerExt.handle(c3, "Equipment.autoUpgrade", 3, req("ueid", 90001L));
+        JSONObject ar = null;
+        for (int i = 0; i < c3.payloads.size(); i++) {
+            if (c3.payloads.get(i).optString("act").startsWith("Equipment.autoUpgradeRq")) ar = c3.payloads.get(i);
+        }
+        JSONObject adt = ar == null ? null : ar.optJSONObject("dt");
+        int gained = adt == null ? 0 : adt.optInt("al", 0);
+        check(ar != null && ar.optInt("rc", -1) == 1000 && gained > 0, "Equipment.autoUpgrade succeeds and gains levels");
+        check(adt != null && adt.optJSONObject("eq") != null
+                        && adt.optJSONObject("eq").optInt("elv", 0) == 2 + gained,
+                "Equipment.autoUpgrade response reflects final level");
+
+        // 13. normal attack prioritizes directly opposite position (a2 -> d2, then same column d5, then nearest alive)
+        Class<?> buCls = Class.forName("com.single.gm.LocalServerExt$BUnit");
+        java.lang.reflect.Constructor<?> buCtor = buCls.getDeclaredConstructor();
+        buCtor.setAccessible(true);
+        java.lang.reflect.Field fPos = buCls.getDeclaredField("pos"); fPos.setAccessible(true);
+        java.lang.reflect.Field fHp = buCls.getDeclaredField("hp"); fHp.setAccessible(true);
+        java.lang.reflect.Method mPick = LocalServerExt.class.getDeclaredMethod("pickOppositeTarget", buCls, java.util.List.class);
+        mPick.setAccessible(true);
+        Object actor = buCtor.newInstance(); fPos.set(actor, "a2"); fHp.setInt(actor, 100);
+        java.util.List<Object> enemies = new java.util.ArrayList<Object>();
+        String[] epos = {"d1", "d2", "d3", "d4", "d5", "d6"};
+        Object[] eu = new Object[epos.length];
+        for (int i = 0; i < epos.length; i++) {
+            eu[i] = buCtor.newInstance(); fPos.set(eu[i], epos[i]); fHp.setInt(eu[i], 100); enemies.add(eu[i]);
+        }
+        Object tgt = mPick.invoke(null, actor, enemies);
+        check("d2".equals(fPos.get(tgt)), "a2 attacks directly opposite front-row d2");
+        fHp.setInt(eu[1], 0); // d2 dead, front row still has d1/d3
+        tgt = mPick.invoke(null, actor, enemies);
+        check("d1".equals(fPos.get(tgt)), "a2 attacks another front-row unit while front row is alive (never back row)");
+        fHp.setInt(eu[0], 0); fHp.setInt(eu[2], 0); // entire front row dead
+        tgt = mPick.invoke(null, actor, enemies);
+        check("d5".equals(fPos.get(tgt)), "a2 hits back-row d5 only after entire front row is dead");
+        fHp.setInt(eu[4], 0); // d5 dead too
+        tgt = mPick.invoke(null, actor, enemies);
+        check("d4".equals(fPos.get(tgt)), "a2 falls back to another alive back-row unit");
+        // restore and test back-row attacker a4 still targets front row first
+        for (int i = 0; i < eu.length; i++) fHp.setInt(eu[i], 100);
+        fPos.set(actor, "a4");
+        tgt = mPick.invoke(null, actor, enemies);
+        check("d1".equals(fPos.get(tgt)), "back-row a4 targets front-row d1 first while front row is alive");
+        for (int i = 0; i < 3; i++) fHp.setInt(eu[i], 0);
+        tgt = mPick.invoke(null, actor, enemies);
+        check("d4".equals(fPos.get(tgt)), "a4 hits back-row d4 after front row is cleared");
+
+        // 14. enemy back-row archer skill targeting + skill keyword rules
+        java.lang.reflect.Method mSkill = LocalServerExt.class.getDeclaredMethod("skillTargets", buCls, java.util.List.class, String.class, int.class);
+        mSkill.setAccessible(true);
+        java.util.List<Object> ours = new java.util.ArrayList<Object>();
+        String[] opos = {"a1", "a2", "a3", "a4", "a5", "a6"};
+        Object[] ou = new Object[opos.length];
+        for (int i = 0; i < opos.length; i++) {
+            ou[i] = buCtor.newInstance(); fPos.set(ou[i], opos[i]); fHp.setInt(ou[i], 100); ours.add(ou[i]);
+        }
+        Object enemyArcher = buCtor.newInstance(); fPos.set(enemyArcher, "d5"); fHp.setInt(enemyArcher, 100);
+        java.util.List<?> stg = (java.util.List<?>) mSkill.invoke(null, enemyArcher, ours, "对敌军后排单体造成伤害", 1);
+        check(stg.size() == 1 && "a5".equals(fPos.get(stg.get(0))), "enemy back-row archer 穿云箭 hits our back-row a5");
+        fPos.set(enemyArcher, "d1");
+        stg = (java.util.List<?>) mSkill.invoke(null, enemyArcher, ours, "对敌人后方单体造成伤害", 1);
+        check(stg.size() == 1 && "a4".equals(fPos.get(stg.get(0))), "enemy front-row archer back-row skill hits our back-row a4");
+        fPos.set(enemyArcher, "d2");
+        stg = (java.util.List<?>) mSkill.invoke(null, enemyArcher, ours, "对敌军后方横排造成伤害", 1);
+        check(stg.size() == 3 && fPos.get(stg.get(0)).equals("a4") && fPos.get(stg.get(1)).equals("a5")
+                && fPos.get(stg.get(2)).equals("a6"), "落英箭雨 hits our entire back row (a4/a5/a6)");
+        stg = (java.util.List<?>) mSkill.invoke(null, enemyArcher, ours, "对敌军前排造成伤害", 2);
+        check(stg.size() == 3 && fPos.get(stg.get(0)).equals("a1") && fPos.get(stg.get(2)).equals("a3"),
+                "前排 skill hits our front row a1~a3");
+        stg = (java.util.List<?>) mSkill.invoke(null, enemyArcher, ours, "对敌方一列造成伤害", 4);
+        check(stg.size() == 2 && fPos.get(stg.get(0)).equals("a2") && fPos.get(stg.get(1)).equals("a5"),
+                "column skill hits our same column a2/a5");
+        stg = (java.util.List<?>) mSkill.invoke(null, enemyArcher, ours, "对敌方全军造成伤害", 1);
+        check(stg.size() == 6, "全军 skill hits all 6 of our units");
+        fHp.setInt(ou[3], 20); // a4 lowest hp
+        stg = (java.util.List<?>) mSkill.invoke(null, enemyArcher, ours, "对敌军生命值最低目标造成伤害", 1);
+        check(stg.size() == 1 && "a4".equals(fPos.get(stg.get(0))), "追魂箭 targets lowest-hp unit a4");
+
+        // 15. equipment merge: elv < maxLevel -> 2001; at maxLevel -> success and new seid
+        st3.put("eqs", new JSONArray());
+        JSONObject meq = new JSONObject();
+        meq.put("uhid", ""); meq.put("ueid", 90002L); meq.put("seid", 101001); meq.put("etype", 1);
+        meq.put("elv", 19); meq.put("pha", 300); meq.put("phd", 150); meq.put("life", 1500); meq.put("pric", 5000);
+        JSONObject muep = new JSONObject(); muep.put("pha", 0); muep.put("phd", 0); muep.put("life", 0);
+        meq.put("uep", muep); meq.put("st", 1);
+        st3.getJSONArray("eqs").put(meq);
+        st3.put("tls", new JSONArray());
+        JSONObject mt = new JSONObject(); mt.put("tid", 11005); mt.put("cnt", 10);
+        st3.getJSONArray("tls").put(mt);
+        c3.payloads.clear();
+        LocalServerExt.handle(c3, "Equipment.merge", 4, req("ueid", 90002L, "tp", 0));
+        JSONObject mr = c3.payloads.isEmpty() ? null : c3.payloads.get(0);
+        check(mr != null && mr.optInt("rc", -1) == 2001, "Equipment.merge returns 2001 when level below current max");
+        meq.put("elv", 20);
+        c3.payloads.clear();
+        LocalServerExt.handle(c3, "Equipment.merge", 5, req("ueid", 90002L, "tp", 0));
+        JSONObject mr2 = c3.payloads.isEmpty() ? null : c3.payloads.get(0);
+        check(mr2 != null && mr2.optInt("rc", -1) == 1000, "Equipment.merge succeeds at current max level 20");
+        JSONObject mdt = mr2 == null ? null : mr2.optJSONObject("dt");
+        check(mdt != null && mdt.optJSONObject("eq") != null && mdt.optJSONObject("eq").optInt("seid", 0) == 111001,
+                "Equipment.merge upgrades seid 101001 -> 111001");
+        check(mdt != null && mdt.optJSONObject("eq").optInt("elv", 0) == 20,
+                "Equipment.merge keeps level 20 after advancement");
+        check(toolCount(st3, 11005) == 0, "Equipment.merge consumes 10 绿色武魂");
+
+        System.out.println("RESULT pass=" + pass + " fail=" + fail);
+        if (fail > 0) System.exit(1);
+    }
+}

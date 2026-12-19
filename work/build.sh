@@ -12,7 +12,7 @@ if [ ! -f smali_out/com/single/gm/LocalServer.smali ]; then
 fi
 python3 patch_smali.py
 java -cp "tools/jadxlibs/*" com.android.tools.smali.smali.Main a smali_patched -o ext_build/classes.dex
-# rebuild base apk with patched manifest (version 1.3.1 / versionCode 14) and extra assets
+# rebuild base apk with patched manifest (version 1.3.5 / versionCode 18) and extra assets
 cp ext_assets/ext_skills.json apktool_test/assets/ext_skills.json
 java -jar tools/apktool.jar b apktool_test -o ext_build/base_apktool.apk > /dev/null 2>&1
 python3 build_apk.py ext_build/shenmo_ext_unsigned.apk ext_build/base_apktool.apk

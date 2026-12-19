@@ -44,6 +44,7 @@ work/[a-z][0-9][0-9]
 
 # Large build inputs regenerated automatically by work/build.sh
 work/smali_out/
+work/task_test/classes/
 
 # Big tool bundles not needed for build (keep the minimal tracked set)
 work/tools/jadx.zip

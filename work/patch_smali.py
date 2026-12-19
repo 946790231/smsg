@@ -113,4 +113,15 @@ new_method = """.method private static simulate(Ljava/util/List;Ljava/util/List;
 s = s[:start] + new_method + s[end:]
 
 open(p, 'w', encoding='utf-8').write(s)
+
+# 4) normalize outgoing uhid/uhids to strings in LocalServer$Client.send before serialization
+p2 = os.path.join(dst, 'com/single/gm/LocalServer$Client.smali')
+s2 = open(p2, encoding='utf-8').read()
+needle3 = ".method send(Lorg/json/JSONObject;)V\n    .registers 6\n"
+repl3 = needle3 + "\n    invoke-static {p1}, Lcom/single/gm/LocalServerExt;->normalizeOutgoing(Lorg/json/JSONObject;)V\n"
+if needle3 not in s2:
+    print('ERROR: Client.send() needle not found')
+    sys.exit(1)
+s2 = s2.replace(needle3, repl3, 1)
+open(p2, 'w', encoding='utf-8').write(s2)
 print('patched ok')

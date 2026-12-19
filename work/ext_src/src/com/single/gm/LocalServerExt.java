@@ -45,6 +45,9 @@ public class LocalServerExt {
     private static Method mDefaultTasks;
     private static Method mSimulate;
     private static Method mDropRandomEquip;
+    private static final int TASK_VER = 2;
+    private static final int TASK_WINDOW = 12;
+    private static boolean delegatingDevour = false;
 
     // hero pools per star (color<=6, excludes the color-7 神将 cheats)
     private static int[][] pools;
@@ -83,6 +86,11 @@ public class LocalServerExt {
         if (mRefresh == null) {
             mRefresh = LocalServer.class.getDeclaredMethod("refresh", LocalServer.Client.class);
             mRefresh.setAccessible(true);
+        }
+        try {
+            JSONObject st = state();
+            if (st != null && ensureTasks(st)) save();
+        } catch (Throwable ignore) {
         }
         mRefresh.invoke(null, c);
     }
@@ -131,6 +139,107 @@ public class LocalServerExt {
         return simulateBattle(atk, def);
     }
 
+    /**
+     * 客户端 Lua 把 武将/装备的 uhid 当作字符串使用（如 #userHeroId 排序、与 "873" 等字面量比较）。
+     * 原单机服务端用 JSON 数字下发 uhid，会导致背包（装备页）排序时报 “attempt to get length of a number”，
+     * 面板无法打开。这里在每条下发消息（Client.send）前统一把 uhid / uhids 规范为字符串。
+     */
+    public static void normalizeOutgoing(JSONObject envelope) {
+        try {
+            normalizeOutgoingNode(envelope);
+        } catch (Throwable ignore) {
+        }
+    }
+
+    private static boolean normalizeUhidInArray(JSONArray arr) {
+        if (arr == null) return false;
+        boolean changed = false;
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i);
+            if (o == null) continue;
+            Object u = o.opt("uhid");
+            if (u instanceof Number) {
+                long id = ((Number) u).longValue();
+                try {
+                    o.put("uhid", id <= 0 ? "" : String.valueOf(id));
+                    changed = true;
+                } catch (Throwable ignore) {
+                }
+            }
+        }
+        return changed;
+    }
+
+    /**
+     * 吞噬经验预览：客户端 DataTranslater.tranHero 读取 hero.dexp -> forUpdateExp。
+     * 与原版 devourPreview 公式保持一致：等级×60 + 120 + 品质×150。
+     * 返回 -1 表示该对象不是武将数据。
+     */
+    private static int devourExpForHero(JSONObject j) {
+        if (j == null) return -1;
+        if (!j.has("uhid") || !j.has("shid") || !j.has("lv")) return -1;
+        int lv = Math.max(1, j.optInt("lv", 1));
+        int color = 0;
+        try {
+            JSONObject sh = staticHero(j.optInt("shid", 0));
+            if (sh != null) color = Math.max(0, sh.optInt("color", 0));
+        } catch (Throwable ignore) {
+        }
+        return lv * 60 + 120 + color * 150;
+    }
+
+    private static void normalizeOutgoingNode(Object o) {
+        if (o instanceof JSONObject) {
+            JSONObject j = (JSONObject) o;
+            try {
+                int dexp = devourExpForHero(j);
+                if (dexp >= 0 && j.optInt("dexp", -1) != dexp) j.put("dexp", dexp);
+            } catch (Throwable ignore) {
+            }
+            List<String> keys = new ArrayList<String>();
+            Iterator<String> it = j.keys();
+            while (it.hasNext()) keys.add(it.next());
+            for (int i = 0; i < keys.size(); i++) {
+                String k = keys.get(i);
+                Object v = j.opt(k);
+                if ("uhid".equals(k)) {
+                    if (v instanceof Number) {
+                        try {
+                            j.put(k, String.valueOf(((Number) v).longValue()));
+                        } catch (Throwable ignore) {
+                        }
+                    }
+                } else if ("uhids".equals(k) && v instanceof JSONArray) {
+                    JSONArray src = (JSONArray) v;
+                    JSONArray conv = new JSONArray();
+                    for (int n = 0; n < src.length(); n++) {
+                        Object e = src.opt(n);
+                        if (e instanceof Number) {
+                            try {
+                                conv.put(String.valueOf(((Number) e).longValue()));
+                            } catch (Throwable ignore) {
+                            }
+                        } else {
+                            conv.put(e);
+                        }
+                    }
+                    try {
+                        j.put(k, conv);
+                    } catch (Throwable ignore) {
+                    }
+                } else if (v instanceof JSONObject || v instanceof JSONArray) {
+                    normalizeOutgoingNode(v);
+                }
+            }
+        } else if (o instanceof JSONArray) {
+            JSONArray a = (JSONArray) o;
+            for (int i = 0; i < a.length(); i++) {
+                Object e = a.opt(i);
+                if (e instanceof JSONObject || e instanceof JSONArray) normalizeOutgoingNode(e);
+            }
+        }
+    }
+
     // ---------------------------------------------------------------- battle simulation (with active skills)
 
     private static Field fUnitPos, fUnitShid, fUnitName, fUnitLv, fUnitMaxhp, fUnitAtk, fUnitSkill;
@@ -144,13 +253,49 @@ public class LocalServerExt {
         boolean isAtk;
         double atkMul = 1.0, dmgMul = 1.0, dmgTakenMul = 1.0;
         double critChance = 0.0, dodgeChance = 0.0, blockChance = 0.0, counterChance = 0.0;
-        double huchiPct = 0.0, defDownPct = 0.0, lifestealPct = 0.0;
-        double roundAtkPct = 0.0, roundDefPct = 0.0, roundCritPct = 0.0;
+        double hitChance = 0.0, hideChance = 0.0, breakChance = 0.0, critResist = 0.0;
+        double huchiPct = 0.0, permDefDownPct = 0.0, defDownPct = 0.0, lifestealPct = 0.0;
+        double flatAtk = 0.0;
+        double roundAtkPct = 0.0, roundDefPct = 0.0, roundCritPct = 0.0, roundBlockPct = 0.0;
         double regenSelfPct = 0.0, regenAllyPct = 0.0, regenAllPct = 0.0;
         int moraleExtra = 0, moraleRoundSelf = 0, moraleRoundAll = 0, moraleStartAll = 0;
-        boolean noMoraleGain = false, drainMorale = false, wusheng = false, doubleStrike = false;
+        boolean noMoraleGain = false, drainMorale = false, wusheng = false, doubleStrike = false, noTargetMorale = false;
+        double wushengPct = 0.0;
         double doubleStrikeChance = 0.0, doubleStrikeScale = 0.3, nextDmgMul = 1.0;
         boolean inDoubleStrike = false;
+        int hotTurns = 0;
+        double hotPct = 0.0;
+        int atkBuffTurns = 0;
+        double atkBuffPct = 0.0;
+        int defBuffTurns = 0;
+        double defBuffFactor = 1.0;
+        int critBuffTurns = 0;
+        double critBuffAdd = 0.0;
+        int dodgeBuffTurns = 0;
+        double dodgeBuffAdd = 0.0;
+        int blockBuffTurns = 0;
+        double blockBuffAdd = 0.0;
+        int defDownTurns = 0;
+        int stunTurns = 0;
+        int dotTurns = 0;
+        double dotPct = 0.0;
+        boolean cleanseRound = false;
+        double reviveChance = 0.0, revivePct = 0.0;
+        boolean revived = false;
+        int deathMoraleAll = 0;
+        double dotProcChance = 0.0, dotProcPct = 0.0;
+        int dotProcTurns = 0;
+        int stunProcChance = 0, stunProcTurns = 0;
+        double selfDefProcChance = 0.0, selfDefProcAdd = 0.0;
+        int selfDefProcTurns = 0;
+        double selfDefStackChance = 0.0, selfDefStackAdd = 0.0;
+        double selfAtkStackChance = 0.0, selfAtkStackAdd = 0.0;
+        double selfCritProcChance = 0.0, selfCritProcAdd = 0.0;
+        int selfCritProcTurns = 0;
+        double healProcChance = 0.0, healProcPct = 0.0;
+        double moraleDrainProcChance = 0.0;
+        int moraleDrainProc = 0, selfMoraleProc = 0;
+        double defDownProcChance = 0.0, defDownProcPct = 0.0;
         List<Integer> buffFx = new ArrayList<Integer>();
     }
 
@@ -254,52 +399,122 @@ public class LocalServerExt {
             String r = meta.optString("remark", "");
             if (r.length() == 0) continue;
 
-            double hp = pct(r, "(?:最大)?(?:生命|血量)(?:值|上限)?(?:提升|提高|增加)?\\s*(\\d+(?:\\.\\d+)?)%",
-                    "(\\d+(?:\\.\\d+)?)%\\s*(?:最大)?(?:生命|血量)");
+            // ---- 百分比基础属性：最大生命 / 最大攻击 / 最大防御 ----
+            double hp = pct(r,
+                    "(?:最大)?(?:生命|血量)(?:值|上限)?(?:提升|提高|增加)?\\s*(\\d+(?:\\.\\d+)?)%",
+                    "(\\d+(?:\\.\\d+)?)%\\s*(?:最大)?(?:生命|血量)",
+                    "提升(?:自身)?(\\d+(?:\\.\\d+)?)%\\s*最大(?:生命|血量)");
             if (hp > 0 && !r.contains("恢复")) {
                 int add = Math.max(1, (int) (u.maxhp * hp / 100.0));
                 u.maxhp += add;
                 u.hp = u.maxhp;
                 addFx(u, passiveFxId(meta, "生命", 255));
             }
-            double atk = pct(r, "(?:攻击力?)(?:提升|提高|增加)\\s*(\\d+(?:\\.\\d+)?)%",
-                    "(\\d+(?:\\.\\d+)?)%\\s*攻击");
-            if (atk > 0 && !r.contains("每回合") && !r.contains("减少") && !r.contains("降低") && !r.contains("攻击力比自身低") && !r.contains("普通攻击")) {
+            double atk = pct(r,
+                    "(?:最大)?攻击力?(?:提升|提高|增加)\\s*(\\d+(?:\\.\\d+)?)%",
+                    "(\\d+(?:\\.\\d+)?)%\\s*(?:最大)?攻击",
+                    "提升(?:自身)?(\\d+(?:\\.\\d+)?)%\\s*最大攻击力");
+            if (atk > 0 && !r.contains("每回合") && !r.contains("减少") && !r.contains("降低")
+                    && !r.contains("攻击力比自身低") && !r.contains("普通攻击") && !r.contains("技能攻击")) {
                 u.atkMul *= (1.0 + atk / 100.0);
                 addFx(u, passiveFxId(meta, "攻击", 9043));
             }
-            double def = pct(r, "(?:防御力?)(?:提升|提高|增加)\\s*(\\d+(?:\\.\\d+)?)%",
-                    "(\\d+(?:\\.\\d+)?)%\\s*防御");
-            if (def > 0 && !r.contains("每回合") && !r.contains("减少") && !r.contains("降低") && !r.contains("减少目标")) {
+            double def = pct(r,
+                    "(?:最大|最攻)?防御力?(?:提升|提高|增加)\\s*(\\d+(?:\\.\\d+)?)%",
+                    "(\\d+(?:\\.\\d+)?)%\\s*(?:最大|最攻)?防御",
+                    "提升(?:自身)?(\\d+(?:\\.\\d+)?)%\\s*(?:最大|最攻)?防御力");
+            if (def > 0 && !r.contains("每回合") && !r.contains("减少") && !r.contains("降低")
+                    && !r.contains("减少目标") && !r.contains("无视")) {
                 u.dmgTakenMul *= (1.0 - Math.min(60.0, def) / 100.0);
                 addFx(u, passiveFxId(meta, "防御", 140));
             }
-            double crit = pct(r, "(?:暴击|爆击)(?:概率|几率)?(?:提升|提高|增加)?\\s*(\\d+(?:\\.\\d+)?)%",
-                    "(\\d+(?:\\.\\d+)?)%\\s*(?:暴击|爆击)");
-            if (crit > 0 && !r.contains("每回合")) {
+            // 固定值：强身/进攻/防守
+            if (!r.contains("%")) {
+                double fhp = pct(r, "提升(?:自身)?(\\d+)(?:点)?最大生命值");
+                if (fhp > 0) {
+                    u.maxhp += (int) fhp;
+                    u.hp = u.maxhp;
+                    addFx(u, passiveFxId(meta, "生命", 255));
+                }
+                double fatk = pct(r, "提升(?:自身)?(\\d+)(?:点)?(?:最大)?攻击力");
+                if (fatk > 0) {
+                    u.flatAtk += fatk;
+                    addFx(u, passiveFxId(meta, "攻击", 9043));
+                }
+                double fdef = pct(r, "提升(?:自身)?(\\d+)(?:点)?(?:最大|最攻)?防御力");
+                if (fdef > 0) {
+                    double red = fdef / (fdef + 8000.0);
+                    u.dmgTakenMul *= (1.0 - Math.min(0.40, red));
+                    addFx(u, passiveFxId(meta, "防御", 140));
+                }
+            }
+            // 自身减防的负面被动（陷阵营/苦肉）
+            if (r.contains("自身") && r.contains("防御") && (r.contains("减少") || r.contains("降低")) && !r.contains("目标")) {
+                double nd = pct(r, "(\\d+(?:\\.\\d+)?)%");
+                if (nd > 0) u.dmgTakenMul *= (1.0 + Math.min(60.0, nd) / 100.0);
+            }
+
+            // ---- 暴击 / 闪躲 / 格挡 / 反击 / 命中 / 隐匿 / 破击 / 韧性 ----
+            double crit = pct(r,
+                    "(?:暴击|爆击)(?:概率|几率)?(?:提升|提高|增加)?\\s*(\\d+(?:\\.\\d+)?)%",
+                    "(\\d+(?:\\.\\d+)?)%\\s*(?:的)?(?:暴击|爆击)");
+            boolean attackProc = r.contains("普通攻击") || r.contains("攻击后") || r.contains("技能攻击后");
+            if (crit > 0 && !r.contains("每回合") && !attackProc && !r.contains("持续")) {
                 u.critChance = Math.min(0.8, u.critChance + crit / 100.0);
                 addFx(u, passiveFxId(meta, "暴击", 9044));
             }
-            double dodge = pct(r, "(?:闪躲|闪避)(?:概率|几率)?(?:提升|提高|增加)?\\s*(\\d+(?:\\.\\d+)?)%",
+            double dodge = pct(r,
+                    "(?:闪躲|闪避)(?:概率|几率)?(?:提升|提高|增加)?\\s*(\\d+(?:\\.\\d+)?)%",
                     "(\\d+(?:\\.\\d+)?)%\\s*(?:闪躲|闪避)");
-            if (dodge > 0 && !r.contains("每回合")) {
+            if (dodge > 0 && !r.contains("每回合") && !attackProc && !r.contains("持续")) {
                 u.dodgeChance = Math.min(0.6, u.dodgeChance + dodge / 100.0);
                 addFx(u, passiveFxId(meta, "闪躲", 9037));
             }
-            double block = pct(r, "(?:格挡)(?:概率|几率)?(?:提升|提高|增加)?\\s*(\\d+(?:\\.\\d+)?)%",
+            double block = pct(r,
+                    "(?:格挡)(?:概率|几率)?(?:提升|提高|增加)?\\s*(\\d+(?:\\.\\d+)?)%",
                     "(\\d+(?:\\.\\d+)?)%\\s*格挡");
-            if (block > 0 && !r.contains("每回合")) {
+            if (block > 0 && !r.contains("每回合") && !attackProc && !r.contains("持续")
+                    && !r.contains("减少") && !r.contains("降低")) {
                 u.blockChance = Math.min(0.8, u.blockChance + block / 100.0);
                 addFx(u, passiveFxId(meta, "格挡", 282));
             }
-            if (r.contains("反击")) {
+            if (r.contains("反击") && !r.contains("被目标反击")) {
                 double ctr = pct(r, "反击(?:概率|几率)?(?:增加|提升|提高)?\\s*(\\d+(?:\\.\\d+)?)%",
                         "有(\\d+(?:\\.\\d+)?)%\\s*(?:反击|几率反击)", "(\\d+(?:\\.\\d+)?)%\\s*反击");
-                if (ctr > 0 && !r.contains("每回合")) {
+                if (ctr > 0 && !r.contains("每回合") && !attackProc) {
                     u.counterChance = Math.min(0.8, u.counterChance + ctr / 100.0);
                     addFx(u, passiveFxId(meta, "反击", 9014));
                 }
             }
+            if (r.contains("命中")) {
+                double hit = pct(r, "增加(\\d+(?:\\.\\d+)?)%命中概率", "提升(?:自身)?(\\d+(?:\\.\\d+)?)%(?:的)?命中", "(\\d+(?:\\.\\d+)?)%\\s*命中");
+                if (hit > 0) {
+                    u.hitChance = Math.min(0.8, u.hitChance + hit / 100.0);
+                    addFx(u, 9252);
+                }
+            }
+            if (r.contains("隐匿") || r.contains("被目标反击的几率减少")) {
+                double hide = pct(r, "被目标反击的几率减少(\\d+(?:\\.\\d+)?)%", "反击的几率减少(\\d+(?:\\.\\d+)?)%");
+                if (hide > 0) u.hideChance = Math.min(0.8, u.hideChance + hide / 100.0);
+            }
+            if (r.contains("破击") || r.contains("被目标格挡的几率减少")) {
+                double brk = pct(r, "被目标格挡的几率减少(\\d+(?:\\.\\d+)?)%");
+                if (brk > 0) u.breakChance = Math.min(0.8, u.breakChance + brk / 100.0);
+            }
+            if (r.contains("韧性") || r.contains("受到爆击伤害的几率减少") || r.contains("受到暴击伤害的几率减少")) {
+                double res = pct(r, "受到(?:爆击|暴击)伤害的几率减少(\\d+(?:\\.\\d+)?)%");
+                if (res > 0) u.critResist = Math.min(0.8, u.critResist + res / 100.0);
+            }
+            // 陷阵营：攻击力及暴击提高 18%
+            if (r.contains("攻击力及暴击") || r.contains("攻击及暴击")) {
+                double both = pct(r, "(?:攻击力?及暴击|攻击及暴击)(?:提高|提升|增加)\\s*(\\d+(?:\\.\\d+)?)%",
+                        "(?:攻击力?及暴击|攻击及暴击)[^\\d]*(\\d+(?:\\.\\d+)?)%");
+                if (both > 0) {
+                    if (atk <= 0) u.atkMul *= (1.0 + both / 100.0);
+                    if (crit <= 0) u.critChance = Math.min(0.8, u.critChance + both / 100.0);
+                }
+            }
+
             if (r.contains("受到伤害")) {
                 double red = pct(r, "受到伤害的?(\\d+(?:\\.\\d+)?)%");
                 if (red > 0) u.dmgTakenMul *= (1.0 - Math.min(60.0, red) / 100.0);
@@ -310,23 +525,29 @@ public class LocalServerExt {
                 if (dm > 0) u.dmgMul *= (1.0 + dm / 100.0);
             }
             if (r.contains("攻击力比自身低") && r.contains("伤害")) {
+                // 武圣：条件乘区，不能在全局 dmgMul 里预先乘法
+                double w = pct(r, "(\\d+(?:\\.\\d+)?)%\\s*伤害", "提升(\\d+(?:\\.\\d+)?)%伤害");
                 u.wusheng = true;
-                double w = pct(r, "(\\d+(?:\\.\\d+)?)%\\s*伤害");
-                if (w > 0) u.dmgMul *= (1.0 + w / 100.0);
+                u.wushengPct = Math.max(u.wushengPct, w > 0 ? w : 50.0);
             }
             if (r.contains("普通攻击不产生士气")) u.noMoraleGain = true;
+            if (r.contains("普通攻击不会令目标产生任何")) u.noTargetMorale = true;
             if (r.contains("吸取") && r.contains("士气")) {
                 u.drainMorale = true;
                 u.noMoraleGain = true;
                 addFx(u, 382);
             }
             if (r.contains("减少目标") && r.contains("防御")) {
-                double h = pct(r, "(\\d+(?:\\.\\d+)?)%\\s*防御");
-                if (h > 0) u.huchiPct = Math.max(u.huchiPct, h);
+                double h = pct(r, "减少目标(\\d+(?:\\.\\d+)?)%\\s*防御");
+                if (h > 0) u.permDefDownPct = Math.max(u.permDefDownPct, h / 100.0);
+            }
+            if (r.contains("降低敌方防御力") || r.contains("降低敌方防御")) {
+                double h = pct(r, "降低敌方防御力?(\\d+(?:\\.\\d+)?)%");
+                if (h > 0) u.permDefDownPct = Math.max(u.permDefDownPct, h / 100.0);
             }
             if (r.contains("2倍的士气") || r.contains("双倍士气")) u.moraleExtra = Math.max(u.moraleExtra, 25);
             if (r.contains("转化为生命")) {
-                double ls = pct(r, "(\\d+(?:\\.\\d+)?)%\\s*的伤害");
+                double ls = pct(r, "(\\d+(?:\\.\\d+)?)%\\s*的伤害", "(\\d+(?:\\.\\d+)?)%");
                 if (ls > 0) u.lifestealPct = Math.max(u.lifestealPct, ls);
             }
             if (r.contains("第二次攻击")) {
@@ -338,42 +559,135 @@ public class LocalServerExt {
                     if (sc > 0) u.doubleStrikeScale = sc / 100.0;
                 }
             }
-            if (r.contains("每回合") && r.contains("恢复") && (r.contains("生命") || r.contains("血量"))) {
-                double he = pct(r, "恢复(?:自身)?(?:周围友军|全军|友军)?(\\d+(?:\\.\\d+)?)%");
+            if (r.contains("每回合") && (r.contains("恢复") || r.contains("回复")) && (r.contains("生命") || r.contains("血量"))) {
+                double he = pct(r, "恢复(?:自身)?(?:周围友军|全军|友军)?(\\d+(?:\\.\\d+)?)%",
+                        "(?:恢复|回复)(?:自身)?(?:周围友军|友军)?(\\d+(?:\\.\\d+)?)%",
+                        "(?:恢复|回复)[^\\d]{0,12}(?:友军|全军)(\\d+(?:\\.\\d+)?)%");
                 if (he > 0) {
                     if (r.contains("全军")) u.regenAllPct = Math.max(u.regenAllPct, he);
                     else if (r.contains("周围友军") || r.contains("友军")) u.regenAllyPct = Math.max(u.regenAllyPct, he);
                     else u.regenSelfPct = Math.max(u.regenSelfPct, he);
                 }
             }
-            if (r.contains("每回合") && (r.contains("增加") || r.contains("提升"))) {
+            if (r.contains("每回合") && (r.contains("增加") || r.contains("提升") || r.contains("提高"))) {
                 if (r.contains("攻击")) {
-                    double v = pct(r, "攻击力?(?:提升|增加)?\\s*(\\d+(?:\\.\\d+)?)%", "(\\d+(?:\\.\\d+)?)%\\s*攻击力?");
+                    double v = pct(r, "攻击力?(?:提升|增加|提高)?\\s*(\\d+(?:\\.\\d+)?)%", "(\\d+(?:\\.\\d+)?)%\\s*攻击力?",
+                            "增加自身攻击力?(\\d+(?:\\.\\d+)?)%");
                     if (v > 0) u.roundAtkPct = Math.max(u.roundAtkPct, v);
                 }
                 if (r.contains("防御")) {
-                    double v = pct(r, "防御力?(?:提升|增加)?\\s*(\\d+(?:\\.\\d+)?)%", "(\\d+(?:\\.\\d+)?)%\\s*防御力?");
+                    double v = pct(r, "防御力?(?:提升|增加|提高)?\\s*(\\d+(?:\\.\\d+)?)%", "(\\d+(?:\\.\\d+)?)%\\s*防御力?",
+                            "(?:提升|增加|提高)(?:自身)?(\\d+(?:\\.\\d+)?)%(?:的)?防御");
                     if (v > 0) u.roundDefPct = Math.max(u.roundDefPct, v);
                 }
                 if (r.contains("暴击")) {
-                    double v = pct(r, "暴击(?:概率|几率)?(?:提升|增加)?\\s*(\\d+(?:\\.\\d+)?)%", "(\\d+(?:\\.\\d+)?)%\\s*暴击");
+                    double v = pct(r, "暴击(?:概率|几率)?(?:提升|增加|提高)?\\s*(\\d+(?:\\.\\d+)?)%",
+                            "(\\d+(?:\\.\\d+)?)%\\s*暴击", "增加(\\d+(?:\\.\\d+)?)%暴击");
                     if (v > 0) u.roundCritPct = Math.max(u.roundCritPct, v);
                 }
+                if (r.contains("格挡")) {
+                    double v = pct(r, "格挡(?:提升|增加|提高)?\\s*(\\d+(?:\\.\\d+)?)%",
+                            "(\\d+(?:\\.\\d+)?)%\\s*格挡", "增加(\\d+(?:\\.\\d+)?)%格挡");
+                    if (v > 0) u.roundBlockPct = Math.max(u.roundBlockPct, v);
+                }
             }
+            // 鬼谋等：战斗开始全军初始士气 + 其后每回合全军士气
             if (r.contains("初始士气")) {
-                double v = pct(r, "初始士气(\\d+)点", "(\\d+)点");
+                double v = pct(r, "初始士气(\\d+)点", "初始士气(\\d+)");
                 if (v > 0) u.moraleStartAll = Math.max(u.moraleStartAll, (int) v);
             }
             if (r.contains("每回合") && r.contains("士气")) {
-                double v = pct(r, "(?:增加|提升|恢复)(?:全军|自身)?(\\d+)点士气", "(\\d+)点士气");
+                double v = pct(r,
+                        "(?:增加|提升|恢复|回复)(?:全军|自身|所有友军|友军)?(\\d+)点士气",
+                        "(?:增加|提升|恢复|回复)(?:全军|自身)?士气(\\d+)点",
+                        "每回合增加(?:全军|自身)?士气(\\d+)点");
                 if (v > 0) {
-                    if (r.contains("全军")) u.moraleRoundAll = Math.max(u.moraleRoundAll, (int) v);
+                    if (r.contains("全军") || r.contains("所有友军")) u.moraleRoundAll = Math.max(u.moraleRoundAll, (int) v);
                     else u.moraleRoundSelf = Math.max(u.moraleRoundSelf, (int) v);
                 }
             }
             if (r.contains("额外获得") || r.contains("额外恢复")) {
                 double v = pct(r, "(\\d+)点士气", "(\\d+)点");
                 if (v > 0) u.moraleExtra = Math.max(u.moraleExtra, (int) v);
+            }
+            if (r.contains("自动清除自身负面")) u.cleanseRound = true;
+
+            // ---- 死亡触发 ----
+            if (r.contains("死亡时发动") || r.contains("死亡后")) {
+                if (r.contains("不死") || r.contains("几率恢复") || r.contains("机率恢复")) {
+                    double ch = pct(r, "有(\\d+(?:\\.\\d+)?)%(?:机率|几率)", "(\\d+(?:\\.\\d+)?)%");
+                    double pv = pct(r, "恢复(\\d+(?:\\.\\d+)?)%(?:血量|生命)");
+                    if (ch > 0) {
+                        u.reviveChance = Math.max(u.reviveChance, ch / 100.0);
+                        u.revivePct = Math.max(u.revivePct, pv > 0 ? pv : 10.0);
+                    }
+                }
+                if (r.contains("士气上升") || r.contains("士气增加") || r.contains("士气提升")) {
+                    double v = pct(r, "(?:上升|增加|提升)(\\d+)点");
+                    if (v > 0) u.deathMoraleAll += (int) v;
+                }
+                if (r.contains("士气减少") || r.contains("士气下降")) {
+                    double v = pct(r, "(?:减少|下降)(\\d+)点?");
+                    if (v > 0) u.deathMoraleAll -= (int) v;
+                }
+            }
+
+            // ---- 普通攻击触发 ----
+            if (attackProc) {
+                double chance = pct(r, "有(\\d+(?:\\.\\d+)?)%(?:机率|几率|概率)", "(\\d+(?:\\.\\d+)?)%(?:机率|几率|概率)",
+                        "普通攻击有(\\d+(?:\\.\\d+)?)%");
+                if (chance > 0) {
+                    if (r.contains("灼烧")) {
+                        u.dotProcChance = Math.max(u.dotProcChance, chance / 100.0);
+                        double dp = pct(r, "造成(\\d+(?:\\.\\d+)?)%血量");
+                        u.dotProcPct = Math.max(u.dotProcPct, dp > 0 ? dp : 10.0);
+                        u.dotProcTurns = Math.max(u.dotProcTurns, parseTurns(r));
+                    } else if (r.contains("中毒")) {
+                        u.dotProcChance = Math.max(u.dotProcChance, chance / 100.0);
+                        u.dotProcPct = Math.max(u.dotProcPct, 5.0);
+                        u.dotProcTurns = Math.max(u.dotProcTurns, parseTurns(r));
+                    } else if (r.contains("晕眩") || r.contains("眩晕")) {
+                        u.stunProcChance = Math.max(u.stunProcChance, (int) chance);
+                        u.stunProcTurns = Math.max(u.stunProcTurns, parseTurns(r));
+                    } else if (r.contains("自身") && r.contains("防御") && r.contains("持续")) {
+                        u.selfDefProcChance = Math.max(u.selfDefProcChance, chance / 100.0);
+                        double up = pct(r, "防御力?(\\d+(?:\\.\\d+)?)%", "防御力?(?:提升|增加|提高)(\\d+(?:\\.\\d+)?)%");
+                        if (up <= 0) up = pct(r, "(\\d+(?:\\.\\d+)?)%(?:的)?防御");
+                        u.selfDefProcAdd = Math.max(u.selfDefProcAdd, up > 0 ? up : 10.0);
+                        u.selfDefProcTurns = Math.max(u.selfDefProcTurns, parseTurns(r));
+                    } else if (r.contains("自身") && r.contains("防御") && r.contains("叠加")) {
+                        u.selfDefStackChance = Math.max(u.selfDefStackChance, chance / 100.0);
+                        double up = pct(r, "自身(\\d+(?:\\.\\d+)?)%(?:的)?防御", "(\\d+(?:\\.\\d+)?)%防御");
+                        if (up > 0) u.selfDefStackAdd = Math.max(u.selfDefStackAdd, up);
+                    } else if (r.contains("自身") && r.contains("攻击") && r.contains("叠加")) {
+                        u.selfAtkStackChance = Math.max(u.selfAtkStackChance, chance / 100.0);
+                        double up = pct(r, "自身(\\d+(?:\\.\\d+)?)%攻击", "(\\d+(?:\\.\\d+)?)%攻击");
+                        if (up > 0) u.selfAtkStackAdd = Math.max(u.selfAtkStackAdd, up);
+                    } else if (r.contains("自身") && r.contains("暴击") && r.contains("持续")) {
+                        u.selfCritProcChance = Math.max(u.selfCritProcChance, chance / 100.0);
+                        double up = pct(r, "自身(\\d+(?:\\.\\d+)?)%暴击", "(\\d+(?:\\.\\d+)?)%暴击");
+                        u.selfCritProcAdd = Math.max(u.selfCritProcAdd, up > 0 ? up : 5.0);
+                        u.selfCritProcTurns = Math.max(u.selfCritProcTurns, parseTurns(r));
+                    } else if (r.contains("恢复自身")) {
+                        u.healProcChance = Math.max(u.healProcChance, chance / 100.0);
+                        double hpv = pct(r, "恢复自身(\\d+(?:\\.\\d+)?)%(?:血量|生命)");
+                        if (hpv > 0) u.healProcPct = Math.max(u.healProcPct, hpv);
+                    }
+                    if (r.contains("降低") && r.contains("士气")) {
+                        if (u.moraleDrainProcChance <= 0 || chance / 100.0 > u.moraleDrainProcChance) {
+                            u.moraleDrainProcChance = chance / 100.0;
+                            double drain = pct(r, "降低(?:敌方|对方|目标)?(\\d+)点士气");
+                            if (drain > 0) u.moraleDrainProc = (int) drain;
+                            double selfUp = pct(r, "恢复自身(\\d+)点士气");
+                            if (selfUp > 0) u.selfMoraleProc = (int) selfUp;
+                        }
+                    }
+                    if (r.contains("降低") && r.contains("防御")) {
+                        u.defDownProcChance = Math.max(u.defDownProcChance, chance / 100.0);
+                        double dn = pct(r, "降低(?:敌方|对方|目标)?(?:防御力?)?(\\d+(?:\\.\\d+)?)%", "(\\d+(?:\\.\\d+)?)%(?:的)?防御");
+                        if (dn > 0) u.defDownProcPct = Math.max(u.defDownProcPct, dn / 100.0);
+                    }
+                }
             }
             if (u.buffFx.isEmpty()) {
                 JSONArray fx = meta.optJSONArray("fx");
@@ -479,10 +793,92 @@ public class LocalServerExt {
         return out;
     }
 
+    private static boolean applyDeathEffects(BUnit dead, List<BUnit> allies) {
+        if (!dead.revived && dead.reviveChance > 0 && RND.nextDouble() < dead.reviveChance) {
+            dead.hp = Math.max(1, (int) (dead.maxhp * (dead.revivePct > 0 ? dead.revivePct : 10.0) / 100.0));
+            dead.revived = true;
+            dead.dotTurns = 0;
+            dead.dotPct = 0.0;
+            dead.stunTurns = 0;
+            return true;
+        }
+        dead.hp = 0;
+        if (dead.deathMoraleAll != 0) {
+            for (int i = 0; i < allies.size(); i++) {
+                BUnit a = allies.get(i);
+                if (a != dead && a.hp > 0) {
+                    a.morale = clampInt(a.morale + dead.deathMoraleAll, 0, 100);
+                }
+            }
+        }
+        return false;
+    }
+
     private static void applySideRoundEffects(List<BUnit> allies, int round, JSONArray out) throws Exception {
         for (int i = 0; i < allies.size(); i++) {
             BUnit u = allies.get(i);
             if (u.hp <= 0) continue;
+            if (u.cleanseRound) {
+                u.dotTurns = 0;
+                u.dotPct = 0.0;
+                u.defDownPct = 0.0;
+                u.defDownTurns = 0;
+                u.stunTurns = 0;
+            }
+            if (u.atkBuffTurns > 0) {
+                u.atkBuffTurns--;
+                if (u.atkBuffTurns == 0 && u.atkBuffPct > 0) {
+                    u.atkMul /= (1.0 + u.atkBuffPct);
+                    u.atkBuffPct = 0.0;
+                }
+            }
+            if (u.defBuffTurns > 0) {
+                u.defBuffTurns--;
+                if (u.defBuffTurns == 0 && u.defBuffFactor < 1.0) {
+                    u.dmgTakenMul /= u.defBuffFactor;
+                    u.defBuffFactor = 1.0;
+                }
+            }
+            if (u.critBuffTurns > 0) {
+                u.critBuffTurns--;
+                if (u.critBuffTurns == 0 && u.critBuffAdd > 0) {
+                    u.critChance = Math.max(0.0, u.critChance - u.critBuffAdd);
+                    u.critBuffAdd = 0.0;
+                }
+            }
+            if (u.dodgeBuffTurns > 0) {
+                u.dodgeBuffTurns--;
+                if (u.dodgeBuffTurns == 0 && u.dodgeBuffAdd > 0) {
+                    u.dodgeChance = Math.max(0.0, u.dodgeChance - u.dodgeBuffAdd);
+                    u.dodgeBuffAdd = 0.0;
+                }
+            }
+            if (u.blockBuffTurns > 0) {
+                u.blockBuffTurns--;
+                if (u.blockBuffTurns == 0 && u.blockBuffAdd > 0) {
+                    u.blockChance = Math.max(0.0, u.blockChance - u.blockBuffAdd);
+                    u.blockBuffAdd = 0.0;
+                }
+            }
+            if (u.defDownTurns > 0) {
+                u.defDownTurns--;
+                if (u.defDownTurns == 0) u.defDownPct = 0.0;
+            }
+            // 持续伤害：灼烧 / 中毒 / 流血
+            if (u.dotTurns > 0 && u.dotPct > 0) {
+                int dotDmg = Math.max(1, (int) (u.maxhp * u.dotPct / 100.0));
+                u.hp = Math.max(0, u.hp - dotDmg);
+                u.dotTurns--;
+                if (u.dotTurns == 0) u.dotPct = 0.0;
+                if (u.hp <= 0) applyDeathEffects(u, allies);
+                out.put(new JSONArray().put(u.pos).put(-dotDmg).put(1).put(-2).put(u.hp));
+                if (u.hp <= 0) continue;
+            }
+            if (u.hotTurns > 0 && u.hotPct > 0) {
+                healUnit(u, (int) (u.maxhp * u.hotPct / 100.0), out, 1);
+                u.hotTurns--;
+                if (u.hotTurns == 0) u.hotPct = 0.0;
+            }
             if (round == 1 && u.moraleStartAll > 0) {
                 for (int j = 0; j < allies.size(); j++) {
                     BUnit a = allies.get(j);
@@ -499,6 +895,7 @@ public class LocalServerExt {
             if (u.roundAtkPct > 0) u.atkMul *= (1.0 + u.roundAtkPct / 100.0);
             if (u.roundDefPct > 0) u.dmgTakenMul *= (1.0 - Math.min(60.0, u.roundDefPct) / 100.0);
             if (u.roundCritPct > 0) u.critChance = Math.min(0.8, u.critChance + u.roundCritPct / 100.0);
+            if (u.roundBlockPct > 0) u.blockChance = Math.min(0.8, u.blockChance + u.roundBlockPct / 100.0);
             if (u.regenSelfPct > 0) {
                 healUnit(u, (int) (u.maxhp * u.regenSelfPct / 100.0), out, 1);
             }
@@ -528,6 +925,71 @@ public class LocalServerExt {
         return c >= '0' && c <= '9' ? c - '0' : 0;
     }
 
+    /**
+     * 普攻/单体目标规则：
+     * 1. 前排（1~3 号位）只要还有存活敌人，只能打前排，优先打正对列的前排，其次其他前排；
+     * 2. 前排全灭后才允许打后排，优先打正对列的后排（同列），其次最近列；
+     * 3. 最后回退到首个存活敌人。
+     */
+    private static BUnit pickOppositeTarget(BUnit actor, List<BUnit> list) {
+        if (list == null) return null;
+        int idx = actor == null ? 0 : posIndex(actor.pos);
+        int col = idx > 0 ? (idx - 1) % 3 : 0;
+        BUnit frontSame = null, frontOther = null;
+        int bestFrontDist = 99;
+        BUnit backSame = null, backOther = null;
+        int bestBackDist = 99;
+        for (int i = 0; i < list.size(); i++) {
+            BUnit e = list.get(i);
+            if (e == null || e.hp <= 0) continue;
+            int j = posIndex(e.pos);
+            if (j <= 0) continue;
+            int ecol = (j - 1) % 3;
+            int dist = Math.abs(ecol - col);
+            if (j <= 3) {
+                if (ecol == col && frontSame == null) frontSame = e;
+                if (dist < bestFrontDist) {
+                    bestFrontDist = dist;
+                    frontOther = e;
+                }
+            } else {
+                if (ecol == col && backSame == null) backSame = e;
+                if (dist < bestBackDist) {
+                    bestBackDist = dist;
+                    backOther = e;
+                }
+            }
+        }
+        if (frontSame != null) return frontSame;
+        if (frontOther != null) return frontOther;
+        if (backSame != null) return backSame;
+        if (backOther != null) return backOther;
+        return firstAlive(list);
+    }
+
+    /** 后排技能目标：优先与施法者同列的后排，其次最近列的后排。 */
+    private static BUnit pickBackRowTarget(BUnit actor, List<BUnit> alive) {
+        if (alive == null) return null;
+        int idx = actor == null ? 0 : posIndex(actor.pos);
+        int col = idx > 0 ? (idx - 1) % 3 : 0;
+        BUnit nearest = null;
+        int best = 99;
+        for (int i = 0; i < alive.size(); i++) {
+            BUnit e = alive.get(i);
+            if (e == null || e.hp <= 0) continue;
+            int j = posIndex(e.pos);
+            if (j <= 3) continue;
+            int ecol = (j - 1) % 3;
+            if (ecol == col) return e;
+            int dist = Math.abs(ecol - col);
+            if (dist < best) {
+                best = dist;
+                nearest = e;
+            }
+        }
+        return nearest;
+    }
+
     private static int effectiveSkill(BUnit u) throws Exception {
         if (u.skill > 0 && u.skill < 10000) return u.skill;
         JSONObject sh = staticHero(u.shid);
@@ -541,53 +1003,155 @@ public class LocalServerExt {
         return act == null ? null : act.optJSONObject(String.valueOf(id));
     }
 
-    private static boolean isHealSkill(JSONObject meta) {
+    private static final int[] HEAL_SKILL_IDS = {185, 187, 506, 510, 511, 521, 565, 573, 576, 593, 594, 597};
+
+    private static boolean isHealSkill(JSONObject meta, int skillId) {
+        // 纯治疗/回复技能：只作用于己方，绝不能命中敌方
+        for (int i = 0; i < HEAL_SKILL_IDS.length; i++) {
+            if (HEAL_SKILL_IDS[i] == skillId) return true;
+        }
         if (meta == null) return false;
         String r = meta.optString("remark", "");
-        boolean heal = r.contains("恢复") || r.contains("治疗");
-        boolean dmg = r.contains("造成伤害");
-        return heal && !dmg;
+        boolean heal = r.contains("恢复") || r.contains("治疗") || r.contains("回复");
+        boolean enemy = r.contains("敌方") || r.contains("敌军") || r.contains("对敌") || r.contains("敌人");
+        return heal && !enemy;
     }
 
-    private static List<BUnit> skillTargets(List<BUnit> enemies, String remark, int prop) {
+    private static boolean isHealSkill(JSONObject meta) {
+        return meta != null && isHealSkill(meta, meta.optInt("skillId", 0));
+    }
+
+    private static List<BUnit> skillTargets(BUnit actor, List<BUnit> enemies, String remark, int prop) {
         List<BUnit> alive = new ArrayList<BUnit>();
         for (int i = 0; i < enemies.size(); i++) if (enemies.get(i).hp > 0) alive.add(enemies.get(i));
         List<BUnit> out = new ArrayList<BUnit>();
         if (alive.isEmpty()) return out;
-        if (prop == 8 || remark.contains("全体") || remark.contains("所有敌人") || remark.contains("敌方全体")) {
+        String r = remark == null ? "" : remark;
+        int actorIdx = actor == null ? 0 : posIndex(actor.pos);
+        int actorCol = actorIdx > 0 ? (actorIdx - 1) % 3 : 0;
+        boolean isAll = r.contains("全体") || r.contains("全军") || r.contains("所有敌人")
+                || r.contains("敌方全体") || r.contains("敌方全军");
+        boolean isBack = r.contains("后方") || r.contains("后排");
+
+        // 后排技能（弓箭手等）：优先攻击敌方后排；后排全灭时才回退到前排/普通规则
+        if (isBack) {
+            if (isAll || r.contains("横排") || r.contains("所有")) {
+                for (int i = 0; i < alive.size(); i++) {
+                    BUnit e = alive.get(i);
+                    int j = posIndex(e.pos);
+                    if (j >= 4) out.add(e);
+                }
+                if (!out.isEmpty()) return out;
+                out.addAll(alive);
+                return out;
+            }
+            BUnit bt = pickBackRowTarget(actor, alive);
+            if (bt != null) {
+                out.add(bt);
+                return out;
+            }
+            BUnit fb = pickOppositeTarget(actor, alive);
+            if (fb != null) out.add(fb);
+            return out;
+        }
+
+        if (isAll) {
             out.addAll(alive);
             return out;
         }
-        if (remark.contains("随机")) {
+
+        if (r.contains("随机")) {
             int n = 1;
-            if (remark.contains("五名") || remark.contains("5名")) n = 5;
-            else if (remark.contains("四名") || remark.contains("4名")) n = 4;
-            else if (remark.contains("三名") || remark.contains("3名")) n = 3;
-            else if (remark.contains("两名") || remark.contains("2名")) n = 2;
+            if (r.contains("五名") || r.contains("5名")) n = 5;
+            else if (r.contains("四名") || r.contains("4名")) n = 4;
+            else if (r.contains("三名") || r.contains("3名")) n = 3;
+            else if (r.contains("两名") || r.contains("2名")) n = 2;
             List<BUnit> pool = new ArrayList<BUnit>(alive);
             while (out.size() < n && !pool.isEmpty()) out.add(pool.remove(RND.nextInt(pool.size())));
             return out;
         }
-        if (prop == 2) {
-            int idx = posIndex(alive.get(0).pos);
-            int row = idx <= 3 ? 0 : 1;
+
+        // 生命百分比最低 / 生命值最低
+        if (r.contains("生命百分比最低") || r.contains("生命值百分比最低") || r.contains("血量百分比最低")) {
+            BUnit best = null;
+            double bestPct = 2.0;
+            for (int i = 0; i < alive.size(); i++) {
+                BUnit e = alive.get(i);
+                double p = e.maxhp <= 0 ? 0.0 : (double) e.hp / (double) e.maxhp;
+                if (best == null || p < bestPct) {
+                    best = e;
+                    bestPct = p;
+                }
+            }
+            if (best != null) out.add(best);
+            return out;
+        }
+        if (r.contains("生命值最低") || r.contains("生命最低") || r.contains("血量最低")) {
+            BUnit best = null;
+            for (int i = 0; i < alive.size(); i++) {
+                BUnit e = alive.get(i);
+                if (best == null || e.hp < best.hp) best = e;
+            }
+            if (best != null) out.add(best);
+            return out;
+        }
+
+        // 一排 / 前排：优先敌方前排（1~3 号位），前排全灭后才打后排
+        if (r.contains("前排") || r.contains("一排") || r.contains("横排") || prop == 2) {
             for (int i = 0; i < alive.size(); i++) {
                 BUnit e = alive.get(i);
                 int j = posIndex(e.pos);
-                if ((j <= 3 ? 0 : 1) == row) out.add(e);
+                if (j > 0 && j <= 3) out.add(e);
             }
             if (!out.isEmpty()) return out;
-        } else if (prop == 4) {
-            int idx = posIndex(alive.get(0).pos);
-            int col = idx > 0 ? (idx - 1) % 3 : 0;
             for (int i = 0; i < alive.size(); i++) {
                 BUnit e = alive.get(i);
                 int j = posIndex(e.pos);
-                if (j > 0 && (j - 1) % 3 == col) out.add(e);
+                if (j >= 4) out.add(e);
             }
             if (!out.isEmpty()) return out;
         }
-        out.add(alive.get(0));
+
+        // 一列：与施法者同列（含前后排）
+        if (r.contains("一列") || prop == 4) {
+            for (int i = 0; i < alive.size(); i++) {
+                BUnit e = alive.get(i);
+                int j = posIndex(e.pos);
+                if (j > 0 && (j - 1) % 3 == actorCol) out.add(e);
+            }
+            if (!out.isEmpty()) return out;
+            // 同列全灭：找最近的列
+            int bestDist = 99;
+            BUnit nearest = null;
+            for (int i = 0; i < alive.size(); i++) {
+                BUnit e = alive.get(i);
+                int j = posIndex(e.pos);
+                if (j <= 0) continue;
+                int d = Math.abs(((j - 1) % 3) - actorCol);
+                if (d < bestDist) {
+                    bestDist = d;
+                    nearest = e;
+                }
+            }
+            if (nearest != null) {
+                int nc = (posIndex(nearest.pos) - 1) % 3;
+                for (int i = 0; i < alive.size(); i++) {
+                    BUnit e = alive.get(i);
+                    int j = posIndex(e.pos);
+                    if (j > 0 && (j - 1) % 3 == nc) out.add(e);
+                }
+                return out;
+            }
+        }
+
+        if (prop == 8) {
+            out.addAll(alive);
+            return out;
+        }
+
+        // 普通单体：前排优先，正对列优先；前排全灭后才打后排正对位置
+        BUnit t = pickOppositeTarget(actor, alive);
+        if (t != null) out.add(t);
         return out;
     }
 
@@ -628,44 +1192,249 @@ public class LocalServerExt {
         return m;
     }
 
-    private static int rollDamage(BUnit actor, BUnit target, boolean isSkill, int prop, int targetCount) {
-        double base = actor.isAtk
-                ? actor.atk * actor.atkMul * (1.9 + RND.nextDouble() * 0.6) + 150.0
-                : actor.atk * actor.atkMul * (1.3 + RND.nextDouble() * 0.5) + 60.0;
-        if (isSkill) {
-            if (prop == 8) base *= 1.2;
-            else if (targetCount > 1) base *= 1.25;
-            else base *= 1.7;
+    /** 主动技能倍率：优先读取描述中的显式百分比，否则按实际目标类型/数量读取。 */
+    private static double skillMultiplier(JSONObject meta, int skillId, String remark, int prop, int targetCount) {
+        String r = remark == null ? "" : remark;
+        double explicit = pct(r, "造成(\\d+(?:\\.\\d+)?)%伤害");
+        if (explicit > 0) return Math.max(0.5, Math.min(5.0, explicit / 100.0));
+        if (prop == 8 || r.contains("全体") || r.contains("全军") || r.contains("所有敌人")) return 1.15;
+        if (prop == 2 || prop == 4) return 1.35;
+        if (r.contains("随机")) {
+            int n = targetCount > 0 ? targetCount : 1;
+            if (n >= 5) return 1.12;
+            if (n == 4) return 1.22;
+            if (n == 3) return 1.35;
+            if (n == 2) return 1.45;
+            return 1.3;
         }
+        return 1.65;
+    }
+
+    /** 攻守统一的基础伤害公式（不再对玩家额外 +150 / 1.9~2.5 倾斜）。 */
+    private static int rollDamage(BUnit actor, BUnit target, boolean isSkill, double skillMul) {
+        double base = (actor.atk + actor.flatAtk) * actor.atkMul * (1.6 + RND.nextDouble() * 0.5) + 80.0;
+        if (isSkill && skillMul > 0) base *= skillMul;
         base *= actor.dmgMul * actor.nextDmgMul;
         if (target != null) {
             base *= target.dmgTakenMul;
-            base *= (1.0 + target.defDownPct);
-            if (actor.wusheng && target.atk * target.atkMul < actor.atk * actor.atkMul) base *= 1.5;
+            base *= (1.0 + target.defDownPct + target.permDefDownPct);
+            if (actor.wusheng) {
+                double ta = (target.atk + target.flatAtk) * target.atkMul;
+                double aa = (actor.atk + actor.flatAtk) * actor.atkMul;
+                if (ta < aa) base *= (1.0 + actor.wushengPct / 100.0);
+            }
         }
         return Math.max(1, (int) base);
     }
 
+    private static double procChance(String remark, double fallback) {
+        if (remark == null) return fallback;
+        double c = pct(remark, "有(\\d+(?:\\.\\d+)?)%(?:的)?(?:概率|机率|几率)", "(\\d+(?:\\.\\d+)?)%\\s*(?:概率|机率|几率)");
+        if (c > 0) return Math.min(1.0, c / 100.0);
+        if (remark.contains("100%")) return 1.0;
+        return fallback;
+    }
+
+    private static double parseStatBuffPct(String remark, String statRegex) {
+        return pct(remark,
+                "(?:提升|提高|增加)(?:自身|全军|所有友军|友军)?(\\d+(?:\\.\\d+)?)%(?:的)?" + statRegex,
+                statRegex + "(?:力)?(?:提升|提高|增加)了?(\\d+(?:\\.\\d+)?)%");
+    }
+
+    private static void applyAtkBuff(BUnit a, double pctVal, int turns) {
+        if (a.hp <= 0 || pctVal <= 0) return;
+        if (a.atkBuffTurns == 0) {
+            a.atkMul *= (1.0 + pctVal / 100.0);
+            a.atkBuffPct = pctVal / 100.0;
+        }
+        a.atkBuffTurns = Math.max(a.atkBuffTurns, turns);
+    }
+
+    private static void applyDefBuff(BUnit a, double pctVal, int turns) {
+        if (a.hp <= 0 || pctVal <= 0) return;
+        double f = 1.0 - Math.min(60.0, pctVal) / 100.0;
+        if (a.defBuffTurns == 0) {
+            a.dmgTakenMul *= f;
+            a.defBuffFactor = f;
+        }
+        a.defBuffTurns = Math.max(a.defBuffTurns, turns);
+    }
+
+    private static void applyCritBuff(BUnit a, double pctVal, int turns) {
+        if (a.hp <= 0 || pctVal <= 0) return;
+        double add = pctVal / 100.0;
+        a.critChance = Math.min(0.8, a.critChance + add);
+        a.critBuffAdd += add;
+        a.critBuffTurns = Math.max(a.critBuffTurns, turns);
+    }
+
+    private static void applyDodgeBuff(BUnit a, double pctVal, int turns) {
+        if (a.hp <= 0 || pctVal <= 0) return;
+        double add = pctVal / 100.0;
+        a.dodgeChance = Math.min(0.8, a.dodgeChance + add);
+        a.dodgeBuffAdd += add;
+        a.dodgeBuffTurns = Math.max(a.dodgeBuffTurns, turns);
+    }
+
+    private static void applyBlockBuff(BUnit a, double pctVal, int turns) {
+        if (a.hp <= 0 || pctVal <= 0) return;
+        double add = pctVal / 100.0;
+        a.blockChance = Math.min(0.8, a.blockChance + add);
+        a.blockBuffAdd += add;
+        a.blockBuffTurns = Math.max(a.blockBuffTurns, turns);
+    }
+
+    /** 主动技能命中后的控制/持续伤害/减防/减士气。 */
+    private static void applyActiveTargetEffects(BUnit actor, BUnit t, String remark, JSONArray buffs) {
+        if (t == null || t.hp <= 0 || remark == null || remark.length() == 0) return;
+        if (remark.contains("眩晕") || remark.contains("晕眩")) {
+            if (RND.nextDouble() < procChance(remark, 0.5)) {
+                int turns = parseTurns(remark);
+                t.stunTurns = Math.max(t.stunTurns, turns);
+                buffs.put(new JSONArray().put(t.pos).put(0).put(236).put(turns).put(t.hp));
+            }
+        }
+        if (remark.contains("中毒") || remark.contains("灼烧") || remark.contains("流血")) {
+            double p = pct(remark, "每回合降低(\\d+(?:\\.\\d+)?)%(?:的)?(?:生命|血量)");
+            if (p <= 0) p = remark.contains("灼烧") ? 8.0 : 5.0;
+            int turns = parseTurns(remark);
+            if (remark.contains("中毒") && turns <= 1 && !remark.contains("回合")) turns = 3;
+            if (remark.contains("灼烧") && !remark.contains("回合")) turns = 2;
+            if (RND.nextDouble() < procChance(remark, 1.0)) {
+                t.dotPct = Math.max(t.dotPct, p);
+                t.dotTurns = Math.max(t.dotTurns, turns);
+            }
+        }
+        if (remark.contains("降低") && remark.contains("防御")) {
+            double dp = pct(remark, "(\\d+(?:\\.\\d+)?)%(?:的)?防御");
+            if (dp > 0) {
+                t.defDownPct = Math.max(t.defDownPct, Math.min(0.8, dp / 100.0));
+                t.defDownTurns = Math.max(t.defDownTurns, parseTurns(remark) + 1);
+            }
+        }
+        if (remark.contains("降低") && remark.contains("士气")) {
+            double drain = pct(remark, "降低(?:所有目标|目标|敌军|敌方)?(\\d+)点士气");
+            if (drain > 0) t.morale = Math.max(0, t.morale - (int) drain);
+        }
+    }
+
+    /** 主动技能附带的自身/全军增益与自身回血、回士气。 */
+    private static void applyActiveSelfEffects(BUnit actor, List<BUnit> allies, String remark, JSONArray atl) throws Exception {
+        if (remark == null || remark.length() == 0) return;
+        int turns = parseTurns(remark) + 1;
+        boolean selfMention = remark.contains("自身");
+        boolean allMention = remark.contains("全军") || remark.contains("所有友军");
+        if ((selfMention || allMention) && (remark.contains("持续") || remark.contains("回合"))) {
+            double atkP = parseStatBuffPct(remark, "攻击");
+            double defP = parseStatBuffPct(remark, "防御");
+            double critP = parseStatBuffPct(remark, "暴击(?:概率|几率)?");
+            double dodgeP = parseStatBuffPct(remark, "闪躲|闪避");
+            double blockP = parseStatBuffPct(remark, "格挡");
+            if (allMention) {
+                for (int i = 0; i < allies.size(); i++) {
+                    BUnit a = allies.get(i);
+                    if (a.hp <= 0) continue;
+                    applyAtkBuff(a, atkP, turns);
+                    applyDefBuff(a, defP, turns);
+                    applyCritBuff(a, critP, turns);
+                    applyDodgeBuff(a, dodgeP, turns);
+                    applyBlockBuff(a, blockP, turns);
+                }
+            } else {
+                applyAtkBuff(actor, atkP, turns);
+                applyDefBuff(actor, defP, turns);
+                applyCritBuff(actor, critP, turns);
+                applyDodgeBuff(actor, dodgeP, turns);
+                applyBlockBuff(actor, blockP, turns);
+            }
+        }
+        if (remark.contains("恢复自身") && remark.contains("士气")) {
+            double mv = pct(remark, "恢复自身(\\d+)点?士气", "恢复自身士气(?:增加)?(\\d+)");
+            if (mv > 0) actor.morale = Math.min(100, actor.morale + (int) mv);
+        }
+        if (remark.contains("恢复自身") && (remark.contains("血量") || remark.contains("生命"))) {
+            double hpv = pct(remark, "恢复自身(\\d+(?:\\.\\d+)?)%(?:血量|生命)");
+            if (hpv > 0 && actor.hp > 0) {
+                int heal = Math.min((int) (actor.maxhp * hpv / 100.0), Math.max(0, actor.maxhp - actor.hp));
+                if (heal > 0) {
+                    actor.hp += heal;
+                    if (atl.length() > 0) {
+                        JSONArray last = atl.optJSONArray(atl.length() - 1);
+                        if (last != null) {
+                            JSONArray bf = last.optJSONArray(2);
+                            if (bf != null) bf.put(new JSONArray().put(actor.pos).put(heal).put(184).put(-2).put(actor.hp));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** 普通攻击命中后的被动触发：灼烧/中毒/眩晕、减士气、减防、叠攻防暴击、回血等。 */
+    private static void applyNormalHitProcs(BUnit actor, BUnit t, JSONArray buffs) {
+        if (actor.dotProcChance > 0 && t.hp > 0 && RND.nextDouble() < actor.dotProcChance) {
+            t.dotPct = Math.max(t.dotPct, actor.dotProcPct > 0 ? actor.dotProcPct : 5.0);
+            t.dotTurns = Math.max(t.dotTurns, actor.dotProcTurns > 0 ? actor.dotProcTurns : 1);
+            buffs.put(new JSONArray().put(t.pos).put(0).put(1).put(t.dotTurns).put(t.hp));
+        }
+        if (actor.stunProcChance > 0 && t.hp > 0 && RND.nextInt(100) < actor.stunProcChance) {
+            int turns = Math.max(1, actor.stunProcTurns);
+            t.stunTurns = Math.max(t.stunTurns, turns);
+            buffs.put(new JSONArray().put(t.pos).put(0).put(236).put(turns).put(t.hp));
+        }
+        if (actor.moraleDrainProcChance > 0 && t.hp > 0 && RND.nextDouble() < actor.moraleDrainProcChance) {
+            if (actor.moraleDrainProc > 0) t.morale = Math.max(0, t.morale - actor.moraleDrainProc);
+            if (actor.selfMoraleProc > 0) actor.morale = Math.min(100, actor.morale + actor.selfMoraleProc);
+        }
+        if (actor.defDownProcChance > 0 && t.hp > 0 && RND.nextDouble() < actor.defDownProcChance) {
+            t.permDefDownPct = Math.min(0.8, t.permDefDownPct + actor.defDownProcPct);
+        }
+        if (actor.selfDefProcChance > 0 && RND.nextDouble() < actor.selfDefProcChance) {
+            applyDefBuff(actor, actor.selfDefProcAdd, Math.max(2, actor.selfDefProcTurns + 1));
+        }
+        if (actor.selfDefStackChance > 0 && RND.nextDouble() < actor.selfDefStackChance) {
+            actor.dmgTakenMul *= (1.0 - Math.min(50.0, actor.selfDefStackAdd) / 100.0);
+        }
+        if (actor.selfAtkStackChance > 0 && RND.nextDouble() < actor.selfAtkStackChance) {
+            actor.atkMul *= (1.0 + actor.selfAtkStackAdd / 100.0);
+        }
+        if (actor.selfCritProcChance > 0 && RND.nextDouble() < actor.selfCritProcChance) {
+            applyCritBuff(actor, actor.selfCritProcAdd, Math.max(2, actor.selfCritProcTurns + 1));
+            buffs.put(new JSONArray().put(actor.pos).put(0).put(9044).put(Math.max(1, actor.selfCritProcTurns)).put(actor.hp));
+        }
+        if (actor.healProcChance > 0 && actor.hp > 0 && RND.nextDouble() < actor.healProcChance) {
+            int heal = Math.min((int) (actor.maxhp * actor.healProcPct / 100.0), Math.max(0, actor.maxhp - actor.hp));
+            if (heal > 0) {
+                actor.hp += heal;
+                buffs.put(new JSONArray().put(actor.pos).put(heal).put(184).put(-2).put(actor.hp));
+            }
+        }
+    }
+
     private static void addDamageAction(JSONArray atl, BUnit actor, int skillId, List<BUnit> targets,
-                                        boolean isSkill, int prop, List<BUnit> atk, List<BUnit> def) throws Exception {
+                                        boolean isSkill, double skillMul, String remark,
+                                        List<BUnit> atk, List<BUnit> def) throws Exception {
         JSONArray defs = new JSONArray();
         JSONArray buffs = new JSONArray();
         boolean drained = false;
         for (int i = 0; i < targets.size(); i++) {
             BUnit t = targets.get(i);
             boolean hit = true;
-            if (!isSkill && t.dodgeChance > 0 && RND.nextDouble() < t.dodgeChance) hit = false;
+            double dodge = Math.max(0.0, t.dodgeChance - actor.hitChance);
+            if (!isSkill && dodge > 0 && RND.nextDouble() < dodge) hit = false;
             if (!hit) {
                 defs.put(new JSONArray().put(t.pos).put(0).put(1).put(0));
-                if (t.hp > 0 && !actor.drainMorale) t.morale = Math.min(100, t.morale + 25);
+                if (t.hp > 0 && !actor.drainMorale && !actor.noTargetMorale) t.morale = Math.min(100, t.morale + 25);
                 continue;
             }
-            int dmg = rollDamage(actor, t, isSkill, prop, targets.size());
+            int dmg = rollDamage(actor, t, isSkill, skillMul);
             int critFlag = 1;
-            if (t.blockChance > 0 && RND.nextDouble() < t.blockChance) {
+            double block = Math.max(0.0, t.blockChance - actor.breakChance);
+            double crit = Math.max(0.0, actor.critChance - t.critResist);
+            if (block > 0 && RND.nextDouble() < block) {
                 dmg = Math.max(1, dmg / 2);
                 critFlag = 3;
-            } else if (actor.critChance > 0 && RND.nextDouble() < actor.critChance) {
+            } else if (crit > 0 && RND.nextDouble() < crit) {
                 dmg = Math.max(1, dmg * 3 / 2);
                 critFlag = 2;
             }
@@ -675,25 +1444,43 @@ public class LocalServerExt {
                 int heal = Math.max(1, (int) (dmg * actor.lifestealPct / 100.0));
                 actor.hp = Math.min(actor.maxhp, actor.hp + heal);
             }
-            if (actor.huchiPct > 0 && !isSkill) {
-                t.defDownPct = Math.min(0.5, t.defDownPct + actor.huchiPct / 100.0);
+            if (isSkill) {
+                applyActiveTargetEffects(actor, t, remark, buffs);
+            } else if (actor.permDefDownPct > 0 && t.hp > 0) {
+                t.permDefDownPct = Math.min(0.8, t.permDefDownPct + actor.permDefDownPct);
             }
+            if (!isSkill && t.hp > 0) applyNormalHitProcs(actor, t, buffs);
             int counter = 0;
-            if (t.hp > 0 && t.counterChance > 0 && RND.nextDouble() < t.counterChance) {
-                counter = Math.max(1, (int) (t.atk * t.atkMul * 1.05));
-                actor.hp = Math.max(0, actor.hp - counter);
+            if (t.hp > 0) {
+                double effCounter = Math.max(0.0, t.counterChance - actor.hideChance);
+                if (effCounter > 0 && RND.nextDouble() < effCounter) {
+                    counter = Math.max(1, (int) ((t.atk + t.flatAtk) * t.atkMul * (1.1 + RND.nextDouble() * 0.3) + 30.0));
+                    counter = (int) (counter * actor.dmgTakenMul);
+                    actor.hp = Math.max(0, actor.hp - counter);
+                }
+            }
+            if (t.hp <= 0) {
+                List<BUnit> tAllies = t.isAtk ? atk : def;
+                boolean alive = applyDeathEffects(t, tAllies);
+                if (alive) t.hp = Math.max(1, t.hp);
+            }
+            if (actor.hp <= 0) {
+                List<BUnit> aAllies = actor.isAtk ? atk : def;
+                applyDeathEffects(actor, aAllies);
             }
             defs.put(new JSONArray().put(t.pos).put(1).put(critFlag).put(counter));
             buffs.put(new JSONArray().put(t.pos).put(-dmg).put(1).put(-2).put(t.hp));
-            if (actor.drainMorale) {
-                int take = Math.min(25, t.morale);
-                t.morale = Math.max(0, t.morale - 25);
-                if (!drained) {
-                    drained = true;
-                    actor.morale = Math.min(100, actor.morale + take);
+            if (t.hp > 0) {
+                if (actor.drainMorale) {
+                    int take = Math.min(25, t.morale);
+                    t.morale = Math.max(0, t.morale - 25);
+                    if (!drained) {
+                        drained = true;
+                        actor.morale = Math.min(100, actor.morale + take);
+                    }
+                } else if (!actor.noTargetMorale) {
+                    t.morale = Math.min(100, t.morale + 25);
                 }
-            } else {
-                t.morale = Math.min(100, t.morale + 25);
             }
         }
         if (isSkill) {
@@ -712,17 +1499,59 @@ public class LocalServerExt {
         atl.put(act);
     }
 
+    /**
+     * 治疗技能战报：defs 必须为空（客户端把 defs 当作“被攻击目标”播放受击动画），
+     * 回血全部通过正数 buff 作用在己方棋子身上，保证治疗只给己方回血、不会攻击敌方。
+     */
     private static void addHealAction(JSONArray atl, BUnit actor, int skillId, List<BUnit> targets,
-                                      List<BUnit> atk, List<BUnit> def) throws Exception {
-        int heal = Math.max(1, (int) (actor.atk * 1.5 + actor.lv * 20 + 100));
+                                      List<BUnit> allies, List<BUnit> atk, List<BUnit> def,
+                                      String remark) throws Exception {
+        int heal = Math.max(1, (int) (actor.atk * 1.6 + actor.lv * 22 + 120));
+        // 客户端战报解析要求 process[2][1] 存在；用 "0" 哨兵标记为不攻击，
+        // 客户端会走 atk_is_giddiness 分支跳过攻击/受击动画，同时仍处理第 5 步回血 buff。
         JSONArray defs = new JSONArray();
+        defs.put(new JSONArray().put("0").put(0).put(0).put(0));
         JSONArray buffs = new JSONArray();
         for (int i = 0; i < targets.size(); i++) {
             BUnit t = targets.get(i);
+            if (t.hp <= 0) continue;
             int actual = Math.min(heal, Math.max(0, t.maxhp - t.hp));
             t.hp += actual;
-            defs.put(new JSONArray().put(t.pos).put(1).put(1).put(0));
-            buffs.put(new JSONArray().put(t.pos).put(actual).put(1).put(-2).put(t.hp));
+            if (actual > 0) {
+                buffs.put(new JSONArray().put(t.pos).put(actual).put(1).put(-2).put(t.hp));
+            }
+            // 回春诀：附带每回合恢复 5%/8% 生命，持续 3 回合
+            if (skillId == 511 || skillId == 594) {
+                t.hotTurns = 3;
+                t.hotPct = skillId == 594 ? 8.0 : 5.0;
+            }
+            // 仲景之术：目标防御提升 20%，持续 2 回合
+            if (skillId == 506 || skillId == 576) {
+                if (t.defBuffTurns == 0) {
+                    t.dmgTakenMul *= 0.8;
+                    t.defBuffFactor = 0.8;
+                }
+                t.defBuffTurns = 3;
+            }
+        }
+        // 曼舞：除自身外所有己方友军 +25 士气
+        if (skillId == 510 || skillId == 593) {
+            for (int i = 0; i < allies.size(); i++) {
+                BUnit a = allies.get(i);
+                if (a.hp > 0 && a != actor) a.morale = Math.min(100, a.morale + 25);
+            }
+        }
+        // 续命诀：全军攻击提升 25%，持续 1 回合
+        if (skillId == 521 || skillId == 573) {
+            for (int i = 0; i < allies.size(); i++) {
+                BUnit a = allies.get(i);
+                if (a.hp <= 0) continue;
+                if (a.atkBuffTurns == 0) {
+                    a.atkMul *= 1.25;
+                    a.atkBuffPct = 0.25;
+                }
+                a.atkBuffTurns = 2;
+            }
         }
         actor.morale = 0;
         JSONArray act = new JSONArray();
@@ -735,42 +1564,57 @@ public class LocalServerExt {
 
     private static void doBattleTurn(BUnit actor, List<BUnit> allies, List<BUnit> enemies, JSONArray atl,
                                      List<BUnit> atk, List<BUnit> def, int round) throws Exception {
+        if (actor.hp <= 0) return;
+        if (actor.stunTurns > 0) {
+            actor.stunTurns--;
+            JSONArray defs = new JSONArray();
+            defs.put(new JSONArray().put("0").put(0).put(0).put(0));
+            JSONArray act = new JSONArray();
+            act.put(new JSONArray().put(actor.pos).put(actor.hp).put(10000));
+            act.put(defs);
+            act.put(new JSONArray());
+            act.put(moraleMap(atk, def));
+            atl.put(act);
+            return;
+        }
         int active = effectiveSkill(actor);
         JSONObject meta = active > 0 ? activeSkillMeta(active) : null;
         boolean canCast = active > 0 && actor.morale >= 100;
-        if (canCast && isHealSkill(meta)) {
+        if (canCast && isHealSkill(meta, active)) {
             String remark = meta == null ? "" : meta.optString("remark", "");
             List<BUnit> targets = healTargets(actor, allies, remark);
             if (!targets.isEmpty()) {
                 Log.i(TAG, "battle skill r=" + round + " " + actor.pos + " heal=" + active + " n=" + targets.size());
-                addHealAction(atl, actor, active, targets, atk, def);
+                addHealAction(atl, actor, active, targets, allies, atk, def, remark);
                 return;
             }
         }
         if (canCast) {
             int prop = meta == null ? 1 : meta.optInt("prop", 1);
             String remark = meta == null ? "" : meta.optString("remark", "");
-            List<BUnit> targets = skillTargets(enemies, remark, prop);
+            List<BUnit> targets = skillTargets(actor, enemies, remark, prop);
             if (!targets.isEmpty()) {
                 Log.i(TAG, "battle skill r=" + round + " " + actor.pos + " cast=" + active + " n=" + targets.size());
-                addDamageAction(atl, actor, active, targets, true, prop, atk, def);
+                double skillMul = skillMultiplier(meta, active, remark, prop, targets.size());
+                addDamageAction(atl, actor, active, targets, true, skillMul, remark, atk, def);
+                if (actor.hp > 0) applyActiveSelfEffects(actor, allies, remark, atl);
                 return;
             }
         }
-        BUnit target = firstAlive(enemies);
+        BUnit target = pickOppositeTarget(actor, enemies);
         if (target == null) return;
         List<BUnit> one = new ArrayList<BUnit>();
         one.add(target);
-        addDamageAction(atl, actor, 10000, one, false, 1, atk, def);
+        addDamageAction(atl, actor, 10000, one, false, 1.0, "", atk, def);
         if (actor.doubleStrike && !actor.inDoubleStrike && actor.hp > 0
                 && RND.nextDouble() < actor.doubleStrikeChance) {
-            BUnit t2 = firstAlive(enemies);
+            BUnit t2 = pickOppositeTarget(actor, enemies);
             if (t2 != null) {
                 actor.inDoubleStrike = true;
                 actor.nextDmgMul = actor.doubleStrikeScale;
                 List<BUnit> one2 = new ArrayList<BUnit>();
                 one2.add(t2);
-                addDamageAction(atl, actor, 10000, one2, false, 1, atk, def);
+                addDamageAction(atl, actor, 10000, one2, false, 1.0, "", atk, def);
                 actor.nextDmgMul = 1.0;
                 actor.inDoubleStrike = false;
             }
@@ -938,7 +1782,7 @@ public class LocalServerExt {
             if (e != null && e.optLong("uhid", 0) == uhid) {
                 JSONObject c = new JSONObject();
                 c.put("hskid", e.optLong("hskid", 0));
-                c.put("uhid", e.optLong("uhid", 0));
+                c.put("uhid", String.valueOf(e.optLong("uhid", 0)));
                 c.put("sgid", e.optInt("sgid", 0));
                 c.put("skid", e.optInt("skid", 0));
                 out.put(c);
@@ -972,6 +1816,155 @@ public class LocalServerExt {
 
     private static String today() {
         return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+    }
+
+    // ---------------------------------------------------------------- vip / power / daily reset
+
+    private static final int[] FALLBACK_POWER_MAX = {100, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200};
+    private static final int[] FALLBACK_BUY_POWER = {1, 1, 3, 3, 3, 6, 6, 6, 21, 21, 46, 46};
+    private static final int[] FALLBACK_RESET_FORCES = {0, 0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 4};
+
+    private static int vipInt(JSONObject st, String field, int[] fallback) throws Exception {
+        int vl = 0;
+        JSONObject u = st.optJSONObject("uinfo");
+        if (u != null) vl = u.optInt("vl", 0);
+        if (vl < 0) vl = 0;
+        if (vl >= fallback.length) vl = fallback.length - 1;
+        JSONObject vips = staticData().optJSONObject("vipLevels");
+        if (vips != null) {
+            JSONObject v = vips.optJSONObject(String.valueOf(vl));
+            if (v != null && v.has(field)) return v.optInt(field, fallback[vl]);
+        }
+        return fallback[vl];
+    }
+
+    private static int powerMax(JSONObject st) throws Exception {
+        return Math.max(1, vipInt(st, "powerMax", FALLBACK_POWER_MAX));
+    }
+
+    private static int buyPowerLimit(JSONObject st) throws Exception {
+        return Math.max(1, vipInt(st, "buyPowerLimit", FALLBACK_BUY_POWER));
+    }
+
+    private static int resetForcesLimit(JSONObject st) throws Exception {
+        return Math.max(0, vipInt(st, "resetForcesTimesLimit", FALLBACK_RESET_FORCES));
+    }
+
+    private static JSONObject defaultBci() throws Exception {
+        JSONObject bci = new JSONObject();
+        bci.put("ncm", 10);
+        bci.put("nco", 50000);
+        return bci;
+    }
+
+    /** 自然日重置：每日次数、活跃度领取、兑换刷新、吃包子时段、在线礼包与限时奖励。 */
+    private static boolean dailyReset(JSONObject st, String td) throws Exception {
+        boolean changed = false;
+        String last = st.optString("daily_date", "");
+        if (!td.equals(last)) {
+            st.put("daily_date", td);
+            st.put("force_times", new JSONObject());
+            st.put("rsft", 0);
+            st.put("al_claimed", new JSONArray());
+            st.put("he_off", 0);
+            st.put("ncm", 50);
+            st.put("nbpc", 10);
+            st.put("pbuy_cnt", 0);
+            st.put("pbuy_date", td);
+            st.put("rpl", defaultRpl());
+            JSONObject olgb = st.optJSONObject("olgb");
+            if (olgb == null) {
+                olgb = new JSONObject();
+                st.put("olgb", olgb);
+            }
+            olgb.put("stp", 1);
+            olgb.put("min", 1);
+            olgb.put("rt", now() + 60000L);
+            JSONObject lor = st.optJSONObject("lor");
+            if (lor == null) {
+                lor = new JSONObject();
+                st.put("lor", lor);
+            }
+            lor.put("st", 1);
+            lor.put("rt", now() + 600000L);
+            JSONObject u = st.optJSONObject("uinfo");
+            if (u != null) u.put("bci", defaultBci());
+            st.put("tk_daily", new JSONObject());
+            st.put("tk_daily_claimed", new JSONArray());
+            changed = true;
+        }
+        return changed;
+    }
+
+    /** 体力自然恢复：按 fai 间隔恢复，封顶为当前 VIP 的 powerMax。 */
+    private static boolean tickPower(JSONObject st) throws Exception {
+        JSONObject u = st.optJSONObject("uinfo");
+        if (u == null) return false;
+        int max = powerMax(st);
+        int fc = Math.max(0, u.optInt("fc", 0));
+        long fai = Math.max(1000L, u.optLong("fai", 300000L));
+        long fat = u.optLong("fat", 0L);
+        long n = now();
+        boolean changed = false;
+        if (fc >= max) {
+            if (fc != max) {
+                fc = max;
+                u.put("fc", fc);
+                changed = true;
+            }
+            if (fat < n + fai) {
+                u.put("fat", n + fai);
+                changed = true;
+            }
+            return changed;
+        }
+        if (fat <= 0L) {
+            u.put("fat", n + fai);
+            return true;
+        }
+        if (n >= fat) {
+            long steps = (n - fat) / fai + 1L;
+            int nf = (int) Math.min((long) max, (long) fc + steps);
+            u.put("fc", nf);
+            u.put("fat", nf >= max ? n + fai : fat + steps * fai);
+            changed = true;
+        }
+        return changed;
+    }
+
+    private static int clampInt(int v, int lo, int hi) {
+        return v < lo ? lo : (v > hi ? hi : v);
+    }
+
+    private static int cnNum(String s) {
+        if (s == null) return 0;
+        if ("一".equals(s)) return 1;
+        if ("二".equals(s) || "两".equals(s)) return 2;
+        if ("三".equals(s)) return 3;
+        if ("四".equals(s)) return 4;
+        if ("五".equals(s)) return 5;
+        if ("六".equals(s)) return 6;
+        if ("七".equals(s)) return 7;
+        try {
+            return Integer.parseInt(s);
+        } catch (Throwable ignore) {
+            return 0;
+        }
+    }
+
+    private static int parseTurns(String remark) {
+        if (remark == null) return 1;
+        Matcher m = Pattern.compile("持续(\\d+|[一二两三四五六])回合").matcher(remark);
+        if (m.find()) {
+            int v = cnNum(m.group(1));
+            if (v > 0) return v;
+        }
+        m = Pattern.compile("(\\d+|[一二两三四五六])回合").matcher(remark);
+        if (m.find()) {
+            int v = cnNum(m.group(1));
+            if (v > 0) return v;
+        }
+        return 1;
     }
 
     private static int optInt(JSONObject o, String k, int d) {
@@ -1154,6 +2147,20 @@ public class LocalServerExt {
         }
     }
 
+    /** 一次性升级/吞噬材料补给：经验卡包 + 校场教头素材卡包。 */
+    private static void grantUpgradeMaterials(JSONObject st) throws Exception {
+        addTool(st, 40008, 20); // 高级经验卡包（高级经验卡）
+        addTool(st, 40009, 20); // 超级经验卡包（超级经验卡）
+        addTool(st, 40025, 10); // 初级经验卡包 x10 白色校场教头
+        addTool(st, 40026, 10); // 高级经验卡包 x10 绿色校场教头
+        addTool(st, 40027, 10); // 超级经验卡包 x10 蓝色校场教头
+        addTool(st, 40020, 10); // 白色素材卡包
+        addTool(st, 40007, 10); // 绿色素材卡包
+        addTool(st, 30004, 10); // 蓝色素材卡包
+        addTool(st, 30005, 5);  // 紫色素材卡包
+        addTool(st, 30012, 5);  // 橙色素材卡包
+    }
+
     private static boolean handleVipGift(LocalServer.Client c, String act, Object id, JSONObject st) throws Exception {
         JSONObject u = st.optJSONObject("uinfo");
         int vl = u == null ? 0 : u.optInt("vl", 0);
@@ -1183,6 +2190,11 @@ public class LocalServerExt {
         if (b35 > 0) { addTool(st, 40002, b35); tls.put(toolDrop(40002, b35)); }
         if (hj > 0) { addTool(st, 12000, hj); tls.put(toolDrop(12000, hj)); }
         if (tj > 0) { addTool(st, 12001, tj); tls.put(toolDrop(12001, tj)); }
+        int expPack = vl >= 11 ? 10 : (vl >= 8 ? 6 : (vl >= 4 ? 3 : 1));
+        addTool(st, 40008, expPack * 2);
+        tls.put(toolDrop(40008, expPack * 2));
+        addTool(st, 40009, expPack);
+        tls.put(toolDrop(40009, expPack));
         if (co > 0) addCopper(u, co);
         st.put("vipgd", today());
         save();
@@ -1241,6 +2253,11 @@ public class LocalServerExt {
     private static boolean migrate(JSONObject st) throws Exception {
         boolean changed = false;
 
+        // uhid 统一为字符串（客户端 Lua 用 #userHeroId 判断是否穿戴，数字会导致背包/装备页报错打不开）
+        if (normalizeUhidInArray(st.optJSONArray("hls"))) changed = true;
+        if (normalizeUhidInArray(st.optJSONArray("eqs"))) changed = true;
+        if (normalizeUhidInArray(st.optJSONArray("hskls"))) changed = true;
+
         JSONArray tis = st.optJSONArray("tis");
         if (tis == null || tis.length() < 3) {
             JSONArray arr = new JSONArray();
@@ -1291,7 +2308,7 @@ public class LocalServerExt {
         }
 
         JSONObject olgb = st.optJSONObject("olgb");
-        if (olgb == null || olgb.length() == 0 || (olgb.optInt("stp", 0) <= 0 && olgb.optLong("rt", 0) <= 0)) {
+        if (olgb == null || olgb.length() == 0) {
             olgb = new JSONObject();
             olgb.put("stp", 1);
             olgb.put("rt", now() + 60000L);
@@ -1359,9 +2376,65 @@ public class LocalServerExt {
             changed = true;
         }
 
+        // 背包修复：原版单机初始背包上限 200；老存档若被压到 40 或装备已超出上限则补到足够空间
+        if (st.optBoolean("created", false)) {
+            JSONObject mu = st.optJSONObject("uinfo");
+            if (mu != null) {
+                JSONArray meqs = st.optJSONArray("eqs");
+                JSONArray mhls = st.optJSONArray("hls");
+                int eqn = meqs == null ? 0 : meqs.length();
+                int hln = mhls == null ? 0 : mhls.length();
+                int ebl = Math.max(BAG_DEFAULT, Math.max(mu.optInt("ebl", 0), eqn + 20));
+                int hbl = Math.max(BAG_DEFAULT, Math.max(mu.optInt("hbl", 0), hln + 20));
+                if (mu.optInt("ebl", 0) != ebl) {
+                    mu.put("ebl", ebl);
+                    changed = true;
+                }
+                if (mu.optInt("hbl", 0) != hbl) {
+                    mu.put("hbl", hbl);
+                    changed = true;
+                }
+            }
+        }
+
         if (st.optBoolean("created", false) && (st.optInt("vl", 0) < 11 || st.optInt("vip_once", 0) != 1)) {
             applyVipDefault(st);
             changed = true;
+        }
+        if (st.optBoolean("created", false) && st.optInt("upgrade_kit", 0) != 1) {
+            grantUpgradeMaterials(st);
+            st.put("upgrade_kit", 1);
+            changed = true;
+        }
+
+        // 任务中心 v2：保留老存档已领过的 1~3 号初始任务，重建成长任务与每日任务
+        if (st.optBoolean("created", false)) {
+            if (st.optInt("tk_ver", 0) < TASK_VER) {
+                JSONArray oldTks = st.optJSONArray("tks");
+                JSONArray oldClaimed = new JSONArray();
+                // 只有存在旧任务列表时才能判断哪些初始任务已领；列表缺失视为旧存档尚无任务，不误判为已领
+                if (oldTks != null) {
+                    for (int id = 1; id <= 3; id++) {
+                        boolean present = false;
+                        for (int i = 0; i < oldTks.length(); i++) {
+                            JSONObject ot = oldTks.optJSONObject(i);
+                            if (ot != null && ot.optInt("tid", 0) == id && ot.optInt("st", 0) != 2) {
+                                present = true;
+                                break;
+                            }
+                        }
+                        if (!present) oldClaimed.put(id);
+                    }
+                }
+                st.put("tk_claimed", oldClaimed);
+                st.put("tk_daily_claimed", new JSONArray());
+                st.put("tk_daily", new JSONObject());
+                st.put("tk_stats", new JSONObject());
+                st.put("tk_ver", TASK_VER);
+                changed = true;
+            }
+            ensureTaskFields(st);
+            if (ensureTasks(st)) changed = true;
         }
 
         return changed;
@@ -1386,6 +2459,15 @@ public class LocalServerExt {
             }
 
             boolean changed = migrate(st);
+            boolean dailyChanged = dailyReset(st, today());
+            if (dailyChanged) {
+                try {
+                    if (ensureTasks(st)) save();
+                } catch (Throwable ignore) {
+                }
+                changed = true;
+            }
+            if (tickPower(st)) changed = true;
             if (changed) save();
 
             String act = msg.optString("act", "");
@@ -1393,6 +2475,14 @@ public class LocalServerExt {
             if (rid == JSONObject.NULL) rid = null;
             JSONObject req = msg.optJSONObject("dt");
             if (req == null) req = new JSONObject();
+
+            if (dailyChanged && client != null && st.optBoolean("created", false)
+                    && !act.equals("User.login") && !act.equals("User.reLogin") && !act.equals("User.create")) {
+                try {
+                    client.push("User.pushMidnightData", fullStateCopy(), 1000);
+                } catch (Throwable ignore) {
+                }
+            }
 
             if (act.equals("User.login")) {
                 handleLogin(client, act, rid, st);
@@ -1436,11 +2526,16 @@ public class LocalServerExt {
                     // include materials for 魔化/化神 and card packs for 素材卡 (original handler adds equip mats + saves)
                     addTool(st, 11050, 5);   // 鬼之合约
                     addTool(st, 11051, 500); // 转生丹
-                    addTool(st, 40020, 2);   // 白色素材卡包
-                    addTool(st, 40007, 2);   // 绿色素材卡包
-                    addTool(st, 30004, 2);   // 蓝色素材卡包
-                    addTool(st, 30005, 2);   // 紫色素材卡包
-                    addTool(st, 30012, 2);   // 橙色素材卡包
+                    addTool(st, 40008, 50);  // 高级经验卡包
+                    addTool(st, 40009, 50);  // 超级经验卡包
+                    addTool(st, 40025, 20);  // 初级经验卡包
+                    addTool(st, 40026, 20);  // 高级经验卡包
+                    addTool(st, 40027, 20);  // 超级经验卡包
+                    addTool(st, 40020, 10);  // 白色素材卡包
+                    addTool(st, 40007, 10);  // 绿色素材卡包
+                    addTool(st, 30004, 10);  // 蓝色素材卡包
+                    addTool(st, 30005, 5);   // 紫色素材卡包
+                    addTool(st, 30012, 5);   // 橙色素材卡包
                     JSONObject gu = st.optJSONObject("uinfo");
                     if (gu != null) gu.put("md", gu.optInt("md", 0) + 1500000);
                     // TEST-PROGRESS-START
@@ -1602,8 +2697,8 @@ public class LocalServerExt {
         u.put("fc", 0);
         u.put("fat", 0);
         u.put("fai", 300000L);
-        u.put("ebl", 40);
-        u.put("hbl", 40);
+        u.put("ebl", BAG_DEFAULT);
+        u.put("hbl", BAG_DEFAULT);
         u.put("pid", 0);
         u.put("vl", 0);
         u.put("ve", 0);
@@ -1707,7 +2802,18 @@ public class LocalServerExt {
         st.put("mxp", new JSONObject());
         st.put("mc", new JSONObject());
         st.put("force_times", new JSONObject());
+        st.put("daily_date", today());
+        st.put("al_claimed", new JSONArray());
+        st.put("he_off", 0);
+        st.put("ncm", 50);
+        st.put("pbuy_cnt", 0);
+        st.put("pbuy_date", today());
         st.put("next_ueid", 50001L);
+        st.put("tk_ver", TASK_VER);
+        st.put("tk_claimed", new JSONArray());
+        st.put("tk_daily_claimed", new JSONArray());
+        st.put("tk_daily", new JSONObject());
+        st.put("tk_stats", new JSONObject());
         return st;
     }
 
@@ -1724,8 +2830,8 @@ public class LocalServerExt {
         u.put("fc", 100);
         u.put("fat", now() + 300000L);
         u.put("pid", 1001);
-        u.put("ebl", 40);
-        u.put("hbl", 40);
+        u.put("ebl", BAG_DEFAULT);
+        u.put("hbl", BAG_DEFAULT);
         JSONArray hls = st.getJSONArray("hls");
         hls.put(newHeroFromShid(shid, 100001L, 1));
         try {
@@ -1735,6 +2841,10 @@ public class LocalServerExt {
         st.put("fid", 101);
         st.put("efid", 20101);
         applyVipDefault(st);
+        grantUpgradeMaterials(st);
+        st.put("upgrade_kit", 1);
+        ensureTaskFields(st);
+        ensureTasks(st);
         return st;
     }
 
@@ -1750,7 +2860,7 @@ public class LocalServerExt {
         int phd = 40 + star * 11 + color * 6;
         JSONObject h = new JSONObject();
         h.put("shid", shid);
-        h.put("uhid", uhid);
+        h.put("uhid", String.valueOf(uhid));
         h.put("lv", 1);
         h.put("exp", 0);
         h.put("hp", hp);
@@ -1986,6 +3096,7 @@ public class LocalServerExt {
             out.put(h);
         }
         row.put("cd", newCd);
+        bumpTaskCounters(st, "recruit", ts);
         save();
         JSONObject ti = new JSONObject();
         ti.put("tp", tp);
@@ -1997,7 +3108,7 @@ public class LocalServerExt {
         dt.put("hs", out);
         dt.put("ti", ti);
         c.sendRsp(act, 1000, id, dt);
-        pushUinfo(c, u);
+        refresh(c);
         return true;
     }
 
@@ -2218,7 +3329,339 @@ public class LocalServerExt {
         return pool;
     }
 
+    // ---------------------------------------------------------------- stage difficulty scaling
+
+    private static final int BAG_DEFAULT = 200;
+    private static final Map<String, List<Integer>> heroPoolCache = new HashMap<String, List<Integer>>();
+
+    private static int storyChapter(int fid) {
+        if (fid >= 20000 && fid < 30000) return (fid - 20000) / 100;
+        return fid / 100;
+    }
+
+    private static int storyStageIdx(int fid) {
+        if (fid >= 20000 && fid < 30000) return (fid - 20000) % 100;
+        return fid % 100;
+    }
+
+    private static boolean isEliteForce(int fid) {
+        return fid >= 20000 && fid < 30000;
+    }
+
+    private static int[] parseLevelRange(String info) {
+        if (info == null) return null;
+        Matcher m = Pattern.compile("(\\d+)").matcher(info);
+        List<Integer> nums = new ArrayList<Integer>();
+        while (m.find() && nums.size() < 2) {
+            try {
+                nums.add(Integer.valueOf(Integer.parseInt(m.group(1))));
+            } catch (Throwable ignore) {
+            }
+        }
+        if (nums.isEmpty()) return null;
+        int lo = nums.get(0).intValue();
+        int hi = nums.size() > 1 ? nums.get(1).intValue() : lo;
+        if (hi < lo) { int t = lo; lo = hi; hi = t; }
+        return new int[]{Math.max(1, lo), Math.max(1, hi)};
+    }
+
+    private static int[] chapterLevelRange(int chapter, boolean elite) throws Exception {
+        JSONObject scenes = staticData().optJSONObject("scenes");
+        int sid = elite ? 20000 + chapter : chapter;
+        JSONObject sc = scenes == null ? null : scenes.optJSONObject(String.valueOf(sid));
+        int[] r = sc == null ? null : parseLevelRange(sc.optString("levelInfo", ""));
+        if (r == null) {
+            int lo = Math.max(1, (chapter - 1) * 2 + 1);
+            return new int[]{lo, lo + 1};
+        }
+        return r;
+    }
+
+    /** 剧情/精英关按章节推荐等级与关卡序号推算实际等级，形成 1~140 级难度梯度。 */
+    private static int recommendedLevel(int fid) throws Exception {
+        if (fid >= 30000) {
+            JSONObject f = force(fid);
+            return f == null ? 1 : Math.max(1, f.optInt("forcesLevel", 1));
+        }
+        int chapter = storyChapter(fid);
+        if (chapter < 1) chapter = 1;
+        int idx = storyStageIdx(fid);
+        if (idx < 1) idx = 1;
+        if (idx > 12) idx = 12;
+        int[] r = chapterLevelRange(chapter, isEliteForce(fid));
+        double frac = (idx - 1) / 11.0;
+        int lv = (int) Math.round(r[0] + (r[1] - r[0]) * frac);
+        if (isEliteForce(fid)) lv += 1;
+        return Math.max(1, lv);
+    }
+
+    private static int colorTierForLevel(int lv) {
+        if (lv < 20) return 0;
+        if (lv < 40) return 1;
+        if (lv < 60) return 2;
+        if (lv < 80) return 3;
+        if (lv < 100) return 4;
+        return 5;
+    }
+
+    private static int bossColorFor(int chapter, int tier) {
+        if (chapter >= 66) return 7;   // 神将
+        if (chapter >= 56) return 6;   // 魔将
+        return Math.min(5, tier + 1);  // 红/橙/紫/蓝/绿
+    }
+
+    private static String normalizeHeroName(String n) {
+        if (n == null) return "";
+        String s = n.trim();
+        s = s.replace("鬼", "").replace("镜像", "");
+        s = s.replace("训练关", "").replace("禁卫", "").replace("亲兵", "").replace("副将", "").trim();
+        return s;
+    }
+
+    /** 同名武将卡的指定品质变体（color 0~7），用于给关底 BOSS 与敌人配高品质武将卡。 */
+    private static int heroVariant(String name, int wantColor) throws Exception {
+        String base = normalizeHeroName(name);
+        if (base.length() == 0) return 0;
+        boolean ghost = name.contains("鬼");
+        JSONObject heroes = staticData().optJSONObject("heroes");
+        if (heroes == null) return 0;
+        int best = 0, bestDiff = 99, bestColor = -1, bestStar = -1;
+        Iterator<String> it = heroes.keys();
+        while (it.hasNext()) {
+            JSONObject h = heroes.optJSONObject(it.next());
+            if (h == null) continue;
+            if (!base.equals(h.optString("heroName", ""))) continue;
+            int shid = h.optInt("systemHeroId", 0);
+            if (shid <= 0 || shid >= 9900) continue;
+            int color = h.optInt("color", 0);
+            if (ghost && color < 6) continue;
+            int star = h.optInt("heroStar", 1);
+            int diff = Math.abs(color - wantColor);
+            if (diff < bestDiff || (diff == bestDiff && (color > bestColor || (color == bestColor && star > bestStar)))) {
+                bestDiff = diff; best = shid; bestColor = color; bestStar = star;
+            }
+        }
+        return best;
+    }
+
+    private static List<Integer> qualityHeroPool(int color, int minStar) throws Exception {
+        int c = Math.max(0, Math.min(5, color));
+        String key = c + ":" + minStar;
+        List<Integer> cached = heroPoolCache.get(key);
+        if (cached != null) return cached;
+        List<Integer> pool = new ArrayList<Integer>();
+        JSONObject heroes = staticData().optJSONObject("heroes");
+        if (heroes != null) {
+            Iterator<String> it = heroes.keys();
+            while (it.hasNext()) {
+                JSONObject h = heroes.optJSONObject(it.next());
+                if (h == null) continue;
+                int shid = h.optInt("systemHeroId", 0);
+                if (shid <= 0 || shid >= 9900 || shid == 681 || shid == 873 || shid == 892 || shid == 893 || shid == 894 || shid == 895) continue;
+                if (h.optInt("color", -1) != c) continue;
+                if (h.optInt("heroStar", 1) < minStar) continue;
+                pool.add(Integer.valueOf(shid));
+            }
+        }
+        Collections.sort(pool);
+        heroPoolCache.put(key, pool);
+        return pool;
+    }
+
+    private static int pickPoolHero(int color, int seed) throws Exception {
+        List<Integer> p = qualityHeroPool(color, 3);
+        if (p.isEmpty()) p = qualityHeroPool(color, 1);
+        if (p.isEmpty() && color > 0) p = qualityHeroPool(color - 1, 1);
+        if (p.isEmpty()) return 661;
+        return p.get(Math.abs(seed) % p.size()).intValue();
+    }
+
+    private static String[] chapterHeroNames(int chapter) throws Exception {
+        JSONObject scenes = staticData().optJSONObject("scenes");
+        JSONObject sc = scenes == null ? null : scenes.optJSONObject(String.valueOf(chapter));
+        String info = sc == null ? "" : sc.optString("heroInfo", "");
+        if (info.length() == 0) return new String[0];
+        String[] raw = info.split("[、,，/]");
+        List<String> out = new ArrayList<String>();
+        for (int i = 0; i < raw.length; i++) {
+            String s = raw[i].trim();
+            if (s.length() > 0) out.add(s);
+        }
+        return out.toArray(new String[out.size()]);
+    }
+
+    private static boolean sameBaseName(String a, String b) {
+        String na = normalizeHeroName(a), nb = normalizeHeroName(b);
+        return na.length() > 0 && na.equals(nb);
+    }
+
+    private static String heroNameInForce(String fname) throws Exception {
+        if (fname == null || fname.length() == 0) return null;
+        String clean = fname.replace("镜像", "");
+        JSONObject heroes = staticData().optJSONObject("heroes");
+        if (heroes == null) return null;
+        String best = null;
+        Iterator<String> it = heroes.keys();
+        while (it.hasNext()) {
+            JSONObject h = heroes.optJSONObject(it.next());
+            if (h == null) continue;
+            int shid = h.optInt("systemHeroId", 0);
+            if (shid <= 0 || shid >= 9900) continue;
+            String nm = h.optString("heroName", "");
+            if (nm.length() < 2) continue;
+            if (clean.contains(nm) && (best == null || nm.length() > best.length())) best = nm;
+        }
+        return best;
+    }
+
+    private static String bossNameFor(String fname, String[] chHeroes) {
+        String clean = fname == null ? "" : fname.replace("镜像", "");
+        for (int i = 0; i < chHeroes.length; i++) {
+            String b = normalizeHeroName(chHeroes[i]);
+            if (b.length() > 0 && clean.contains(b)) return chHeroes[i];
+        }
+        if (chHeroes.length > 0) return chHeroes[chHeroes.length - 1];
+        return fname;
+    }
+
+    private static int lineupCount(int chapter, int stageIdx, boolean boss) {
+        if (chapter <= 1) return boss ? 3 : 2;
+        if (boss) {
+            if (chapter <= 10) return 4;
+            if (chapter <= 40) return 5;
+            return 6;
+        }
+        if (chapter <= 3) return stageIdx <= 4 ? 2 : 3;
+        if (chapter <= 40) return stageIdx <= 3 ? 3 : (stageIdx <= 8 ? 4 : 5);
+        return stageIdx <= 3 ? 3 : (stageIdx <= 8 ? 4 : 5);
+    }
+
+    /** 原版装备进阶材料：武魂（11005~11009 以及红色之后的黑色武魂 11021）。 */
+    private static int soulToolForLevel(int lv) {
+        if (lv < 20) return 11005;
+        if (lv < 45) return 11006;
+        if (lv < 70) return 11007;
+        if (lv < 95) return 11008;
+        if (lv < 120) return 11009;
+        return 11021;
+    }
+
     private static List buildDefenderUnits(JSONObject force, java.lang.reflect.Constructor unitCtor) throws Exception {
+        int fid = force.optInt("forcesId", 0);
+        if (fid >= 30000) return buildActivityDefenderUnits(force, unitCtor);
+
+        int chapter = Math.max(1, storyChapter(fid));
+        int stageIdx = Math.max(1, Math.min(12, storyStageIdx(fid)));
+        boolean elite = isEliteForce(fid);
+        boolean bossStage = stageIdx == 12;
+        int lv = recommendedLevel(fid);
+        int count = lineupCount(chapter, stageIdx, bossStage);
+        int tier = colorTierForLevel(chapter == 1 ? 1 : lv);
+        String fname = force.optString("forcesName", "");
+        boolean monsterStage = fname.contains("稻草人") || fname.contains("木头人") || fname.contains("程序猿") || fname.contains("设计狮");
+
+        List def = new ArrayList();
+        if (monsterStage) {
+            List<Integer> mpool = keywordEnemyPool(fname);
+            if (mpool.isEmpty()) mpool.add(Integer.valueOf(661));
+            for (int i = 0; i < count; i++) {
+                int shid = mpool.get(i % mpool.size()).intValue();
+                JSONObject sh = staticHero(shid);
+                String name = sh == null ? "敌军" : sh.optString("heroName", "敌军");
+                int skill = sh == null ? 10000 : sh.optInt("plan", 10000);
+                double prog = chapter == 1 ? 0.92 + 0.16 * (stageIdx - 1) / 11.0 : 1.0;
+                int hp = (int) ((1220.0 + 86.0 * lv) * prog) + i * (24 + lv * 2);
+                int pha = (int) ((54.0 + 4.3 * lv) * prog) + i * 2;
+                Log.i(TAG, "enemy force=" + fname + " lv=" + lv + " boss=" + bossStage + " pos=d" + (i + 1) + " shid=" + shid + " name=" + name);
+                def.add(unitCtor.newInstance("d" + (i + 1), shid, name, lv, Math.max(1, hp), Math.max(1, pha), skill));
+            }
+            return def;
+        }
+
+        String[] chHeroes = chapterHeroNames(chapter);
+        String bossName = bossStage ? bossNameFor(fname, chHeroes) : null;
+        String namedRegular = bossStage ? null : heroNameInForce(fname);
+        List<String> names = new ArrayList<String>();
+        if (bossStage) {
+            names.add(bossName);
+            for (int i = 0; i < chHeroes.length && names.size() < count; i++) {
+                boolean dup = false;
+                for (int j = 0; j < names.size(); j++) if (sameBaseName(names.get(j), chHeroes[i])) { dup = true; break; }
+                if (!dup) names.add(chHeroes[i]);
+            }
+        } else {
+            if (namedRegular != null) names.add(namedRegular);
+            if (chHeroes.length > 0 && names.size() < count) {
+                int addHero = chapter == 1 ? 0 : (stageIdx >= 5 ? 2 : 1);
+                int k = 0;
+                for (int i = 0; i < chHeroes.length && addHero > 0 && names.size() < count; i++) {
+                    boolean dup = false;
+                    for (int j = 0; j < names.size(); j++) if (sameBaseName(names.get(j), chHeroes[i])) { dup = true; break; }
+                    if (dup) continue;
+                    if (chapter >= 2 && (k++ % 2) == 0) { names.add(chHeroes[i]); addHero--; }
+                }
+            }
+        }
+        while (names.size() < count) names.add(null);
+
+        double prog = 0.92 + 0.16 * (stageIdx - 1) / 11.0;
+        double hpGrowth = 1.0 + Math.min(0.45, lv / 300.0);
+        double atkGrowth = 1.0 + Math.min(0.30, lv / 450.0);
+        double baseHp = (1220.0 + 86.0 * lv) * hpGrowth;
+        double baseAtk = (54.0 + 4.3 * lv) * atkGrowth;
+        int bossColor = bossColorFor(chapter, tier);
+        for (int i = 0; i < count; i++) {
+            int wantColor;
+            if (bossStage && i == 0) {
+                wantColor = bossColor;
+            } else if (bossStage) {
+                wantColor = Math.max(0, Math.min(5, tier + (i == 1 ? 1 : 0) - (i >= 4 ? 1 : 0)));
+            } else {
+                wantColor = tier;
+                if (i == 0 && stageIdx >= 9) wantColor = Math.min(5, tier + 1);
+                if (i >= count - 1 && count >= 4 && stageIdx <= 8) wantColor = Math.max(0, tier - 1);
+            }
+            if (elite) wantColor = Math.min(bossStage && i == 0 ? 7 : 5, wantColor + 1);
+            if (chapter == 1) wantColor = 0;
+
+            String nm = names.get(i);
+            int shid = 0;
+            if (nm != null) shid = heroVariant(nm, wantColor);
+            if (shid <= 0) {
+                int seedColor = wantColor;
+                if (bossStage && i == 0 && chapter >= 66) seedColor = 5;
+                shid = pickPoolHero(seedColor, fid * 131 + i * 37 + chapter * 11);
+            }
+            JSONObject sh = staticHero(shid);
+            String name = sh == null ? "敌军" : sh.optString("heroName", "敌军");
+            int skill = sh == null ? 10000 : sh.optInt("plan", 10000);
+            int color = sh == null ? 0 : sh.optInt("color", 0);
+            int star = sh == null ? 1 : Math.max(1, sh.optInt("heroStar", 1));
+            double colorHp = 1.0 + color * 0.055 + Math.max(0, star - 2) * 0.035;
+            double colorAtk = 1.0 + color * 0.045 + Math.max(0, star - 2) * 0.03;
+            double hpM = prog * colorHp * (elite ? 1.32 : 1.0);
+            double atkM = prog * colorAtk * (elite ? 1.18 : 1.0);
+            if (chapter == 1) {
+                hpM = prog * (bossStage && i == 0 ? 1.22 : 1.0);
+                atkM = prog * (bossStage && i == 0 ? 1.10 : 1.0);
+            } else if (bossStage && i == 0) {
+                double bossHpMul = chapter <= 5 ? 1.75 : (chapter <= 20 ? 2.15 : (chapter <= 40 ? 2.45 : 3.00));
+                double bossAtkMul = chapter <= 5 ? 1.22 : (chapter <= 20 ? 1.42 : (chapter <= 40 ? 1.52 : 1.68));
+                hpM *= bossHpMul;
+                atkM *= bossAtkMul;
+            } else if (bossStage) {
+                hpM *= 1.08;
+                atkM *= 1.04;
+            }
+            int hp = (int) (baseHp * hpM) + i * (int) (18 + lv * 1.2);
+            int pha = (int) (baseAtk * atkM) + i * (int) (1 + lv * 0.05);
+            Log.i(TAG, "enemy force=" + fname + " lv=" + lv + " boss=" + bossStage + " pos=d" + (i + 1) + " shid=" + shid + " name=" + name + " color=" + color + " hp=" + hp + " atk=" + pha);
+            def.add(unitCtor.newInstance("d" + (i + 1), shid, name, lv, Math.max(1, hp), Math.max(1, pha), skill));
+        }
+        return def;
+    }
+
+    private static List buildActivityDefenderUnits(JSONObject force, java.lang.reflect.Constructor unitCtor) throws Exception {
         int lv = Math.max(1, force.optInt("forcesLevel", 1));
         int cnt = lv >= 3 ? 3 : 2;
         List<Integer> pool = forceEnemyPool(force);
@@ -2263,6 +3706,84 @@ public class LocalServerExt {
         return i2 % 100 < 12 ? fid + 1 : (i3 < 70 ? ((i3 + 1) * 100) + 20001 : 27012);
     }
 
+    /** 精英副本“快速突击”：与原版一致给武魂材料，不再一次塞多件成品红装导致背包爆满。 */
+    private static boolean handleSceneAssaultExt(LocalServer.Client c, String act, Object id, JSONObject req, JSONObject st) throws Exception {
+        int sid = req.optInt("sid", 0);
+        JSONObject scenes = staticData().optJSONObject("scenes");
+        JSONObject sc = scenes == null ? null : scenes.optJSONObject(String.valueOf(sid));
+        if (sc == null || sc.optInt("sceneType", 0) != 2) {
+            c.sendRsp(act, 2001, id, new JSONObject());
+            return true;
+        }
+        if (toolCount(st, 12001) < 1) {
+            c.sendRsp(act, 2002, id, new JSONObject());
+            return true;
+        }
+        JSONObject forces = staticData().optJSONObject("forces");
+        JSONObject ft = st.optJSONObject("force_times");
+        if (ft == null) {
+            ft = new JSONObject();
+            st.put("force_times", ft);
+        }
+        List<Integer> assaultable = new ArrayList<Integer>();
+        if (forces != null) {
+            Iterator<String> it = forces.keys();
+            while (it.hasNext()) {
+                JSONObject f = forces.optJSONObject(it.next());
+                if (f == null) continue;
+                int fid = f.optInt("forcesId", 0);
+                if (fid <= 0 || f.optInt("sceneId", 0) != sid) continue;
+                if (!forcePassed(st, fid)) continue; // 只突击已通关部队，未通关/前沿关卡不处理
+                if (ft.optInt(String.valueOf(fid), 0) < f.optInt("timesLimit", 1)) assaultable.add(Integer.valueOf(fid));
+            }
+        }
+        Collections.sort(assaultable);
+        if (assaultable.isEmpty()) {
+            c.sendRsp(act, 2001, id, new JSONObject());
+            return true;
+        }
+        addTool(st, 12001, -1);
+        for (int i = 0; i < assaultable.size(); i++) {
+            int fid = assaultable.get(i).intValue();
+            JSONObject f = force(fid);
+            ft.put(String.valueOf(fid), f == null ? 1 : f.optInt("timesLimit", 1));
+        }
+        int chapter = Math.max(1, sid >= 20000 ? sid - 20000 : sid);
+        int[] r = chapterLevelRange(chapter, true);
+        int lv = Math.max(1, r[1]);
+        int soulTid = soulToolForLevel(lv);
+        int soulCnt = assaultable.size() + (RND.nextInt(100) < 50 ? 1 : 0);
+        addTool(st, soulTid, soulCnt);
+        JSONArray tls = new JSONArray();
+        tls.put(toolDrop(soulTid, soulCnt));
+        int toolCnt = assaultable.size() * Math.max(1, lv / 20 + 1);
+        addTool(st, 11001, toolCnt);
+        tls.put(toolDrop(11001, toolCnt));
+        if (lv >= 90 && RND.nextInt(100) < 25) {
+            addTool(st, 11021, 1);
+            tls.put(toolDrop(11021, 1));
+        }
+        JSONObject u = st.optJSONObject("uinfo");
+        long co = assaultable.size() * 200L;
+        long exp = assaultable.size() * 50L;
+        addCopper(u, co);
+        gainUserExp(u, exp);
+        save();
+        JSONObject dr = drop(co, exp, 0, tls);
+        JSONArray emptyHls = new JSONArray();
+        dr.put("hls", emptyHls);
+        dr.put("eqs", new JSONArray());
+        JSONObject dt = new JSONObject();
+        dt.put("dr", dr);
+        dt.put("mfid", st.optInt("fid", 0));
+        dt.put("mefid", st.optInt("efid", 0));
+        dt.put("adf", st.optInt("adf", 0));
+        dt.put("eadf", st.optInt("eadf", 0));
+        c.sendRsp(act, 1000, id, dt);
+        pushUinfo(c, u);
+        return true;
+    }
+
     private static boolean handleStageBattle(LocalServer.Client c, String act, Object id, JSONObject req, JSONObject st) throws Exception {
         int fid = 0;
         try {
@@ -2272,6 +3793,28 @@ public class LocalServerExt {
         JSONObject f = force(fid);
         if (f == null) {
             c.sendRsp(act, 2001, id, new JSONObject());
+            return true;
+        }
+        tickPower(st);
+        if (!forceOpen(st, fid)) {
+            c.sendRsp(act, 2002, id, new JSONObject());
+            return true;
+        }
+        JSONObject ftPre = st.optJSONObject("force_times");
+        if (ftPre == null) {
+            ftPre = new JSONObject();
+            st.put("force_times", ftPre);
+        }
+        int usedPre = ftPre.optInt(String.valueOf(fid), 0);
+        int limitPre = Math.max(1, f.optInt("timesLimit", 20));
+        if (usedPre >= limitPre) {
+            c.sendRsp(act, 2004, id, new JSONObject());
+            return true;
+        }
+        int needPower = Math.max(0, f.optInt("needPower", 5));
+        JSONObject uPre = st.optJSONObject("uinfo");
+        if (uPre.optInt("fc", 0) < needPower) {
+            c.sendRsp(act, 2003, id, new JSONObject());
             return true;
         }
         java.lang.reflect.Constructor unitCtor = newUnitCtor();
@@ -2295,6 +3838,7 @@ public class LocalServerExt {
             c.sendRsp(act, 2103, id, new JSONObject());
             return true;
         }
+        uPre.put("fc", Math.max(0, uPre.optInt("fc", 0) - needPower));
         List def = buildDefenderUnits(f, unitCtor);
         battleLearned = learned;
         JSONObject sim;
@@ -2311,10 +3855,15 @@ public class LocalServerExt {
             ft = new JSONObject();
             st.put("force_times", ft);
         }
-        ft.put(String.valueOf(fid), ft.optInt(String.valueOf(fid), 0) + 1);
         boolean isElite = fid >= 20000 && fid < 30000;
         int curAdf = st.optInt("adf", 0), curEadf = st.optInt("eadf", 0);
+        JSONObject u = st.optJSONObject("uinfo");
+        int lv = recommendedLevel(fid);
+        long co = 0, exp = 0;
+        JSONArray eqs = new JSONArray();
+        JSONArray tls = new JSONArray();
         if (rf == 1) {
+            ft.put(String.valueOf(fid), ft.optInt(String.valueOf(fid), 0) + 1);
             if (isElite) {
                 if (fid >= st.optInt("efid", 0)) {
                     st.put("efid", nextEliteFid(fid));
@@ -2330,25 +3879,39 @@ public class LocalServerExt {
                     st.put("adf", curAdf == 1 ? 1 : 0);
                 }
             }
-        }
-        JSONObject u = st.optJSONObject("uinfo");
-        int lv = Math.max(1, f.optInt("forcesLevel", 1));
-        long co = (isElite ? 1000L : 500L) + lv * 80L;
-        long exp = lv * 20L + 80L;
-        addCopper(u, co);
-        gainUserExp(u, exp);
-        JSONArray eqs = new JSONArray();
-        if (isElite && rf == 1) {
-            try {
-                JSONObject eq = dropRandomEquipExt();
-                if (eq != null) eqs.put(eq);
-            } catch (Throwable ignore) {
+            co = (isElite ? 1000L : 500L) + lv * 80L;
+            exp = lv * 20L + 80L;
+            addCopper(u, co);
+            gainUserExp(u, exp);
+            // 原版剧情/精英副本只掉装备进阶材料（武魂），不再直接送完整武器/神装，避免背包被成品装备塞满
+            int toolCnt = lv / 10 + 1;
+            addTool(st, 11001, toolCnt);
+            tls.put(toolDrop(11001, toolCnt));
+            int expPack = isElite ? 2 : 1;
+            addTool(st, 40008, expPack);
+            tls.put(toolDrop(40008, expPack));
+            if (isElite) {
+                addTool(st, 40009, 1);
+                tls.put(toolDrop(40009, 1));
             }
+            int soulTid = soulToolForLevel(lv);
+            int soulCnt = 0;
+            if (isElite) {
+                soulCnt = 2 + (RND.nextInt(100) < 35 ? 1 : 0);
+            } else if (RND.nextInt(100) < 55) {
+                soulCnt = 1;
+            }
+            if (storyStageIdx(fid) == 12 && RND.nextInt(100) < 40) soulCnt += 1;
+            if (soulCnt > 0) {
+                addTool(st, soulTid, soulCnt);
+                tls.put(toolDrop(soulTid, soulCnt));
+            }
+            if (lv >= 90 && RND.nextInt(100) < 10) {
+                addTool(st, 11021, 1);
+                tls.put(toolDrop(11021, 1));
+            }
+            bumpTaskCounters(st, "stage", 1);
         }
-        JSONArray tls = new JSONArray();
-        int toolCnt = lv / 5 + 1;
-        addTool(st, 11001, toolCnt);
-        tls.put(toolDrop(11001, toolCnt));
         save();
         JSONObject dr = drop(co, exp, 0, tls);
         dr.put("eqs", eqs);
@@ -2367,7 +3930,7 @@ public class LocalServerExt {
         dt.put("cp", 1);
         dt.put("dr", dr);
         c.sendRsp(act, 1000, id, dt);
-        pushUinfo(c, u);
+        refresh(c);
         return true;
     }
 
@@ -2393,6 +3956,13 @@ public class LocalServerExt {
             c.sendRsp(act, 2004, id, new JSONObject());
             return true;
         }
+        tickPower(st);
+        int needPower = Math.max(0, f.optInt("needPower", 5));
+        JSONObject uPre = st.optJSONObject("uinfo");
+        if (uPre.optInt("fc", 0) < needPower) {
+            c.sendRsp(act, 2003, id, new JSONObject());
+            return true;
+        }
         java.lang.reflect.Constructor unitCtor = newUnitCtor();
         List atk = new ArrayList();
         Map<String, List<Integer>> learned = new HashMap<String, List<Integer>>();
@@ -2413,6 +3983,7 @@ public class LocalServerExt {
             c.sendRsp(act, 2103, id, new JSONObject());
             return true;
         }
+        uPre.put("fc", Math.max(0, uPre.optInt("fc", 0) - needPower));
         int lv = Math.max(1, f.optInt("forcesLevel", 1));
         List def = buildDefenderUnits(f, unitCtor);
         battleLearned = learned;
@@ -2442,6 +4013,8 @@ public class LocalServerExt {
                 addTool(st, 11005, 1);
                 tls.put(toolDrop(11005, 1));
             }
+            addTool(st, 40008, 2);
+            tls.put(toolDrop(40008, 2));
             if (co > 0) addCopper(u, co);
             if (exp > 0) gainUserExp(u, exp);
             if (RND.nextInt(100) < 20) {
@@ -2458,8 +4031,9 @@ public class LocalServerExt {
                 tls.put(toolDrop(11050, 1));
             }
             ft.put(String.valueOf(fid), used + 1);
-            save();
+            bumpTaskCounters(st, "stage", 1);
         }
+        save();
         JSONObject dr = drop(co, exp, 0, tls);
         JSONObject dt = new JSONObject();
         dt.put("tp", 1);
@@ -2501,6 +4075,13 @@ public class LocalServerExt {
     private static boolean dispatch(LocalServer.Client c, String act, Object id, JSONObject req) throws Exception {
         JSONObject st = state();
 
+        // ---- task center / devour tracking
+        if (act.equals("Task.receive")) return handleTaskReceiveExt(c, act, id, req, st);
+        if (act.equals("Hero.devour")) {
+            if (delegatingDevour) return false; // let the original server process the delegated call
+            return handleDevourTaskExt(c, act, id, req, st);
+        }
+
         if (act.equals("Hero.upgradePre") || act.equals("Hero.upgrade")) {
             return handleHeroUpgradeExt(c, act, id, req, st);
         }
@@ -2533,24 +4114,16 @@ public class LocalServerExt {
         if (act.equals("Scene.stopSweep")) return handleSweep(c, act, id, req, st);
         if (act.equals("Scene.receiveSweep")) return handleSweep(c, act, id, req, st);
         if (act.equals("Scene.resetForcesTimes")) {
-            int rsft = st.optInt("rsft", 0) + 1;
-            st.put("rsft", rsft);
-            JSONArray sids = req.optJSONArray("sids");
-            if (sids != null) {
-                JSONObject ft = st.optJSONObject("force_times");
-                if (ft != null) {
-                    // reset elite force times belonging to the selected scenes
-                    for (int i = 0; i < sids.length(); i++) {
-                        int sid = sids.optInt(i, 0);
-                        for (int k = 0; k < 72; k++) {
-                            ft.remove(String.valueOf(sid * 100 + k));
-                        }
-                    }
-                }
-            }
-            save();
-            c.sendRsp(act, 1000, id, new JSONObject());
-            return true;
+            return handleResetForcesTimes(c, act, id, req, st);
+        }
+        if (act.equals("User.resumePower")) {
+            return handleResumePower(c, act, id, st);
+        }
+        if (act.equals("Equipment.upgradePre") || act.equals("Equipment.upgrade") || act.equals("Equipment.autoUpgrade")) {
+            return handleEquipUpgradeExt(c, act, id, req, st);
+        }
+        if (act.equals("Equipment.merge")) {
+            return handleEquipMergeExt(c, act, id, req, st);
         }
 
         if (act.equals("Battle.pass")) {
@@ -2564,6 +4137,7 @@ public class LocalServerExt {
         if (act.equals("Tavern.draw")) return handleTavernDraw(c, act, id, req, st);
         if (act.equals("Tool.openGiftBox")) return handleOpenGiftBoxExt(c, act, id, req, st);
         if (act.equals("Scene.getForcesTimes")) return handleGetForcesTimes(c, act, id);
+        if (act.equals("Scene.assault")) return handleSceneAssaultExt(c, act, id, req, st);
         if (act.equals("Battle.fight")) {
             if (req.optInt("tp", 1) != 1) return false;
             int fidTry = 0;
@@ -2675,6 +4249,385 @@ public class LocalServerExt {
         return false;
     }
 
+    // ---------------------------------------------------------------- elite reset / power / equip merge
+
+    private static boolean handleResetForcesTimes(LocalServer.Client c, String act, Object id, JSONObject req, JSONObject st) throws Exception {
+        JSONObject u = st.optJSONObject("uinfo");
+        int used = st.optInt("rsft", 0);
+        int limit = resetForcesLimit(st);
+        if (limit <= 0 || used >= limit) {
+            c.sendRsp(act, 2004, id, new JSONObject());
+            return true;
+        }
+        if (u.optLong("gd", 0) < 200) {
+            c.sendRsp(act, 2002, id, new JSONObject());
+            return true;
+        }
+        JSONArray sids = req.optJSONArray("sids");
+        if (sids == null || sids.length() == 0) {
+            c.sendRsp(act, 2001, id, new JSONObject());
+            return true;
+        }
+        JSONObject forces = staticData().optJSONObject("forces");
+        JSONObject ft = st.optJSONObject("force_times");
+        if (ft == null) {
+            ft = new JSONObject();
+            st.put("force_times", ft);
+        }
+        int cleared = 0;
+        if (forces != null) {
+            for (int i = 0; i < sids.length(); i++) {
+                int sid = sids.optInt(i, 0);
+                Iterator<String> it = forces.keys();
+                while (it.hasNext()) {
+                    JSONObject f = forces.optJSONObject(it.next());
+                    if (f == null) continue;
+                    int fid = f.optInt("forcesId", 0);
+                    if (sid > 0 && f.optInt("sceneId", 0) == sid && (fid >= 20000 && fid < 30000)) {
+                        ft.remove(String.valueOf(fid));
+                        cleared++;
+                    }
+                }
+            }
+        }
+        if (cleared == 0) {
+            c.sendRsp(act, 2001, id, new JSONObject());
+            return true;
+        }
+        addGold(u, -200);
+        int rsft = used + 1;
+        st.put("rsft", rsft);
+        save();
+        JSONObject dt = new JSONObject();
+        dt.put("rsft", rsft);
+        dt.put("gd", u.optLong("gd", 0));
+        c.sendRsp(act, 1000, id, dt);
+        pushUinfo(c, u);
+        return true;
+    }
+
+    private static boolean handleResumePower(LocalServer.Client c, String act, Object id, JSONObject st) throws Exception {
+        tickPower(st);
+        JSONObject u = st.optJSONObject("uinfo");
+        int max = powerMax(st);
+        if (u.optInt("fc", 0) >= max) {
+            c.sendRsp(act, 2003, id, new JSONObject());
+            return true;
+        }
+        int price = Math.max(1, st.optInt("nbpc", 10));
+        if (u.optLong("gd", 0) < price) {
+            c.sendRsp(act, 2002, id, new JSONObject());
+            return true;
+        }
+        String td = today();
+        if (!td.equals(st.optString("pbuy_date", ""))) {
+            st.put("pbuy_date", td);
+            st.put("pbuy_cnt", 0);
+        }
+        int bought = st.optInt("pbuy_cnt", 0);
+        if (bought >= buyPowerLimit(st)) {
+            c.sendRsp(act, 2004, id, new JSONObject());
+            return true;
+        }
+        addGold(u, -price);
+        u.put("fc", max);
+        u.put("fat", now() + Math.max(1000L, u.optLong("fai", 300000L)));
+        int nextPrice = price + 10;
+        st.put("nbpc", nextPrice);
+        st.put("pbuy_cnt", bought + 1);
+        save();
+        JSONObject dt = new JSONObject();
+        dt.put("uinfo", u);
+        dt.put("nbpc", nextPrice);
+        c.sendRsp(act, 1000, id, dt);
+        return true;
+    }
+
+    private static JSONObject makeGiftEquip(JSONObject st, int seid) throws Exception {
+        JSONObject es = staticData().optJSONObject("equipments");
+        JSONObject se = es == null ? null : es.optJSONObject(String.valueOf(seid));
+        if (se == null) return null;
+        long ueid = st.optLong("next_ueid", 50001L);
+        st.put("next_ueid", ueid + 1L);
+        int type = se.optInt("type", 1);
+        int color = se.optInt("color", 0);
+        JSONObject eq = new JSONObject();
+        eq.put("uhid", "");
+        eq.put("ueid", ueid);
+        eq.put("seid", seid);
+        eq.put("etype", type);
+        eq.put("elv", 1);
+        eq.put("pha", color * 1000 + 300);
+        eq.put("phd", color * 60 + 150);
+        eq.put("life", color * 500 + 1500);
+        eq.put("pric", color * 1000 + 5000);
+        JSONObject uep = new JSONObject();
+        uep.put("pha", 0);
+        uep.put("phd", 0);
+        uep.put("life", 0);
+        eq.put("uep", uep);
+        eq.put("st", 1);
+        JSONArray eqs = st.optJSONArray("eqs");
+        if (eqs == null) {
+            eqs = new JSONArray();
+            st.put("eqs", eqs);
+        }
+        eqs.put(eq);
+        return eq;
+    }
+
+    private static JSONObject equipViewExt(JSONObject eq) throws Exception {
+        JSONObject o = new JSONObject();
+        Object uhid = eq.opt("uhid");
+        o.put("uhid", uhid == null || uhid == JSONObject.NULL ? "" : uhid);
+        o.put("st", eq.optInt("st", 1));
+        o.put("ueid", eq.opt("ueid"));
+        o.put("seid", eq.opt("seid"));
+        o.put("etype", eq.opt("etype"));
+        o.put("elv", eq.opt("elv"));
+        o.put("pha", eq.opt("pha"));
+        o.put("phd", eq.opt("phd"));
+        o.put("life", eq.opt("life"));
+        o.put("ur", 80);
+        o.put("pric", eq.opt("pric"));
+        JSONObject uep = eq.optJSONObject("uep");
+        if (uep == null) {
+            uep = new JSONObject();
+            uep.put("pha", 0);
+            uep.put("phd", 0);
+            uep.put("life", 0);
+        }
+        o.put("uep", uep);
+        return o;
+    }
+
+    /** 装备进阶：严格校验等级/VIP/材料或元宝，不再材料不足仍扣 20 元宝或免费进阶。 */
+    private static JSONObject findEquipObj(JSONObject st, long ueid) {
+        JSONArray eqs = st.optJSONArray("eqs");
+        if (eqs == null) return null;
+        for (int i = 0; i < eqs.length(); i++) {
+            JSONObject e = eqs.optJSONObject(i);
+            if (e != null && e.optLong("ueid", 0) == ueid) return e;
+        }
+        return null;
+    }
+
+    private static JSONObject staticEquipDef(int seid) throws Exception {
+        JSONObject es = staticData().optJSONObject("equipments");
+        return es == null ? null : es.optJSONObject(String.valueOf(seid));
+    }
+
+    private static JSONObject heroOfEquip(JSONObject st, JSONObject eq) {
+        if (eq == null) return null;
+        String uhid = eq.opt("uhid") == null || eq.opt("uhid") == JSONObject.NULL ? "" : String.valueOf(eq.opt("uhid"));
+        if (uhid.length() == 0) return null;
+        return findHero(st, optLongSafe(uhid));
+    }
+
+    /** 装备强化：返回完整装备视图（含 uhid/st），成功后推送完整用户数据，保证等级与属性立即刷新。 */
+    private static boolean handleEquipUpgradeExt(LocalServer.Client c, String act, Object id, JSONObject req, JSONObject st) throws Exception {
+        long ueid = req.optLong("ueid", 0);
+        JSONObject eq = findEquipObj(st, ueid);
+        if (eq == null) {
+            c.sendRsp(act, 2001, id, new JSONObject());
+            return true;
+        }
+        JSONObject se = staticEquipDef(eq.optInt("seid", 0));
+        int maxLevel = se == null ? 100 : se.optInt("maxLevel", 100);
+        if (maxLevel <= 0) maxLevel = 100;
+        int elv = Math.max(1, eq.optInt("elv", 1));
+        JSONObject u = st.optJSONObject("uinfo");
+        long cost = (long) elv * 50L + 200L;
+
+        if (act.equals("Equipment.upgradePre")) {
+            JSONObject dt = new JSONObject();
+            dt.put("st", elv >= maxLevel ? -2 : 1);
+            dt.put("co", cost);
+            dt.put("eq", equipViewExt(eq));
+            c.sendRsp(act, 1000, id, dt);
+            return true;
+        }
+
+        if (act.equals("Equipment.autoUpgrade")) {
+            if (elv >= maxLevel) {
+                c.sendRsp(act, 2004, id, new JSONObject());
+                return true;
+            }
+            if (u == null || u.optLong("co", 0L) < cost) {
+                c.sendRsp(act, 2001, id, new JSONObject());
+                return true;
+            }
+            int gained = 0;
+            while (elv < maxLevel && gained < 50) {
+                long curCost = (long) elv * 50L + 200L;
+                if (u.optLong("co", 0L) < curCost) break;
+                addCopper(u, -curCost);
+                elv++;
+                eq.put("elv", elv);
+                eq.put("pha", eq.optInt("pha", 0) + 30);
+                eq.put("phd", eq.optInt("phd", 0) + 15);
+                eq.put("life", eq.optInt("life", 0) + 120);
+                gained++;
+            }
+            if (gained <= 0) {
+                c.sendRsp(act, 2001, id, new JSONObject());
+                return true;
+            }
+            save();
+            JSONObject dt = new JSONObject();
+            dt.put("st", elv >= maxLevel ? -1 : 1);
+            dt.put("co", (long) elv * 50L + 200L);
+            dt.put("al", gained);
+            dt.put("rt", "100%");
+            dt.put("eq", equipViewExt(eq));
+            dt.put("eqPre", equipViewExt(eq));
+            JSONObject hero = heroOfEquip(st, eq);
+            if (hero != null) dt.put("hero", hero);
+            dt.put("uhid", eq.opt("uhid") == null || eq.opt("uhid") == JSONObject.NULL ? "" : String.valueOf(eq.opt("uhid")));
+            c.sendRsp(act, 1000, id, dt);
+            refresh(c);
+            return true;
+        }
+
+        // Equipment.upgrade 单次强化
+        if (u == null || u.optLong("co", 0L) < cost) {
+            c.sendRsp(act, 2002, id, new JSONObject());
+            return true;
+        }
+        if (elv >= maxLevel) {
+            c.sendRsp(act, 2003, id, new JSONObject());
+            return true;
+        }
+        addCopper(u, -cost);
+        elv++;
+        eq.put("elv", elv);
+        eq.put("pha", eq.optInt("pha", 0) + 30);
+        eq.put("phd", eq.optInt("phd", 0) + 15);
+        eq.put("life", eq.optInt("life", 0) + 120);
+        save();
+        JSONObject dt = new JSONObject();
+        dt.put("st", 1);
+        dt.put("co", (long) elv * 50L + 200L);
+        dt.put("eq", equipViewExt(eq));
+        dt.put("eqPre", equipViewExt(eq));
+        JSONObject hero = heroOfEquip(st, eq);
+        if (hero != null) dt.put("hero", hero);
+        dt.put("uhid", eq.opt("uhid") == null || eq.opt("uhid") == JSONObject.NULL ? "" : String.valueOf(eq.opt("uhid")));
+        c.sendRsp(act, 1000, id, dt);
+        refresh(c);
+        return true;
+    }
+
+    private static boolean handleEquipMergeExt(LocalServer.Client c, String act, Object id, JSONObject req, JSONObject st) throws Exception {
+        long ueid = req.optLong("ueid", 0);
+        JSONArray eqs = st.optJSONArray("eqs");
+        JSONObject eq = null;
+        int eqIdx = -1;
+        if (eqs != null) {
+            for (int i = 0; i < eqs.length(); i++) {
+                JSONObject e = eqs.optJSONObject(i);
+                if (e != null && e.optLong("ueid", 0) == ueid) {
+                    eq = e;
+                    eqIdx = i;
+                    break;
+                }
+            }
+        }
+        if (eq == null) {
+            c.sendRsp(act, 2001, id, new JSONObject());
+            return true;
+        }
+        int seid = eq.optInt("seid", 0);
+        JSONObject upgrades = staticData().optJSONObject("equipUpgrade");
+        int nextSeid = upgrades == null ? 0 : upgrades.optInt(String.valueOf(seid), 0);
+        JSONObject curStatic = staticData().optJSONObject("equipments") == null ? null : staticData().optJSONObject("equipments").optJSONObject(String.valueOf(seid));
+        JSONObject nextStatic = (nextSeid <= 0 || staticData().optJSONObject("equipments") == null) ? null : staticData().optJSONObject("equipments").optJSONObject(String.valueOf(nextSeid));
+        if (nextSeid <= 0 || nextStatic == null) {
+            c.sendRsp(act, 2002, id, new JSONObject());
+            return true;
+        }
+        int curMax = curStatic == null ? 100 : curStatic.optInt("maxLevel", 100);
+        // 装备进阶需要先把当前品质强化到等级上限；未满级才返回 2001「装备等级不足」
+        if (eq.optInt("elv", 1) < curMax) {
+            c.sendRsp(act, 2001, id, new JSONObject());
+            return true;
+        }
+        int nextColor = nextStatic.optInt("color", 0);
+        int nextMax = nextStatic.optInt("maxLevel", 140);
+        int tp = req.optInt("tp", 0);
+        JSONObject u = st.optJSONObject("uinfo");
+        if (tp == 1) {
+            int vip = u == null ? 0 : u.optInt("vl", 0);
+            if (vip < 6) {
+                c.sendRsp(act, 2003, id, new JSONObject());
+                return true;
+            }
+            int cost = nextColor * 50;
+            if (u.optLong("gd", 0) < cost) {
+                c.sendRsp(act, 2004, id, new JSONObject());
+                return true;
+            }
+            addGold(u, -cost);
+        } else {
+            JSONObject toolsMap = staticData().optJSONObject("equipUpgradeTool");
+            JSONObject needTool = toolsMap == null ? null : toolsMap.optJSONObject(String.valueOf(seid));
+            if (needTool == null) {
+                c.sendRsp(act, 2002, id, new JSONObject());
+                return true;
+            }
+            int needId = needTool.optInt("toolId", 0);
+            int needNum = needTool.optInt("toolNum", 0);
+            if (needId <= 0 || needNum <= 0 || toolCount(st, needId) < needNum) {
+                c.sendRsp(act, 2002, id, new JSONObject());
+                return true;
+            }
+            addTool(st, needId, -needNum);
+        }
+        long elv = Math.min(eq.optInt("elv", 1), nextMax);
+        String uhid = eq.opt("uhid") == null ? "" : String.valueOf(eq.opt("uhid"));
+        JSONObject ne = new JSONObject();
+        ne.put("uhid", uhid);
+        ne.put("ueid", ueid);
+        ne.put("seid", nextSeid);
+        ne.put("etype", nextStatic.optInt("type", eq.optInt("etype", 1)));
+        ne.put("elv", elv);
+        ne.put("pha", nextColor * 1000 + 300);
+        ne.put("phd", nextColor * 60 + 150);
+        ne.put("life", nextColor * 500 + 1500);
+        ne.put("pric", nextColor * 1000 + 5000);
+        JSONObject uep = eq.optJSONObject("uep");
+        if (uep == null) {
+            uep = new JSONObject();
+            uep.put("pha", 0);
+            uep.put("phd", 0);
+            uep.put("life", 0);
+        }
+        ne.put("uep", uep);
+        ne.put("st", 1);
+        eqs.put(eqIdx, ne);
+        bumpTaskCounters(st, "equip_merge", 1);
+        save();
+        JSONObject dt = new JSONObject();
+        dt.put("eq", equipViewExt(ne));
+        dt.put("eqPre", equipViewExt(ne));
+        dt.put("st", 1);
+        dt.put("tp", tp);
+        JSONObject hero = null;
+        if (uhid.length() > 0) hero = findHero(st, optLongSafe(uhid));
+        if (hero != null) dt.put("hero", hero);
+        c.sendRsp(act, 1000, id, dt);
+        refresh(c);
+        return true;
+    }
+
+    private static long optLongSafe(String s) {
+        try {
+            return Long.parseLong(s.trim());
+        } catch (Throwable ignore) {
+            return 0L;
+        }
+    }
+
     // ---------------------------------------------------------------- sweep
 
     private static boolean forcePassed(JSONObject st, int fid) {
@@ -2686,6 +4639,13 @@ public class LocalServerExt {
             int mfid = st.optInt("fid", 0);
             return fid < mfid || (fid == mfid && st.optInt("adf", 0) == 1);
         }
+        return false;
+    }
+
+    /** 当前已开放（可挑战）的剧情/精英关卡：允许挑战当前前沿关卡（即使尚未通关）。 */
+    private static boolean forceOpen(JSONObject st, int fid) {
+        if (fid >= 20000 && fid < 30000) return fid <= st.optInt("efid", 0);
+        if (fid >= 100 && fid < 20000) return fid <= st.optInt("fid", 0);
         return false;
     }
 
@@ -2707,6 +4667,11 @@ public class LocalServerExt {
             return true;
         }
         if (act.equals("Scene.sweep")) {
+            JSONObject curSwp = st.optJSONObject("swp");
+            if (curSwp != null && curSwp.optInt("sta", 2) == 0) {
+                c.sendRsp(act, 2001, id, new JSONObject());
+                return true;
+            }
             int fid = req.optInt("fid", 0);
             int ts = Math.max(1, Math.min(10, req.optInt("ts", 1)));
             JSONObject f = force(fid);
@@ -2741,7 +4706,7 @@ public class LocalServerExt {
             long n = now();
             JSONObject swp = new JSONObject();
             swp.put("st", n);
-            swp.put("et", n + ts * 2000L);
+            swp.put("et", n + ts * 2L * 60L * 1000L);
             swp.put("sta", 0);
             swp.put("pw", needPower * ts);
             swp.put("ts", ts);
@@ -2758,22 +4723,43 @@ public class LocalServerExt {
                 c.sendRsp(act, 2001, id, new JSONObject());
                 return true;
             }
+            long remain = swp.optLong("et", 0) - now();
+            int mins = (int) Math.max(1L, (remain + 59999L) / 60000L);
+            int cost = mins * 10;
+            JSONObject u = st.optJSONObject("uinfo");
+            if (u.optLong("gd", 0) < cost) {
+                c.sendRsp(act, 2002, id, new JSONObject());
+                return true;
+            }
+            addGold(u, -cost);
             swp.put("et", now());
             swp.put("sta", 1);
             save();
-            c.sendRsp(act, 1000, id, new JSONObject());
+            JSONObject dt = new JSONObject();
+            dt.put("st", 1);
+            dt.put("gd", u.optLong("gd", 0));
+            c.sendRsp(act, 1000, id, dt);
+            pushUinfo(c, u);
             return true;
         }
         if (act.equals("Scene.stopSweep")) {
             JSONObject swp = st.optJSONObject("swp");
-            JSONObject dt = new JSONObject();
-            if (swp != null) {
-                int fid = swp.optInt("fid", 0);
-                swp.put("sta", -1);
-                dt.put("fid", fid);
-                dt.put("ts", 0);
-                save();
+            if (swp == null || swp.optInt("sta", -2) != 0) {
+                c.sendRsp(act, 2001, id, new JSONObject());
+                return true;
             }
+            int fid = swp.optInt("fid", 0);
+            int ts = swp.optInt("ts", 0);
+            JSONObject ft = st.optJSONObject("force_times");
+            if (ft != null && fid > 0 && ts > 0) {
+                int used = ft.optInt(String.valueOf(fid), 0);
+                ft.put(String.valueOf(fid), Math.max(0, used - ts));
+            }
+            swp.put("sta", -1);
+            save();
+            JSONObject dt = new JSONObject();
+            dt.put("fid", fid);
+            dt.put("ts", ts);
             c.sendRsp(act, 1000, id, dt);
             return true;
         }
@@ -2785,15 +4771,22 @@ public class LocalServerExt {
             }
             int ts = swp.optInt("ts", 1);
             int fid = swp.optInt("fid", 101);
+            int lv = recommendedLevel(fid);
             JSONObject u = st.optJSONObject("uinfo");
-            long co = ts * 600L;
-            long exp = ts * 60L;
+            long co = ts * (500L + lv * 60L);
+            long exp = ts * (60L + lv * 12L);
             addCopper(u, co);
-            addExp(u, exp);
+            gainUserExp(u, exp);
             JSONArray tls = new JSONArray();
-            int tid = 11005 + (ts % 5);
+            int tid = soulToolForLevel(lv);
             addTool(st, tid, ts);
             tls.put(toolDrop(tid, ts));
+            addTool(st, 40008, ts);
+            tls.put(toolDrop(40008, ts));
+            if (ts >= 5) {
+                addTool(st, 40009, 2);
+                tls.put(toolDrop(40009, 2));
+            }
             if (RND.nextInt(100) < 15) {
                 addTool(st, 40012, 1);
                 tls.put(toolDrop(40012, 1));
@@ -2803,6 +4796,7 @@ public class LocalServerExt {
                 tls.put(toolDrop(11051, 2));
             }
             swp.put("sta", 2);
+            bumpTaskCounters(st, "sweep", 1);
             save();
             JSONObject dr = drop(co, exp, 0, tls);
             JSONObject dt = new JSONObject();
@@ -2920,7 +4914,8 @@ public class LocalServerExt {
                 return true;
             }
             slot.put("ts", slot.optInt("ts", 0) + 1);
-            int fc = u.optInt("fc", 0) + 10;
+            tickPower(st);
+            int fc = Math.min(powerMax(st), u.optInt("fc", 0) + 10);
             u.put("fc", fc);
             save();
             JSONObject dt = new JSONObject();
@@ -3125,7 +5120,7 @@ public class LocalServerExt {
             addGold(u, 100);
             addTool(st, 11005, 2);
             tls.put(toolDrop(11005, 2));
-            lor.put("st", 1);
+            lor.put("st", 0);
             lor.put("rt", n + 1800000L);
             save();
             JSONObject dt = new JSONObject();
@@ -3147,14 +5142,47 @@ public class LocalServerExt {
             }
             int stp = olgb.optInt("stp", 1);
             JSONArray tls = new JSONArray();
+            JSONArray hls = new JSONArray();
+            JSONArray eqs = new JSONArray();
             long co = 0, gd = 0;
-            if (stp == 1) co = 5000;
-            else if (stp == 2) { addTool(st, 11001, 2); tls.put(toolDrop(11001, 2)); }
-            else if (stp == 3) co = 10000;
-            else if (stp == 4) gd = 20;
-            else if (stp == 5) { addTool(st, 11005, 2); tls.put(toolDrop(11005, 2)); }
-            else if (stp == 6) gd = 50;
-            else { addTool(st, 11068, 1); tls.put(toolDrop(11068, 1)); }
+            JSONObject onlineGifts = staticData().optJSONObject("onlineGifts");
+            JSONArray list = onlineGifts == null ? null : onlineGifts.optJSONArray(String.valueOf(stp));
+            if (list != null) {
+                for (int i = 0; i < list.length(); i++) {
+                    JSONObject it = list.optJSONObject(i);
+                    if (it == null) continue;
+                    int tt = it.optInt("toolType", 0);
+                    int tid = it.optInt("toolId", 0);
+                    int num = it.optInt("toolNum", 0);
+                    if (num <= 0) continue;
+                    if (tt == 1) {
+                        gd += num;
+                    } else if (tt == 2) {
+                        co += num;
+                    } else if (tt == 6) {
+                        u.put("hbl", u.optInt("hbl", BAG_DEFAULT) + num);
+                    } else if (tt == 7) {
+                        u.put("ebl", u.optInt("ebl", BAG_DEFAULT) + num);
+                    } else if (tt == 2001) {
+                        JSONObject eq = makeGiftEquip(st, tid);
+                        if (eq != null) eqs.put(eq);
+                    } else if (tt == 3001) {
+                        for (int k = 0; k < num; k++) hls.put(putHero(st, tid));
+                    } else if (tid > 0) {
+                        addTool(st, tid, num);
+                        tls.put(toolDrop(tid, num));
+                    }
+                }
+            } else {
+                // 兼容缺失静态表：按旧逻辑发放
+                if (stp == 1) co = 5000;
+                else if (stp == 2) { addTool(st, 11001, 2); tls.put(toolDrop(11001, 2)); }
+                else if (stp == 3) co = 10000;
+                else if (stp == 4) gd = 20;
+                else if (stp == 5) { addTool(st, 11005, 2); tls.put(toolDrop(11005, 2)); }
+                else if (stp == 6) gd = 50;
+                else { addTool(st, 11068, 1); tls.put(toolDrop(11068, 1)); }
+            }
             if (co > 0) addCopper(u, co);
             if (gd > 0) addGold(u, gd);
             int next = stp + 1;
@@ -3170,7 +5198,10 @@ public class LocalServerExt {
             save();
             JSONObject dt = new JSONObject();
             dt.put("olgb", new JSONObject(olgb.toString()));
-            dt.put("dr", drop(co, 0, gd, tls));
+            JSONObject dr = drop(co, 0, gd, tls);
+            dr.put("hls", hls);
+            dr.put("eqs", eqs);
+            dt.put("dr", dr);
             c.sendRsp(act, 1000, id, dt);
             refresh(c);
             return true;
@@ -3180,38 +5211,474 @@ public class LocalServerExt {
 
     // ---------------------------------------------------------------- hero sell
 
+    private static boolean heroSoldContains(JSONArray uhids, long uhid) {
+        if (uhids == null) return false;
+        for (int i = 0; i < uhids.length(); i++) {
+            if (uhids.optLong(i, 0) == uhid) return true;
+        }
+        return false;
+    }
+
     private static boolean handleHeroSell(LocalServer.Client c, String act, Object id, JSONObject req, JSONObject st) throws Exception {
         JSONArray uhids = req.optJSONArray("uhids");
         JSONArray hls = st.optJSONArray("hls");
         JSONObject u = st.optJSONObject("uinfo");
-        long co = 0;
-        JSONArray kept = new JSONArray();
-        if (hls != null && uhids != null) {
+        if (uhids == null || uhids.length() == 0 || hls == null) {
+            c.sendRsp(act, 2001, id, new JSONObject());
+            return true;
+        }
+        // 先整体校验：不存在 / 上阵 / 锁定 / 已穿戴装备 都拒绝且不扣任何武将
+        for (int k = 0; k < uhids.length(); k++) {
+            long want = uhids.optLong(k, 0);
+            JSONObject target = null;
             for (int i = 0; i < hls.length(); i++) {
                 JSONObject h = hls.optJSONObject(i);
-                if (h == null) continue;
-                long uhid = h.optLong("uhid", 0);
-                boolean remove = false;
-                for (int k = 0; k < uhids.length(); k++) {
-                    if (uhids.optLong(k, 0) == uhid) {
-                        remove = true;
-                        break;
-                    }
+                if (h != null && h.optLong("uhid", 0) == want) {
+                    target = h;
+                    break;
                 }
-                if (remove) {
-                    co += 1000 + h.optInt("lv", 1) * 100;
-                } else {
-                    kept.put(h);
+            }
+            if (target == null) {
+                c.sendRsp(act, 2001, id, new JSONObject());
+                return true;
+            }
+            if (target.optInt("pos", 0) > 0) {
+                c.sendRsp(act, 2002, id, new JSONObject());
+                return true;
+            }
+            if (target.optInt("ls", 0) == 1) {
+                c.sendRsp(act, 2007, id, new JSONObject());
+                return true;
+            }
+            JSONArray eqs = st.optJSONArray("eqs");
+            if (eqs != null) {
+                for (int e = 0; e < eqs.length(); e++) {
+                    JSONObject eq = eqs.optJSONObject(e);
+                    if (eq == null) continue;
+                    String uhidStr = eq.optString("uhid", "");
+                    if (uhidStr.length() > 0 && optLongSafe(uhidStr) == want) {
+                        c.sendRsp(act, 2003, id, new JSONObject());
+                        return true;
+                    }
                 }
             }
         }
+        long co = 0;
+        JSONArray kept = new JSONArray();
+        JSONArray soldIds = new JSONArray();
+        for (int i = 0; i < hls.length(); i++) {
+            JSONObject h = hls.optJSONObject(i);
+            if (h == null) continue;
+            long uhid = h.optLong("uhid", 0);
+            if (heroSoldContains(uhids, uhid)) {
+                co += 1000 + h.optInt("lv", 1) * 100;
+                soldIds.put(String.valueOf(uhid));
+            } else {
+                kept.put(h);
+            }
+        }
         st.put("hls", kept);
+        // 清理被卖武将的已学被动技能
+        JSONArray hskls = st.optJSONArray("hskls");
+        if (hskls != null) {
+            JSONArray keptSkills = new JSONArray();
+            for (int i = 0; i < hskls.length(); i++) {
+                JSONObject sk = hskls.optJSONObject(i);
+                if (sk == null) continue;
+                if (!heroSoldContains(uhids, sk.optLong("uhid", 0))) keptSkills.put(sk);
+            }
+            st.put("hskls", keptSkills);
+        }
         addCopper(u, co);
         save();
         JSONObject dt = new JSONObject();
-        dt.put("co", co);
+        dt.put("co", u.optLong("co", 0));
+        dt.put("uhids", soldIds);
         c.sendRsp(act, 1000, id, dt);
         refresh(c);
+        return true;
+    }
+
+    // ---------------------------------------------------------------- task center (任务中心)
+
+    private static JSONObject taskReward(int tt, int tid, int cnt) throws Exception {
+        JSONObject o = new JSONObject();
+        o.put("tt", tt);
+        o.put("tid", tid);
+        o.put("cnt", cnt);
+        return o;
+    }
+
+    private static JSONObject taskItem(int tid, int cnt) throws Exception {
+        return taskReward(1001, tid, cnt);
+    }
+
+    private static JSONObject taskSilver(int cnt) throws Exception {
+        return taskReward(2, 0, cnt);
+    }
+
+    private static JSONObject taskGold(int cnt) throws Exception {
+        return taskReward(1, 0, cnt);
+    }
+
+    private static JSONArray taskRewards(JSONObject... items) {
+        JSONArray arr = new JSONArray();
+        for (int i = 0; i < items.length; i++) arr.put(items[i]);
+        return arr;
+    }
+
+    private static JSONObject taskDef(int tid, String tn, String desc, int need, int img, int sort,
+                                      int daily, String kind, JSONArray dr) throws Exception {
+        JSONObject o = new JSONObject();
+        o.put("tid", tid);
+        o.put("tn", tn);
+        o.put("desc", desc);
+        o.put("need", need);
+        o.put("img", img);
+        o.put("sort", sort);
+        o.put("daily", daily);
+        o.put("kind", kind);
+        o.put("dr", dr);
+        return o;
+    }
+
+    private static JSONArray taskDefinitions() throws Exception {
+        JSONArray arr = new JSONArray();
+        // 初始任务（保留原版 1~3 号任务，奖励与界面展示一致）
+        arr.put(taskDef(1, "初出茅庐", "开启主公之路，领取新手见面礼", 1, 1, 1, 0, "fixed",
+                taskRewards(taskItem(11001, 10), taskSilver(10000))));
+        arr.put(taskDef(2, "招兵买马", "招募武将于麾下，壮大阵容", 1, 2, 2, 0, "fixed",
+                taskRewards(taskItem(11001, 8), taskItem(40008, 1), taskSilver(10000))));
+        arr.put(taskDef(3, "富甲一方", "积累军资，为征战天下做好准备", 1, 3, 3, 0, "fixed",
+                taskRewards(taskItem(11002, 3), taskSilver(30000))));
+        // 成长任务（按剧情进度、武将数量/等级/品质、招募与培养次数推进）
+        arr.put(taskDef(4, "初战告捷", "通关 1 个剧情关卡", 1, 4, 4, 0, "story",
+                taskRewards(taskItem(11001, 10), taskItem(40008, 1), taskSilver(10000))));
+        arr.put(taskDef(5, "小试牛刀", "通关 5 个剧情关卡", 5, 5, 5, 0, "story",
+                taskRewards(taskItem(11002, 3), taskItem(40008, 2), taskSilver(30000))));
+        arr.put(taskDef(6, "崭露头角", "通关 12 个剧情关卡（完成第一章）", 12, 6, 6, 0, "story",
+                taskRewards(taskItem(11003, 3), taskItem(40009, 1), taskSilver(80000))));
+        arr.put(taskDef(7, "百战之师", "通关 30 个剧情关卡", 30, 7, 7, 0, "story",
+                taskRewards(taskItem(11004, 2), taskItem(40009, 3), taskSilver(150000))));
+        arr.put(taskDef(8, "统御有方", "拥有 6 名武将", 6, 8, 8, 0, "heroes",
+                taskRewards(taskItem(11001, 15), taskSilver(20000))));
+        arr.put(taskDef(9, "广纳贤才", "拥有 12 名武将", 12, 9, 9, 0, "heroes",
+                taskRewards(taskItem(11002, 5), taskItem(40002, 1), taskSilver(50000))));
+        arr.put(taskDef(10, "精兵强将", "拥有 1 名 20 级武将", 20, 10, 10, 0, "herolv",
+                taskRewards(taskItem(40008, 2), taskSilver(20000))));
+        arr.put(taskDef(11, "独当一面", "拥有 1 名 40 级武将", 40, 11, 11, 0, "herolv",
+                taskRewards(taskItem(40009, 2), taskSilver(40000))));
+        arr.put(taskDef(12, "威震一方", "拥有 1 名 60 级武将", 60, 12, 12, 0, "herolv",
+                taskRewards(taskItem(40009, 3), taskGold(50))));
+        arr.put(taskDef(13, "虎将之姿", "拥有 1 名蓝色及以上品质武将", 2, 13, 13, 0, "herocolor",
+                taskRewards(taskItem(11002, 5), taskSilver(30000))));
+        arr.put(taskDef(14, "神将之姿", "拥有 1 名橙色及以上品质武将", 4, 14, 14, 0, "herocolor",
+                taskRewards(taskItem(11003, 5), taskGold(100))));
+        arr.put(taskDef(15, "招贤纳士", "在酒馆招募 1 次", 1, 15, 15, 0, "stat:recruit",
+                taskRewards(taskItem(11001, 10), taskSilver(15000))));
+        arr.put(taskDef(16, "广结豪杰", "在酒馆招募 5 次", 5, 16, 16, 0, "stat:recruit",
+                taskRewards(taskItem(11002, 5), taskItem(40008, 2))));
+        arr.put(taskDef(17, "吞噬成长", "进行 1 次武将吞噬升级或品质进阶", 1, 17, 17, 0, "stat:hero_upg",
+                taskRewards(taskItem(40008, 2), taskItem(40007, 2))));
+        arr.put(taskDef(18, "兵精粮足", "进行 5 次武将吞噬升级或品质进阶", 5, 18, 18, 0, "stat:hero_upg",
+                taskRewards(taskItem(40009, 2), taskItem(30004, 2))));
+        arr.put(taskDef(19, "装备精炼", "进行 1 次装备进阶", 1, 201, 19, 0, "stat:equip_merge",
+                taskRewards(taskItem(30004, 2), taskSilver(30000))));
+        arr.put(taskDef(20, "精英试炼", "通关 1 个精英关卡", 1, 401, 20, 0, "elite",
+                taskRewards(taskItem(11003, 3), taskItem(40009, 1), taskSilver(50000))));
+        // 每日任务（跨天自动重置）
+        arr.put(taskDef(1001, "每日出征", "今日完成 3 次出征战斗", 3, 4, 101, 1, "daily:stage",
+                taskRewards(taskItem(40008, 1), taskSilver(30000))));
+        arr.put(taskDef(1002, "每日招募", "今日在酒馆招募 1 次", 1, 15, 102, 1, "daily:recruit",
+                taskRewards(taskItem(11001, 10), taskSilver(15000))));
+        arr.put(taskDef(1003, "每日培养", "今日进行 1 次武将吞噬升级或品质进阶", 1, 17, 103, 1, "daily:hero_upg",
+                taskRewards(taskItem(40008, 1), taskSilver(15000))));
+        arr.put(taskDef(1004, "每日扫荡", "今日完成 1 次扫荡并领取奖励", 1, 18, 104, 1, "daily:sweep",
+                taskRewards(taskItem(40007, 1), taskSilver(20000))));
+        return arr;
+    }
+
+    private static void ensureTaskFields(JSONObject st) throws Exception {
+        if (st.optInt("tk_ver", 0) < TASK_VER) st.put("tk_ver", TASK_VER);
+        if (st.optJSONArray("tk_claimed") == null) st.put("tk_claimed", new JSONArray());
+        if (st.optJSONArray("tk_daily_claimed") == null) st.put("tk_daily_claimed", new JSONArray());
+        if (st.optJSONObject("tk_daily") == null) st.put("tk_daily", new JSONObject());
+        if (st.optJSONObject("tk_stats") == null) st.put("tk_stats", new JSONObject());
+    }
+
+    private static JSONArray taskClaimed(JSONObject st) throws Exception {
+        JSONArray a = st.optJSONArray("tk_claimed");
+        if (a == null) { a = new JSONArray(); st.put("tk_claimed", a); }
+        return a;
+    }
+
+    private static JSONArray taskDailyClaimed(JSONObject st) throws Exception {
+        JSONArray a = st.optJSONArray("tk_daily_claimed");
+        if (a == null) { a = new JSONArray(); st.put("tk_daily_claimed", a); }
+        return a;
+    }
+
+    private static JSONObject taskStats(JSONObject st) throws Exception {
+        JSONObject o = st.optJSONObject("tk_stats");
+        if (o == null) { o = new JSONObject(); st.put("tk_stats", o); }
+        return o;
+    }
+
+    private static JSONObject taskDaily(JSONObject st) throws Exception {
+        JSONObject o = st.optJSONObject("tk_daily");
+        if (o == null) { o = new JSONObject(); st.put("tk_daily", o); }
+        return o;
+    }
+
+    /** 同时累计永久统计（成长任务）与当日统计（每日任务）。 */
+    private static void bumpTaskCounters(JSONObject st, String key, int delta) throws Exception {
+        if (delta <= 0) return;
+        JSONObject s = taskStats(st);
+        s.put(key, s.optInt(key, 0) + delta);
+        JSONObject d = taskDaily(st);
+        d.put(key, d.optInt(key, 0) + delta);
+    }
+
+    private static int storyClearedCount(JSONObject st) {
+        int fid = st.optInt("fid", 0);
+        if (fid < 101 || fid >= 20000) return 0;
+        int ch = fid / 100;
+        int idx = fid % 100;
+        if (ch < 1) return 0;
+        if (idx < 1) idx = 1;
+        int total = (ch - 1) * 12 + (idx - 1);
+        if (fid >= 7012 && st.optInt("adf", 0) == 1) total++;
+        return Math.max(0, Math.min(840, total));
+    }
+
+    private static int eliteClearedCount(JSONObject st) {
+        int efid = st.optInt("efid", 0);
+        if (efid < 20101 || efid >= 30000) return 0;
+        int v = efid - 20000;
+        int ch = v / 100;
+        int idx = v % 100;
+        if (ch < 1) return 0;
+        if (idx < 1) idx = 1;
+        int total = (ch - 1) * 12 + (idx - 1);
+        if (efid >= 27012 && st.optInt("eadf", 0) == 1) total++;
+        return Math.max(0, Math.min(840, total));
+    }
+
+    private static int taskCurrent(JSONObject st, String kind) throws Exception {
+        if (kind == null) return 0;
+        if ("fixed".equals(kind)) return 1;
+        if ("story".equals(kind)) return storyClearedCount(st);
+        if ("elite".equals(kind)) return eliteClearedCount(st);
+        if ("heroes".equals(kind)) {
+            JSONArray hls = st.optJSONArray("hls");
+            return hls == null ? 0 : hls.length();
+        }
+        if ("herolv".equals(kind)) {
+            JSONArray hls = st.optJSONArray("hls");
+            int max = 0;
+            if (hls != null) {
+                for (int i = 0; i < hls.length(); i++) {
+                    JSONObject h = hls.optJSONObject(i);
+                    if (h != null) max = Math.max(max, h.optInt("lv", 0));
+                }
+            }
+            return max;
+        }
+        if ("herocolor".equals(kind)) {
+            JSONArray hls = st.optJSONArray("hls");
+            int max = 0;
+            if (hls != null) {
+                for (int i = 0; i < hls.length(); i++) {
+                    JSONObject h = hls.optJSONObject(i);
+                    if (h == null) continue;
+                    JSONObject sh = staticHero(h.optInt("shid", 0));
+                    int c = sh == null ? 0 : sh.optInt("color", 0);
+                    if (c > max) max = Math.min(6, c);
+                }
+            }
+            return max;
+        }
+        JSONObject u = st.optJSONObject("uinfo");
+        if ("silver".equals(kind)) {
+            long v = u == null ? 0L : u.optLong("co", 0L);
+            return (int) Math.max(0L, Math.min((long) Integer.MAX_VALUE, v));
+        }
+        if ("gold".equals(kind)) {
+            long v = u == null ? 0L : u.optLong("gd", 0L);
+            return (int) Math.max(0L, Math.min((long) Integer.MAX_VALUE, v));
+        }
+        if (kind.startsWith("stat:")) return taskStats(st).optInt(kind.substring(5), 0);
+        if (kind.startsWith("daily:")) return taskDaily(st).optInt(kind.substring(6), 0);
+        return 0;
+    }
+
+    private static JSONObject buildTaskObject(JSONObject st, JSONObject d) throws Exception {
+        int need = Math.max(1, d.optInt("need", 1));
+        int cur = Math.max(0, taskCurrent(st, d.optString("kind", "")));
+        int shown = Math.min(need, cur);
+        JSONObject t = new JSONObject();
+        t.put("tid", d.optInt("tid", 0));
+        t.put("tn", d.optString("tn", ""));
+        t.put("nct", need);
+        t.put("ct", shown);
+        t.put("desc", d.optString("desc", ""));
+        t.put("img", d.optInt("img", 1));
+        t.put("sort", d.optInt("sort", 0));
+        t.put("st", cur >= need ? 1 : 0);
+        t.put("tt", 1);
+        JSONArray dr = d.optJSONArray("dr");
+        t.put("dr", dr == null ? new JSONArray() : dr);
+        return t;
+    }
+
+    private static JSONObject findTask(JSONArray tasks, int tid) {
+        if (tasks == null) return null;
+        for (int i = 0; i < tasks.length(); i++) {
+            JSONObject t = tasks.optJSONObject(i);
+            if (t != null && t.optInt("tid", 0) == tid) return t;
+        }
+        return null;
+    }
+
+    /**
+     * 重建任务列表：最多展示 12 条未领取的成长任务（按顺序滚动补位）+ 当日未领取的每日任务。
+     * 返回 true 表示任务列表发生变化。
+     */
+    private static boolean ensureTasks(JSONObject st) throws Exception {
+        if (!st.optBoolean("created", false)) return false;
+        ensureTaskFields(st);
+        JSONArray defs = taskDefinitions();
+        JSONArray claimed = taskClaimed(st);
+        JSONArray dailyClaimed = taskDailyClaimed(st);
+        JSONArray out = new JSONArray();
+        JSONArray dailyOut = new JSONArray();
+        int shown = 0;
+        for (int i = 0; i < defs.length(); i++) {
+            JSONObject d = defs.optJSONObject(i);
+            if (d == null) continue;
+            int tid = d.optInt("tid", 0);
+            boolean daily = d.optInt("daily", 0) == 1;
+            if (daily) {
+                if (containsInt(dailyClaimed, tid)) continue;
+                dailyOut.put(buildTaskObject(st, d));
+            } else {
+                if (containsInt(claimed, tid)) continue;
+                if (shown >= TASK_WINDOW) continue;
+                shown++;
+                out.put(buildTaskObject(st, d));
+            }
+        }
+        for (int i = 0; i < dailyOut.length(); i++) {
+            JSONObject t = dailyOut.optJSONObject(i);
+            if (t != null) out.put(t);
+        }
+        JSONArray old = st.optJSONArray("tks");
+        String oldSig = old == null ? "" : old.toString();
+        if (oldSig.equals(out.toString())) return false;
+        st.put("tks", out);
+        return true;
+    }
+
+    private static boolean handleTaskReceiveExt(LocalServer.Client c, String act, Object id, JSONObject req, JSONObject st) throws Exception {
+        int tid = req.optInt("tid", 0);
+        ensureTaskFields(st);
+        ensureTasks(st);
+        JSONArray tasks = st.optJSONArray("tks");
+        JSONObject task = findTask(tasks, tid);
+        if (task == null) {
+            JSONObject dt = new JSONObject();
+            dt.put("tid", tid);
+            dt.put("tt", 0);
+            c.sendRsp(act, 2002, id, dt);
+            return true;
+        }
+        int tt = task.optInt("tt", 1);
+        int status = task.optInt("st", 0);
+        if (status == 0) {
+            JSONObject dt = new JSONObject();
+            dt.put("tid", tid);
+            dt.put("tt", tt);
+            c.sendRsp(act, 2001, id, dt);
+            return true;
+        }
+        if (status != 1) {
+            JSONObject dt = new JSONObject();
+            dt.put("tid", tid);
+            dt.put("tt", tt);
+            c.sendRsp(act, 2002, id, dt);
+            return true;
+        }
+        // 从任务列表移除该任务
+        JSONArray kept = new JSONArray();
+        for (int i = 0; i < tasks.length(); i++) {
+            JSONObject t = tasks.optJSONObject(i);
+            if (t != null && t.optInt("tid", 0) != tid) kept.put(t);
+        }
+        st.put("tks", kept);
+        boolean daily = tid >= 1000;
+        JSONArray claimed = daily ? taskDailyClaimed(st) : taskClaimed(st);
+        if (!containsInt(claimed, tid)) claimed.put(tid);
+
+        // 严格按任务 dr 发放奖励
+        JSONObject u = st.optJSONObject("uinfo");
+        JSONArray tlsOut = new JSONArray();
+        JSONArray hlsOut = new JSONArray();
+        JSONArray eqsOut = new JSONArray();
+        long co = 0, gd = 0;
+        JSONArray dr = task.optJSONArray("dr");
+        if (dr != null) {
+            for (int i = 0; i < dr.length(); i++) {
+                JSONObject r = dr.optJSONObject(i);
+                if (r == null) continue;
+                int rtt = r.optInt("tt", 1001);
+                int rtid = r.optInt("tid", 0);
+                int cnt = r.optInt("cnt", r.optInt("tn", 0));
+                if (cnt <= 0) continue;
+                if (rtt == 2) {
+                    co += cnt;
+                    if (u != null) addCopper(u, cnt);
+                } else if (rtt == 1) {
+                    gd += cnt;
+                    if (u != null) addGold(u, cnt);
+                } else if (rtid > 0) {
+                    addTool(st, rtid, cnt);
+                    tlsOut.put(toolDrop(rtid, cnt));
+                }
+            }
+        }
+        ensureTasks(st);
+        save();
+        JSONObject dt = new JSONObject();
+        dt.put("tid", tid);
+        dt.put("tt", tt);
+        dt.put("tls", tlsOut);
+        dt.put("hls", hlsOut);
+        dt.put("eqs", eqsOut);
+        if (co > 0) dt.put("co", co);
+        if (gd > 0) dt.put("gd", gd);
+        c.sendRsp(act, 1000, id, dt);
+        refresh(c);
+        return true;
+    }
+
+    /** 记录吞噬升级次数；实际逻辑仍交给原服务端处理。 */
+    private static boolean handleDevourTaskExt(LocalServer.Client c, String act, Object id, JSONObject req, JSONObject st) throws Exception {
+        long uhid = req.optLong("uhid", 0);
+        JSONObject before = findHero(st, uhid);
+        int lvBefore = before == null ? 0 : before.optInt("lv", 0);
+        delegatingDevour = true;
+        try {
+            callStateful(c, act, id, req);
+        } finally {
+            delegatingDevour = false;
+        }
+        JSONObject after = findHero(st, uhid);
+        int lvAfter = after == null ? 0 : after.optInt("lv", 0);
+        if (lvAfter > lvBefore) {
+            bumpTaskCounters(st, "hero_upg", 1);
+            save();
+            refresh(c);
+        }
         return true;
     }
 
@@ -3234,34 +5701,86 @@ public class LocalServerExt {
         return claimed;
     }
 
-    private static boolean activityTaskList(LocalServer.Client c, String act, Object id, JSONObject st) throws Exception {
-        int[] need = {1, 1, 1, 2, 2, 1, 2, 5, 1, 1};
-        JSONArray atls = new JSONArray();
-        for (int i = 0; i < 10; i++) {
-            JSONObject o = new JSONObject();
-            o.put("atid", i + 1);
-            o.put("ft", need[i]);
-            atls.put(o);
+    private static int activityTotalPoint() throws Exception {
+        JSONArray tasks = staticData().optJSONArray("activityTasks");
+        int pt = 0;
+        if (tasks != null) {
+            for (int i = 0; i < tasks.length(); i++) {
+                JSONObject t = tasks.optJSONObject(i);
+                if (t != null) pt += t.optInt("point", 0);
+            }
         }
+        if (pt <= 0) pt = 100;
+        return pt;
+    }
+
+    private static JSONObject activityRewardConfig(int rid) throws Exception {
+        JSONObject rw = staticData().optJSONObject("activityTaskRewards");
+        JSONObject o = rw == null ? null : rw.optJSONObject(String.valueOf(rid));
+        if (o != null) return o;
+        // 与 activityTaskReward.json 一致的回退表
+        int[] points = {0, 20, 40, 60, 80, 100};
+        int[] types = {0, 2, 5001, 1, 3001, 1};
+        int[] tids = {0, 0, 20000, 1, 895, 1};
+        int[] nums = {0, 200000, 20, 50, 5, 100};
+        if (rid < 1 || rid > 5) return null;
+        o = new JSONObject();
+        o.put("activityTaskRewardId", rid);
+        o.put("point", points[rid]);
+        o.put("toolType", types[rid]);
+        o.put("toolId", tids[rid]);
+        o.put("toolNum", nums[rid]);
+        return o;
+    }
+
+    private static boolean activityTaskList(LocalServer.Client c, String act, Object id, JSONObject st) throws Exception {
+        JSONArray tasks = staticData().optJSONArray("activityTasks");
+        JSONArray atls = new JSONArray();
+        if (tasks != null && tasks.length() > 0) {
+            for (int i = 0; i < tasks.length(); i++) {
+                JSONObject t = tasks.optJSONObject(i);
+                if (t == null) continue;
+                JSONObject o = new JSONObject();
+                o.put("atid", t.optInt("activityTaskId", i + 1));
+                o.put("ft", t.optInt("needFinishTimes", 1));
+                atls.put(o);
+            }
+        } else {
+            int[] need = {1, 1, 1, 2, 2, 1, 2, 5, 1, 1};
+            for (int i = 0; i < 10; i++) {
+                JSONObject o = new JSONObject();
+                o.put("atid", i + 1);
+                o.put("ft", need[i]);
+                atls.put(o);
+            }
+        }
+        int pt = activityTotalPoint();
         JSONArray claimed = claimedArray(st);
         JSONArray rwls = new JSONArray();
         for (int i = 1; i <= 5; i++) {
+            JSONObject cfg = activityRewardConfig(i);
+            if (cfg == null) continue;
             JSONObject o = new JSONObject();
             o.put("rid", i);
-            o.put("st", containsInt(claimed, i) ? 2 : 1);
+            int rst;
+            if (containsInt(claimed, i)) rst = 2;
+            else if (pt >= cfg.optInt("point", 0)) rst = 1;
+            else rst = 0;
+            o.put("st", rst);
             rwls.put(o);
         }
         JSONObject dt = new JSONObject();
         dt.put("atls", atls);
         dt.put("rwls", rwls);
-        dt.put("pt", 100);
+        dt.put("pt", pt);
         c.sendRsp(act, 1000, id, dt);
         return true;
     }
 
     private static boolean receiveActivityReward(LocalServer.Client c, String act, Object id, JSONObject req, JSONObject st) throws Exception {
         int rid = req.optInt("arid", 0);
-        if (rid < 1 || rid > 5) {
+        JSONObject cfg = activityRewardConfig(rid);
+        if (cfg == null) {
             c.sendRsp(act, 2001, id, new JSONObject());
             return true;
         }
@@ -3270,20 +5789,36 @@ public class LocalServerExt {
             c.sendRsp(act, 2001, id, new JSONObject());
             return true;
         }
+        int pt = activityTotalPoint();
+        if (pt < cfg.optInt("point", 0)) {
+            c.sendRsp(act, 2001, id, new JSONObject());
+            return true;
+        }
+        int tt = cfg.optInt("toolType", 0);
+        int tid = cfg.optInt("toolId", 0);
+        int num = cfg.optInt("toolNum", 0);
         JSONObject u = st.optJSONObject("uinfo");
         JSONArray tls = new JSONArray();
+        JSONArray hls = new JSONArray();
         long co = 0, gd = 0;
-        if (rid == 1) co = 200000;
-        else if (rid == 2) gd = 50;
-        else if (rid == 3) { addTool(st, 11005, 20); tls.put(toolDrop(11005, 20)); }
-        else if (rid == 4) gd = 100;
-        else { addTool(st, 11068, 5); tls.put(toolDrop(11068, 5)); }
-        if (co > 0) addCopper(u, co);
-        if (gd > 0) addGold(u, gd);
+        if (tt == 2) {
+            co = num;
+            if (co > 0) addCopper(u, co);
+        } else if (tt == 1) {
+            gd = num;
+            if (gd > 0) addGold(u, gd);
+        } else if (tt == 3001) {
+            for (int i = 0; i < num; i++) hls.put(putHero(st, tid));
+        } else if (tid > 0 && num > 0) {
+            addTool(st, tid, num);
+            tls.put(toolDrop(tid, num));
+        }
         claimed.put(rid);
         save();
+        JSONObject dr = drop(co, 0, gd, tls);
+        dr.put("hls", hls);
         JSONObject dt = new JSONObject();
-        dt.put("dr", drop(co, 0, gd, tls));
+        dt.put("dr", dr);
         c.sendRsp(act, 1000, id, dt);
         refresh(c);
         return true;
@@ -3300,11 +5835,12 @@ public class LocalServerExt {
             JSONObject o = new JSONObject();
             o.put("eid", i + 1);
             o.put("shid", shid);
-            o.put("tid", 20001);
+            o.put("tid", 20000);
             o.put("tn", 60 + i * 10);
-            o.put("life", 30000 + i * 4000);
-            o.put("pa", 3000 + i * 400);
-            o.put("pd", 1500 + i * 200);
+            JSONObject preview = newHeroFromShid(shid, 1L, 0);
+            o.put("life", preview.optInt("hp", 0));
+            o.put("pa", preview.optInt("pha", 0));
+            o.put("pd", preview.optInt("phd", 0));
             arr.put(o);
         }
         return arr;
@@ -3355,14 +5891,14 @@ public class LocalServerExt {
             c.sendRsp(act, 2001, id, new JSONObject());
             return true;
         }
-        int tid = item.optInt("tid", 20001);
+        int tid = item.optInt("tid", 20000);
         int tn = item.optInt("tn", 60);
         if (toolCount(st, tid) < tn) {
             c.sendRsp(act, 2001, id, new JSONObject());
             return true;
         }
         addTool(st, tid, -tn);
-        // create a new hero in player's list (use findFreeUhid via reflection-free scan)
+        // create a new hero in player's list with full static-derived level-1 attributes (display preview is UI only)
         JSONArray hls = st.optJSONArray("hls");
         if (hls == null) {
             hls = new JSONArray();
@@ -3373,29 +5909,8 @@ public class LocalServerExt {
             JSONObject h = hls.optJSONObject(i);
             if (h != null && h.optLong("uhid", 0) > maxUhid) maxUhid = h.optLong("uhid", 0);
         }
-        JSONObject hero = new JSONObject();
         int shid = item.optInt("shid", 1387);
-        hero.put("shid", shid);
-        hero.put("uhid", maxUhid + 1);
-        hero.put("lv", 1);
-        hero.put("exp", 0);
-        hero.put("hp", item.optInt("life", 30000));
-        hero.put("pha", item.optInt("pa", 3000));
-        hero.put("phd", item.optInt("pd", 1500));
-        hero.put("hit", 10000);
-        hero.put("dk", 80);
-        hero.put("cri", 60);
-        hero.put("pry", 40);
-        hero.put("price", 0);
-        hero.put("ol", 0);
-        hero.put("stage", 0);
-        hero.put("bssid", 0);
-        hero.put("sskid", 0);
-        hero.put("ls", 0);
-        hero.put("pos", 0);
-        hero.put("dexp", 0);
-        hero.put("sdfid", 0);
-        hero.put("iw", 0);
+        JSONObject hero = newHeroFromShid(shid, maxUhid + 1, 0);
         hls.put(hero);
         save();
         JSONObject dt = new JSONObject();
@@ -3433,12 +5948,38 @@ public class LocalServerExt {
             c.sendRsp(act, 2007, id, new JSONObject());
             return true;
         }
-        int cnt = 5 + target.optInt("lv", 1) / 10;
+        if (target.optInt("pos", 0) > 0) {
+            c.sendRsp(act, 2002, id, new JSONObject());
+            return true;
+        }
+        int shid = target.optInt("shid", 0);
+        JSONObject sh = staticHero(shid);
+        int color = sh == null ? 0 : sh.optInt("color", 0);
+        int star = sh == null ? 1 : sh.optInt("heroStar", 1);
+        if (color >= 7 || star < 4) {
+            c.sendRsp(act, 2002, id, new JSONObject());
+            return true;
+        }
+        int shardNum = sh == null ? 0 : sh.optInt("shardNum", 0);
+        if (shardNum <= 0) shardNum = 5 + target.optInt("lv", 1) / 10;
+        int ratio = Math.max(1, target.optInt("stage", 0) + 1);
+        int cnt = Math.max(1, shardNum * ratio);
         st.put("hls", kept);
+        // 同时清理该武将的被动技能记录
+        JSONArray hskls = st.optJSONArray("hskls");
+        if (hskls != null) {
+            JSONArray keptSkills = new JSONArray();
+            for (int i = 0; i < hskls.length(); i++) {
+                JSONObject sk = hskls.optJSONObject(i);
+                if (sk != null && sk.optLong("uhid", 0) == uhid) continue;
+                if (sk != null) keptSkills.put(sk);
+            }
+            st.put("hskls", keptSkills);
+        }
         addTool(st, 20000, cnt);
         save();
         JSONObject dt = new JSONObject();
-        dt.put("uhid", uhid);
+        dt.put("uhid", String.valueOf(uhid));
         dt.put("cnt", cnt);
         c.sendRsp(act, 1000, id, dt);
         refresh(c);
@@ -3596,7 +6137,7 @@ public class LocalServerExt {
             st.put("hsk_next", newId);
             JSONObject ne = new JSONObject();
             ne.put("hskid", newId);
-            ne.put("uhid", uhid);
+            ne.put("uhid", String.valueOf(uhid));
             ne.put("sgid", gid);
             ne.put("skid", firstSkillOfGroup(gid));
             hskls.put(ne);
@@ -4072,6 +6613,7 @@ public class LocalServerExt {
             hero.put(k, updated.get(k));
         }
         removeHeroesAndSkills(st, mids);
+        bumpTaskCounters(st, "hero_upg", 1);
         save();
         JSONArray outIds = new JSONArray();
         for (int i = 0; i < mids.size(); i++) outIds.put(mids.get(i).longValue());

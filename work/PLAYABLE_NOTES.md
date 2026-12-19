@@ -1,5 +1,76 @@
 # 神魔三国 APK —— 单机增强版记录
 
+## 第九轮（在线礼包 / 貂蝉卡死 / 吞噬升级材料，版本 1.3.5，2026-12-20）
+
+- 在线礼包：`gm_static.json` 新增 `onlineGifts`（取自 systemGiftbag + giftbagDropTool，7 档各 3 项）；`Activity.receiveOnlineGiftBag` 按展示内容发银币/元宝/火急令/兵粮丸/经验卡包/武将礼包/武魂/装备（`makeGiftEquip` 生成 200001 护甲、300001 坐骑）/背包扩充（toolType 6/7），回包带 `dr.eqs/hls/tls`。
+- 貂蝉卡死：治疗战报 `defs` 从空数组改为 `[["0",0,0,0]]` 哨兵，避免客户端 `FightReport` 在 `process[2][1]` 为 nil 时索引崩溃；客户端按 giddiness 跳过攻击但仍播放回血 buff。
+- 吞噬材料：`grantUpgradeMaterials` 一次性补给（`upgrade_kit`）含 40008/40009/40025/40026/40027 与 40020/40007/30004/30005/30012；剧情/活动/扫荡/VIP 每日礼包/GM 发材料均增加经验卡包掉落。
+- 自动化测试：`TestOnline` 0 失败、`TestMain` HEAL CHECK 155 casts bad=0、`TestPassives`/`TestFlow2`/`TestStatus` 0 失败。
+
+## 第八轮（P0 清单：扫荡/重置/体力/活跃度/兑换/出售/进阶/碎片/战斗/突击/每日重置，版本 1.3.4，2026-12-19）
+
+- `gm_static.json` 合并 `shardNum`（1346 英雄）、`activityTaskRewards`（5 档）、`activityTasks`（10 项）、`vipLevels`（12 级）、`equipUpgrade`（42 条）、`equipUpgradeTool`（104 条）。
+- `dailyReset` + `tickPower` 接入 `beforeHandle`（每次请求前跨天重置、体力恢复、跨天推送 `User.pushMidnightData`）。
+- 扫荡（时长 `ts*2*60*1000`、加速扣元宝/2002、停止回滚 `force_times`、重复开始拦截）；精英重置（按 forces.sceneId 清理真实 20001+ 部队、200 元宝、VIP 上限、每日 `rsft`）。
+- `User.resumePower`（扣 `nbpc`、补满、`buyPowerLimit`）；剧情/活动战斗扣 `needPower`、次数校验、失败无奖励。
+- 活跃度按静态表发放并校验 `pt`；武将兑换改用 20000 与 `newHeroFromShid`；出售校验与返回 `uhids`/总银币；`Equipment.merge` 严格校验；碎片 `shardNum*(stage+1)`。
+- 战斗：被动解析扩展到固定值/命中/隐匿/破击/韧性/最大攻防/鬼谋/死亡触发/普通攻击触发；武圣条件乘区；眩晕、灼烧/中毒/流血、减防、减士气、叠属性；攻守统一基础公式；主动倍率按 remark/prop/目标数计算。
+- 突击只处理已通关部队并扣 12001；在线礼包第 7 档当日完成；限时在线奖励领取置 0。
+- 自动化测试：`TestPassives` 0 失败、`TestFlow2` 0 失败、`TestStatus` 0 失败（眩晕/持续伤害/伤害对称比 1.0056）。
+
+## 第七轮（背包/装备页无法打开修复，版本 1.3.3，2026-12-19）
+
+- 现象：主页点“背包”无反应，面板打不开。
+- 根因：客户端 Lua 期望 `uhid` 为字符串（`EquipmentListSorter.compareCanUpgradeAsc`、`DataManager.getSellEquipmentListByType` 直接 `#userHeroId`；`DataManager.getUpgradeHeros` 与 `"873"` 等字符串比较）；服务端 `buildEquip` 的 `uhid` 初始为 `""`，但 `Equipment.dress` 后写入 JSON 数字，导致任意已穿戴装备时排序报 `attempt to get length of a number value`，`EquipmentPanel:Create` 中断。
+- 修复：
+  - `LocalServerExt.normalizeOutgoing(JSONObject)` 递归把下发 JSON 中所有 `uhid` 数字转字符串、`uhids` 数组元素转字符串。
+  - `patch_smali.py` 在 `LocalServer$Client.send(JSONObject)` 入口注入 `invoke-static {p1}, Lcom/single/gm/LocalServerExt;->normalizeOutgoing(Lorg/json/JSONObject;)V`，覆盖所有回包与推送。
+  - 新武将 `newHeroFromShid`、技能 `hskls`、英雄碎片兑换等写入的 `uhid` 直接写字符串；`migrate()` 对老存档 `hls/eqs/hskls` 的 `uhid` 做一次字符串规范化。
+- 验证：`TestNorm` 校验 hls/eqs/hskls/`dt.uhid`/`dt.uhids` 下发后均为 `String`；APK 1.3.3 (16) 已通过 adb 覆盖安装到 AYBMSCLRUOTGLJ59。
+
+## 第六轮（剧情掉落 / 背包 / 关卡梯度与 BOSS / 治疗，版本 1.3.2，2026-12-19）
+
+### 1. 剧情副本掉落回归原版
+
+- 原 `handleStageBattle` 在精英关胜利时调用原版 `dropRandomEquip()`：固定从 12 件满级红/神装（color 7 专属神兵 + color 6 鬼玉套）里抽一件成品武器直接塞进背包；`Scene.assault` 也会一次掉多件。
+- 现改为原版装备进阶材料（武魂）：按关卡等级（1~140）掉 11005 绿 → 11006 蓝 → 11007 紫 → 11008 橙 → 11009 红 → 11021 黑；精英必掉 2~3 个，普通 55% 掉 1 个，关底 40% 额外 +1，90 级以上 10% 额外掉黑色武魂。
+- `handleSceneAssaultExt` 接管 `Scene.assault`：给武魂 + 木令牌，`dr.eqs` 恒为空。
+- 扫荡 `Scene.receiveSweep` 按推荐等级发武魂与银币/经验。
+
+### 2. 背包修复
+
+- 原 `blankState` / `freshUserState` 把 `ebl/hbl` 压成 40（原单机初始为 200），成品装备每场必掉，40 格很快满导致提示“装备背包满了”无法出征。
+- 改为 `BAG_DEFAULT=200`；`migrate` 对老存档自动补到 `max(200, 现有数量+20)`。
+- 剧情/突击不再返回 `eqs` 成品装备，武魂直接在道具页叠加。
+
+### 3. 关卡难度梯度与 BOSS 阵容
+
+- 根因：`forces.json` 中 840 个普通 + 840 个精英部队 `forcesLevel` 全是 1，原 `buildDefenderUnits` 永远生成 2~3 个 1 级白卡，属性只有 `hp=1420 atk=64`。
+- `gm_static.json` 的 `scenes` 原本只有 sceneLevel/sceneName，没有 `levelInfo/heroInfo`；已从 `static_json/scene.json` 合并补齐（187 个场景，374 个字段）。
+- `recommendedLevel(fid)`：解析每章 `levelInfo`（如 `1-10级`、`138~140级`），按 12 个小关线性插值，精英 +1 → 覆盖 1~141 级。
+- `buildDefenderUnits` 重写：
+  - 等级、属性按推荐等级 + 章节进度 + 卡牌品质（color/heroStar）+ 精英/关底倍率成长
+  - 人数：第 1 章 2 人（BOSS 3）→ 2~3 章 2~3 → 4~40 章 3~5（BOSS 4~5）→ 41 章后 3~5（BOSS 5~6）
+  - 品质：白 <20 级 → 绿 <40 → 蓝 <60 → 紫 <80 → 橙 <100 → 红；BOSS 额外 +1，56 章后魔将(color 6)、66 章后神将(color 7)；精英再 +1
+  - 阵容：`heroNameInForce` / 章节 `heroInfo` 取出本章主题武将并选对应品质变体（`heroVariant`），不足用高星高品质池（`qualityHeroPool`）补齐；普通关按小关进度逐步加入本章武将
+  - 关底 BOSS 倍率：1~5 章 2.05/1.38，6~20 章 2.30/1.48，21~40 章 2.55/1.58，41 章后 3.00/1.70（生命/攻击）
+  - 抽样：`212 张角(蓝4★)+邓茂+张宝+张梁`、`412 董卓(蓝4★)+李儒+貂蝉+吕布`、`4012 吕布(红5★)+张飞+关羽+赵云`、`6012 孙权+孙尚香(魔)+周瑜(魔)+…`、`7012 吕布(神7★)+高顺+张辽+臧霸+…`、精英 `27012 吕布(神)+…`
+- 平衡抽测（30 场/关，白卡队伍、按等级给基础吞噬成长）：1~40 章普通/关底全胜；50 章后关底 BOSS 白卡队明显吃力（0~9/30 胜），高练度/装备队 30/30 胜，梯度符合预期。
+
+### 4. 治疗技能修正
+
+- `isHealSkill(meta, skillId)` 增加纯治疗技能白名单（185/187/506/510/511/521/565/573/576/593/594/597），并以“含恢复/治疗/回复且不含敌方/敌军/对敌/敌人”判定；不会再因为描述里出现“恢复士气/恢复自身血量”的伤害技能误判。
+- `addHealAction`：
+  - `defs` 恒为空数组（客户端 `FightPlayer:playAtk` 会把 `defs` 当作受击目标播放受击特效+震屏，这是之前治疗看起来像打人的原因）
+  - 回血只写入正数 buff `[目标位置, +回血, 1, -2, 当前血量]`，目标只取自施法者同侧存活单位
+  - 附带效果：曼舞 +25 士气（除自身外友军）、回春诀 5%/8% 每回合回血 3 回合、续命诀 全军攻击 +25% 1 回合、仲景之术 目标防御 +20% 2 回合
+- 实测：含貂蝉/蔡文姬/大乔队伍 30 场，共 99~133 次治疗释放，`defs` 均为 0、buff 全在同侧且为正，异常 0。
+
+### 验证（v1.3.2）
+
+- 代码编译（JDK8 目标）→ dx → baksmali/smali 注入 → apktool 重建 → 合并 dex → uber-apk-signer（v1+v2+v3、zipalign 通过）。
+- 模拟流程：`Battle.fight 101` 胜 → 银币 5000→5580、经验 0→100、`fid 101→102`、掉落 `木令牌×1 + 绿色武魂×1`、`eqs=[]`；精英 `20101` 掉落 `绿色武魂×3`、`eqs=[]`；`Scene.assault 20001` 返回 `eqs=[]`、武魂与木令牌并写入 `force_times`；`migrate` 将 40 上限修复为 200。
+
 ## 第五轮（敌人阵容 / 被动技能 / 登录限领 / 默认 VIP11，版本 1.3.1，2026-12-18）
 
 ### 1. 关卡敌人按部队生成
