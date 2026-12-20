@@ -4466,6 +4466,19 @@ public class LocalServerExt {
         }
     }
 
+    /** Called from LocalServer$Client.run() catch block when any handler throws. */
+    public static void sendErrorForFailedRequest(LocalServer.Client client, JSONObject req) {
+        try {
+            if (client == null || req == null) return;
+            String act = req.optString("act", "");
+            if (act == null || act.length() == 0) return;
+            Object reqId = req.opt("reqId");
+            if (reqId == JSONObject.NULL) reqId = null;
+            client.sendRsp(act, 3000, reqId, new JSONObject());
+        } catch (Throwable ignore) {
+        }
+    }
+
     // ---------------------------------------------------------------- dispatch
 
     private static boolean dispatch(LocalServer.Client c, String act, Object id, JSONObject req) throws Exception {

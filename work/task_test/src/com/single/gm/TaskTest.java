@@ -943,6 +943,15 @@ public class TaskTest {
         check(eggOk, "country eggs always give 4-5 star heroes of matching nation" + (eggOk ? "" : " (" + eggBad + ")"));
         check(saw4 && saw5, "country eggs can roll both 4-star and 5-star heroes");
 
+        // 28. 本地服务端未处理异常兜底回包
+        LocalServer.Client errClient = new LocalServer.Client();
+        LocalServerExt.sendErrorForFailedRequest(errClient, req("act", "Demo.fail", "reqId", 7));
+        JSONObject errRsp = errClient.payloads.isEmpty() ? null : errClient.payloads.get(0);
+        check(errRsp != null && errRsp.optInt("rc", -1) == 3000
+                        && "Demo.failRq".equals(errRsp.optString("act", ""))
+                        && "7".equals(String.valueOf(errRsp.opt("reqId"))),
+                "sendErrorForFailedRequest replies rc=3000 instead of dropping request");
+
         System.out.println("RESULT pass=" + pass + " fail=" + fail);
         if (fail > 0) System.exit(1);
     }

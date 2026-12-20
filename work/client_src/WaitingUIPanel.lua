@@ -1,6 +1,6 @@
 -- 充值逻辑文件
 --
-require("ErrorDialogPanel")
+require("DialogPanel")
 
 local _WaitingUIPanel
 
@@ -38,6 +38,7 @@ end
 
 --timer更新界面回调
 function WaitingUIPanel_Update(self,dt)
+    if not self or not self.panel then return end
     --更新倒计时数值
     local point
     if math.mod(self.timer_count,4)==0 then
@@ -55,9 +56,9 @@ function WaitingUIPanel_Update(self,dt)
     self.panel.txt_msg:setString(self.msg..point)
     
     if self.timer_count <=0 then
-        self:StopTimer()
         WaitingUIPanel_Hide()
-        ErrorDialogPanel.ShowMsg("网络请求超时，请重试")
+        DialogPanel.ShowMsg("网络请求超时，请重试", 1, function() end)
+        return
     end
 end
 
@@ -80,7 +81,7 @@ end
 
 --显示网络错误对话框
 function WaitingUIPanel:showNetworkErrorDialog()
-    ErrorDialogPanel.ShowMsg("网络请求超时")
+    DialogPanel.ShowMsg("网络请求超时，请重试", 1, function() end)
 end
 
 --初始化入口

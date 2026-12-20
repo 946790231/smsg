@@ -937,6 +937,7 @@ function Callback.User_createRq(msgObj)
 end
 
 function Callback.User_resumePowerRq(msgObj)
+    WaitingUIPanel_Hide()
     --保存用户信息
     if msgObj.rc == 1000 and msgObj.dt then
         DataManager.saveUserInfo(msgObj.dt.uinfo)
@@ -963,6 +964,12 @@ function Callback.User_resumePowerRq(msgObj)
     if LayerManager.IsLayerActive("CampaignUIPanel") and CampaignTroopUIPanel_resumePowerCallback then
         cclog("CampaignTroopUIPanel_resumePowerCallback")
         CampaignTroopUIPanel_resumePowerCallback(msgObj)
+    end
+
+	--更新体力（剧情副本/器灵页）
+    if LayerManager.IsLayerActive("CampaignEliteUIPanel") and CampaignGodUIPanel_resumePowerCallback then
+        cclog("CampaignGodUIPanel_resumePowerCallback")
+        CampaignGodUIPanel_resumePowerCallback(msgObj)
     end
 	
 		--更新体力
@@ -3612,6 +3619,10 @@ function NetResponseHelper_onRecvMessage(msgObj)
     end
 
 	local callback = callback_list[msgObj.act]
+	if msgObj.act and string.sub(msgObj.act, -2) == "Rq" and WaitingUIPanel_Hide then
+        -- 任意请求回包都先结束等待状态，避免个别回调漏掉 hideWaiting 导致卡到超时
+        WaitingUIPanel_Hide()
+	end
 	if callback then
         local ok, err = pcall(callback, msgObj)
         if not ok then
@@ -3620,9 +3631,6 @@ function NetResponseHelper_onRecvMessage(msgObj)
         end
     else
         cclog(msgObj.act.." can not be handled")
-        if msgObj.act and string.sub(msgObj.act, -2) == "Rq" then
-            WaitingUIPanel_Hide()
-        end
 	end 
 end
 
