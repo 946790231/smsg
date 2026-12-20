@@ -56,8 +56,23 @@ function WaitingUIPanel_Update(self,dt)
     self.panel.txt_msg:setString(self.msg..point)
     
     if self.timer_count <=0 then
+        local timedOutId = NetLastReqId
+        local timedOutAct = NetLastReqAct
         WaitingUIPanel_Hide()
-        DialogPanel.ShowMsg("网络请求超时，请重试", 1, function() end)
+        if timedOutId then
+            WaitingUIPanel_timeoutReqId = timedOutId
+        end
+        local ok, err = pcall(function()
+            if NetReq and NetReq.User_reLogin then
+                NetReq.User_reLogin()
+            end
+        end)
+        if not ok then
+            cclog("waiting timeout auto sync failed: "..tostring(err))
+        else
+            cclog("waiting timeout auto sync state, act="..tostring(timedOutAct))
+        end
+        DialogPanel.ShowMsg("网络请求超时，已自动同步进度，请重试", 1, function() end)
         return
     end
 end
@@ -89,7 +104,7 @@ function WaitingUIPanel:Create(para)
    	local p_name = "WaitingUI"
 	self.panel = Panel:New()
 	self.panel:InitPanel(p_name)
-    self.timer_count = 20
+    self.timer_count = 3
     self.msg = para
     
     if not self.msg then

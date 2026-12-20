@@ -3612,6 +3612,14 @@ function NetResponseHelper_onRecvMessage(msgObj)
         cclog("error:msgObj is nil")
         return
     end
+
+    --超时后已自动同步状态，忽略迟到的旧回包，避免重复应用奖励/重复跳转
+    if WaitingUIPanel_timeoutReqId and msgObj.reqId ~= nil
+            and tostring(msgObj.reqId) == tostring(WaitingUIPanel_timeoutReqId) then
+        cclog("ignore late reply after timeout: "..tostring(msgObj.act))
+        WaitingUIPanel_timeoutReqId = nil
+        return
+    end
     
     --如果要开启ack功能，则对服务器返回的每个请求发送ack
     if DataManager.isOpenAck() and msgObj.act and msgObj.act ~="System.ackRq" and msgObj.act ~="error" then
