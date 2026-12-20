@@ -12,11 +12,13 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -324,6 +326,26 @@ public class LocalServerExt {
         double moraleDrainProcChance = 0.0;
         int moraleDrainProc = 0, selfMoraleProc = 0;
         double defDownProcChance = 0.0, defDownProcPct = 0.0;
+        // 被动光环 / 行动后效果 / 主动技能附加状态
+        double allyAtkPct = 0.0, allyDefPct = 0.0, allyCritPct = 0.0, allyDodgePct = 0.0, allyBlockPct = 0.0;
+        double startAllAtkPct = 0.0;
+        double roundAllyAtkPct = 0.0, roundAllyDefPct = 0.0, roundAllyBlockPct = 0.0;
+        int roundAllyMorale = 0;
+        double regenLowestAllyPct = 0.0;
+        double afterActionHealLowestPct = 0.0, afterActionRegenAllyPct = 0.0;
+        double afterHealSelfMorale = 0.0;
+        double healProcStunChance = 0.0;
+        double healProcAllyMoraleChance = 0.0;
+        int healProcAllyMorale = 0;
+        int normalAtkAllyMorale = 0;
+        double permIgnoreDefPct = 0.0;
+        double ignoreDefPct = 0.0;
+        int ignoreDefTurns = 0;
+        double ignoreDefProcChance = 0.0, ignoreDefProcPct = 0.0;
+        double atkDownPct = 0.0;
+        int atkDownTurns = 0;
+        int suppressEvadeTurns = 0;
+        int lastActionKills = 0;
         List<Integer> buffFx = new ArrayList<Integer>();
     }
 
@@ -405,7 +427,7 @@ public class LocalServerExt {
     }
 
     private static void addFx(BUnit u, int fx) {
-        if (fx > 0 && !u.buffFx.contains(Integer.valueOf(fx)) && u.buffFx.size() < 4) u.buffFx.add(Integer.valueOf(fx));
+        if (fx > 0 && !u.buffFx.contains(Integer.valueOf(fx)) && u.buffFx.size() < 6) u.buffFx.add(Integer.valueOf(fx));
     }
 
     private static void applyUnitPassives(BUnit u) throws Exception {
@@ -429,12 +451,22 @@ public class LocalServerExt {
             String r = meta.optString("remark", "");
             if (r.length() == 0) continue;
 
+            boolean attackProc = r.contains("普通攻击") || r.contains("攻击后") || r.contains("技能攻击后") || r.contains("行动后");
+            boolean isChance = r.contains("概率") || r.contains("几率") || r.contains("机率");
+            boolean isAura = r.contains("周围") && (r.contains("友军") || r.contains("自身周围"));
+            boolean isRound = r.contains("每回合");
+            boolean healWord = r.contains("恢复") || r.contains("回复");
+            boolean auraAllFive = isAura && !isRound && r.contains("攻击力") && r.contains("防御力") && r.contains("格挡");
+            boolean auraAtkCrit = isAura && !isRound && r.contains("攻击") && r.contains("暴击");
+            boolean auraCritDodge = isAura && !isRound && r.contains("暴击") && (r.contains("闪躲") || r.contains("闪避"));
+
             // ---- 百分比基础属性：最大生命 / 最大攻击 / 最大防御 ----
             double hp = pct(r,
                     "(?:最大)?(?:生命|血量)(?:值|上限)?(?:提升|提高|增加)?\\s*(\\d+(?:\\.\\d+)?)%",
                     "(\\d+(?:\\.\\d+)?)%\\s*(?:最大)?(?:生命|血量)",
                     "提升(?:自身)?(\\d+(?:\\.\\d+)?)%\\s*最大(?:生命|血量)");
-            if (hp > 0 && !r.contains("恢复")) {
+            if (hp > 0 && !healWord && !isRound && !isChance && !attackProc && !isAura
+                    && !r.contains("伤害") && !r.contains("造成") && !r.contains("消耗")) {
                 int add = Math.max(1, (int) (u.maxhp * hp / 100.0));
                 u.maxhp += add;
                 u.hp = u.maxhp;
@@ -444,7 +476,8 @@ public class LocalServerExt {
                     "(?:最大)?攻击力?(?:提升|提高|增加)\\s*(\\d+(?:\\.\\d+)?)%",
                     "(\\d+(?:\\.\\d+)?)%\\s*(?:最大)?攻击",
                     "提升(?:自身)?(\\d+(?:\\.\\d+)?)%\\s*最大攻击力");
-            if (atk > 0 && !r.contains("每回合") && !r.contains("减少") && !r.contains("降低")
+            if (atk > 0 && !isRound && !isChance && !attackProc && !isAura && !r.contains("持续")
+                    && !r.contains("减少") && !r.contains("降低")
                     && !r.contains("攻击力比自身低") && !r.contains("普通攻击") && !r.contains("技能攻击")) {
                 u.atkMul *= (1.0 + atk / 100.0);
                 addFx(u, passiveFxId(meta, "攻击", 9043));
@@ -453,10 +486,19 @@ public class LocalServerExt {
                     "(?:最大|最攻)?防御力?(?:提升|提高|增加)\\s*(\\d+(?:\\.\\d+)?)%",
                     "(\\d+(?:\\.\\d+)?)%\\s*(?:最大|最攻)?防御",
                     "提升(?:自身)?(\\d+(?:\\.\\d+)?)%\\s*(?:最大|最攻)?防御力");
-            if (def > 0 && !r.contains("每回合") && !r.contains("减少") && !r.contains("降低")
+            if (def > 0 && !isRound && !isChance && !attackProc && !isAura && !r.contains("持续")
+                    && !r.contains("减少") && !r.contains("降低")
                     && !r.contains("减少目标") && !r.contains("无视")) {
                 u.dmgTakenMul *= (1.0 - Math.min(60.0, def) / 100.0);
                 addFx(u, passiveFxId(meta, "防御", 140));
+            }
+            // 福将：战斗开始前增加全军攻击，持续 1 回合（由 applyStartAuras 统一施加）
+            if (r.contains("战斗开始") && r.contains("全军") && r.contains("攻击")) {
+                double v = pct(r, "(\\d+(?:\\.\\d+)?)%\\s*攻击");
+                if (v > 0) {
+                    u.startAllAtkPct = Math.max(u.startAllAtkPct, v);
+                    addFx(u, passiveFxId(meta, "攻击", 9264));
+                }
             }
             // 固定值：强身/进攻/防守
             if (!r.contains("%")) {
@@ -481,30 +523,54 @@ public class LocalServerExt {
             // 自身减防的负面被动（陷阵营/苦肉）
             if (r.contains("自身") && r.contains("防御") && (r.contains("减少") || r.contains("降低")) && !r.contains("目标")) {
                 double nd = pct(r, "(\\d+(?:\\.\\d+)?)%");
-                if (nd > 0) u.dmgTakenMul *= (1.0 + Math.min(60.0, nd) / 100.0);
+                if (nd > 0) {
+                    u.dmgTakenMul *= (1.0 + Math.min(60.0, nd) / 100.0);
+                    addFx(u, passiveFxId(meta, "防御", 9030));
+                }
+            }
+
+            // ---- 光环类被动：自身周围友军（开局/每回合团队增益） ----
+            if (auraAllFive) {
+                double v = pct(r, "(\\d+(?:\\.\\d+)?)%");
+                if (v > 0) {
+                    u.allyAtkPct = Math.max(u.allyAtkPct, v);
+                    u.allyDefPct = Math.max(u.allyDefPct, v);
+                    u.allyCritPct = Math.max(u.allyCritPct, v);
+                    u.allyDodgePct = Math.max(u.allyDodgePct, v);
+                    u.allyBlockPct = Math.max(u.allyBlockPct, v);
+                    addFx(u, 9069); addFx(u, 9070); addFx(u, 9071); addFx(u, 9073);
+                }
+            } else if (auraAtkCrit) {
+                double av = pct(r, "(\\d+(?:\\.\\d+)?)%\\s*攻击");
+                double cv = pct(r, "(\\d+(?:\\.\\d+)?)%\\s*(?:暴击|爆击)");
+                if (av > 0) { u.allyAtkPct = Math.max(u.allyAtkPct, av); addFx(u, passiveFxId(meta, "攻击", 9043)); }
+                if (cv > 0) { u.allyCritPct = Math.max(u.allyCritPct, cv); addFx(u, passiveFxId(meta, "暴击", 9044)); }
+            } else if (auraCritDodge) {
+                double cv = pct(r, "(\\d+(?:\\.\\d+)?)%\\s*(?:暴击|爆击)");
+                double dv = pct(r, "(\\d+(?:\\.\\d+)?)%\\s*(?:暴击、)?\\s*(?:闪躲|闪避)");
+                if (cv > 0) { u.allyCritPct = Math.max(u.allyCritPct, cv); addFx(u, passiveFxId(meta, "暴击", 9036)); }
+                if (dv > 0) { u.allyDodgePct = Math.max(u.allyDodgePct, dv); addFx(u, passiveFxId(meta, "闪躲", 9037)); }
             }
 
             // ---- 暴击 / 闪躲 / 格挡 / 反击 / 命中 / 隐匿 / 破击 / 韧性 ----
             double crit = pct(r,
                     "(?:暴击|爆击)(?:概率|几率)?(?:提升|提高|增加)?\\s*(\\d+(?:\\.\\d+)?)%",
                     "(\\d+(?:\\.\\d+)?)%\\s*(?:的)?(?:暴击|爆击)");
-            boolean attackProc = r.contains("普通攻击") || r.contains("攻击后") || r.contains("技能攻击后");
-            if (crit > 0 && !r.contains("每回合") && !attackProc && !r.contains("持续")) {
+            if (crit > 0 && !isRound && !attackProc && !isAura && !r.contains("持续")) {
                 u.critChance = Math.min(0.8, u.critChance + crit / 100.0);
                 addFx(u, passiveFxId(meta, "暴击", 9044));
             }
             double dodge = pct(r,
                     "(?:闪躲|闪避)(?:概率|几率)?(?:提升|提高|增加)?\\s*(\\d+(?:\\.\\d+)?)%",
                     "(\\d+(?:\\.\\d+)?)%\\s*(?:闪躲|闪避)");
-            if (dodge > 0 && !r.contains("每回合") && !attackProc && !r.contains("持续")) {
+            if (dodge > 0 && !isRound && !attackProc && !isAura && !r.contains("持续")) {
                 u.dodgeChance = Math.min(0.6, u.dodgeChance + dodge / 100.0);
                 addFx(u, passiveFxId(meta, "闪躲", 9037));
             }
             double block = pct(r,
                     "(?:格挡)(?:概率|几率)?(?:提升|提高|增加)?\\s*(\\d+(?:\\.\\d+)?)%",
                     "(\\d+(?:\\.\\d+)?)%\\s*格挡");
-            if (block > 0 && !r.contains("每回合") && !attackProc && !r.contains("持续")
-                    && !r.contains("减少") && !r.contains("降低")) {
+            if (block > 0 && !isRound && !attackProc && !isAura && !r.contains("持续") && !r.contains("目标")) {
                 u.blockChance = Math.min(0.8, u.blockChance + block / 100.0);
                 addFx(u, passiveFxId(meta, "格挡", 282));
             }
@@ -573,7 +639,19 @@ public class LocalServerExt {
             }
             if (r.contains("降低敌方防御力") || r.contains("降低敌方防御")) {
                 double h = pct(r, "降低敌方防御力?(\\d+(?:\\.\\d+)?)%");
-                if (h > 0) u.permDefDownPct = Math.max(u.permDefDownPct, h / 100.0);
+                if (h > 0 && !(isChance && attackProc)) u.permDefDownPct = Math.max(u.permDefDownPct, h / 100.0);
+            }
+            // 锦帆：攻击无视目标 10% 防御
+            if (r.contains("无视") && r.contains("防御") && !r.contains("下回合") && !r.contains("无视敌军")) {
+                double ig = pct(r, "无视(?:目标)?(\\d+(?:\\.\\d+)?)%(?:的)?防御");
+                if (ig > 0) u.permIgnoreDefPct = Math.max(u.permIgnoreDefPct, ig / 100.0);
+            }
+            // 人王传承：任何攻击 50% 概率使下回合无视敌军 X% 防御
+            if (r.contains("任何攻击") && r.contains("无视敌军") && r.contains("防御")) {
+                double ch = pct(r, "有(\\d+(?:\\.\\d+)?)%(?:概率|几率|机率)");
+                double ig = pct(r, "无视敌军(\\d+(?:\\.\\d+)?)%防御");
+                if (ch > 0) u.ignoreDefProcChance = Math.max(u.ignoreDefProcChance, ch / 100.0);
+                if (ig > 0) u.ignoreDefProcPct = Math.max(u.ignoreDefProcPct, ig);
             }
             if (r.contains("2倍的士气") || r.contains("双倍士气")) u.moraleExtra = Math.max(u.moraleExtra, 25);
             if (r.contains("转化为生命")) {
@@ -589,36 +667,84 @@ public class LocalServerExt {
                     if (sc > 0) u.doubleStrikeScale = sc / 100.0;
                 }
             }
-            if (r.contains("每回合") && (r.contains("恢复") || r.contains("回复")) && (r.contains("生命") || r.contains("血量"))) {
-                double he = pct(r, "恢复(?:自身)?(?:周围友军|全军|友军)?(\\d+(?:\\.\\d+)?)%",
-                        "(?:恢复|回复)(?:自身)?(?:周围友军|友军)?(\\d+(?:\\.\\d+)?)%",
+            // 行动后 / 普通治疗类被动（联姻、洛神、天香、美人计、归心、诗词歌赋）
+            if (r.contains("行动后") && healWord && (r.contains("生命") || r.contains("血量") || r.contains("体力"))) {
+                double v = pct(r, "(?:恢复|回复)(?:自身)?(?:周围友军|周围|友军)?(\\d+(?:\\.\\d+)?)%");
+                if (v > 0) {
+                    if (r.contains("生命值最低") || r.contains("血量最低")) u.afterActionHealLowestPct = Math.max(u.afterActionHealLowestPct, v);
+                    else u.afterActionRegenAllyPct = Math.max(u.afterActionRegenAllyPct, v);
+                }
+            }
+            if (r.contains("治疗") && r.contains("自身") && r.contains("士气")
+                    && (r.contains("额外增加") || r.contains("额外恢复"))) {
+                double v = pct(r, "(?:增加|恢复|提升)(\\d+)点?士气");
+                if (v > 0) u.afterHealSelfMorale = Math.max(u.afterHealSelfMorale, v);
+            }
+            if (r.contains("普通治疗")) {
+                double ch = pct(r, "(\\d+(?:\\.\\d+)?)%(?:概率|机率|几率)");
+                if (r.contains("晕眩") || r.contains("眩晕")) {
+                    u.healProcStunChance = Math.max(u.healProcStunChance, (ch > 0 ? ch : 30.0) / 100.0);
+                }
+                if (r.contains("治疗目标") && r.contains("士气")) {
+                    u.healProcAllyMoraleChance = Math.max(u.healProcAllyMoraleChance, ch > 0 ? ch / 100.0 : 0.30);
+                    double mv = pct(r, "治疗目标(\\d+)点?士气", "提升治疗目标(\\d+)点");
+                    if (mv > 0) u.healProcAllyMorale = Math.max(u.healProcAllyMorale, (int) mv);
+                }
+            }
+            if (r.contains("普通攻击") && r.contains("友军") && r.contains("士气")
+                    && !r.contains("降低") && !r.contains("减少")) {
+                double v = pct(r, "友军(\\d+)点?士气");
+                if (v > 0) u.normalAtkAllyMorale = Math.max(u.normalAtkAllyMorale, (int) v);
+            }
+            if (isRound && healWord && (r.contains("生命") || r.contains("血量"))) {
+                double he = pct(r,
+                        "(?:恢复|回复)(?:生命值?|血量)?最低(?:的)?(?:友军|友方)?(\\d+(?:\\.\\d+)?)%",
+                        "(?:恢复|回复)(?:自身)?(?:周围友军|周围|全军|友军)?(\\d+(?:\\.\\d+)?)%",
                         "(?:恢复|回复)[^\\d]{0,12}(?:友军|全军)(\\d+(?:\\.\\d+)?)%");
                 if (he > 0) {
-                    if (r.contains("全军")) u.regenAllPct = Math.max(u.regenAllPct, he);
-                    else if (r.contains("周围友军") || r.contains("友军")) u.regenAllyPct = Math.max(u.regenAllyPct, he);
+                    if (r.contains("生命值最低") || r.contains("血量最低")) u.regenLowestAllyPct = Math.max(u.regenLowestAllyPct, he);
+                    else if (r.contains("全军")) u.regenAllPct = Math.max(u.regenAllPct, he);
+                    else if (r.contains("周围") || r.contains("友军")) u.regenAllyPct = Math.max(u.regenAllyPct, he);
                     else u.regenSelfPct = Math.max(u.regenSelfPct, he);
                 }
             }
-            if (r.contains("每回合") && (r.contains("增加") || r.contains("提升") || r.contains("提高"))) {
-                if (r.contains("攻击")) {
-                    double v = pct(r, "攻击力?(?:提升|增加|提高)?\\s*(\\d+(?:\\.\\d+)?)%", "(\\d+(?:\\.\\d+)?)%\\s*攻击力?",
-                            "增加自身攻击力?(\\d+(?:\\.\\d+)?)%");
-                    if (v > 0) u.roundAtkPct = Math.max(u.roundAtkPct, v);
-                }
-                if (r.contains("防御")) {
-                    double v = pct(r, "防御力?(?:提升|增加|提高)?\\s*(\\d+(?:\\.\\d+)?)%", "(\\d+(?:\\.\\d+)?)%\\s*防御力?",
-                            "(?:提升|增加|提高)(?:自身)?(\\d+(?:\\.\\d+)?)%(?:的)?防御");
-                    if (v > 0) u.roundDefPct = Math.max(u.roundDefPct, v);
-                }
-                if (r.contains("暴击")) {
-                    double v = pct(r, "暴击(?:概率|几率)?(?:提升|增加|提高)?\\s*(\\d+(?:\\.\\d+)?)%",
-                            "(\\d+(?:\\.\\d+)?)%\\s*暴击", "增加(\\d+(?:\\.\\d+)?)%暴击");
-                    if (v > 0) u.roundCritPct = Math.max(u.roundCritPct, v);
-                }
-                if (r.contains("格挡")) {
-                    double v = pct(r, "格挡(?:提升|增加|提高)?\\s*(\\d+(?:\\.\\d+)?)%",
-                            "(\\d+(?:\\.\\d+)?)%\\s*格挡", "增加(\\d+(?:\\.\\d+)?)%格挡");
-                    if (v > 0) u.roundBlockPct = Math.max(u.roundBlockPct, v);
+            if (isRound && (r.contains("增加") || r.contains("提升") || r.contains("提高"))) {
+                if (isAura) {
+                    double v = pct(r, "(?:增加|提升|提高)(?:自身及周围友军|自身周围友军|周围友军|自身)?(\\d+(?:\\.\\d+)?)%",
+                            "(\\d+(?:\\.\\d+)?)%");
+                    if (v > 0) {
+                        if (r.contains("攻击")) { u.roundAllyAtkPct = Math.max(u.roundAllyAtkPct, v); addFx(u, 9404); }
+                        if (r.contains("防御")) { u.roundAllyDefPct = Math.max(u.roundAllyDefPct, v); addFx(u, 9540); }
+                        if (r.contains("格挡")) { u.roundAllyBlockPct = Math.max(u.roundAllyBlockPct, v); addFx(u, 9541); }
+                    }
+                    double mv = pct(r, "(\\d+)点士气");
+                    if (mv > 0 && r.contains("士气")) { u.roundAllyMorale = Math.max(u.roundAllyMorale, (int) mv); addFx(u, 9405); }
+                } else {
+                    if (r.contains("攻击")) {
+                        double v = pct(r, "攻击力?(?:提升|增加|提高)?\\s*(\\d+(?:\\.\\d+)?)%", "(\\d+(?:\\.\\d+)?)%\\s*攻击力?",
+                                "(?:提升|增加|提高)(?:自身)?(\\d+(?:\\.\\d+)?)%(?:的)?攻击", "增加自身攻击力?(\\d+(?:\\.\\d+)?)%");
+                        if (v > 0) {
+                            u.roundAtkPct = Math.max(u.roundAtkPct, v);
+                            if (r.contains("防御") && (r.contains("与防御") || r.contains("及防御") || r.contains("和防御"))) {
+                                u.roundDefPct = Math.max(u.roundDefPct, v);
+                            }
+                        }
+                    }
+                    if (r.contains("防御")) {
+                        double v = pct(r, "防御力?(?:提升|增加|提高)?\\s*(\\d+(?:\\.\\d+)?)%", "(\\d+(?:\\.\\d+)?)%\\s*防御力?",
+                                "(?:提升|增加|提高)(?:自身)?(\\d+(?:\\.\\d+)?)%(?:的)?防御");
+                        if (v > 0) u.roundDefPct = Math.max(u.roundDefPct, v);
+                    }
+                    if (r.contains("暴击")) {
+                        double v = pct(r, "暴击(?:概率|几率)?(?:提升|增加|提高)?\\s*(\\d+(?:\\.\\d+)?)%",
+                                "(\\d+(?:\\.\\d+)?)%\\s*暴击", "增加(\\d+(?:\\.\\d+)?)%暴击");
+                        if (v > 0) u.roundCritPct = Math.max(u.roundCritPct, v);
+                    }
+                    if (r.contains("格挡")) {
+                        double v = pct(r, "格挡(?:提升|增加|提高)?\\s*(\\d+(?:\\.\\d+)?)%",
+                                "(\\d+(?:\\.\\d+)?)%\\s*格挡", "增加(\\d+(?:\\.\\d+)?)%格挡");
+                        if (v > 0) u.roundBlockPct = Math.max(u.roundBlockPct, v);
+                    }
                 }
             }
             // 鬼谋等：战斗开始全军初始士气 + 其后每回合全军士气
@@ -698,17 +824,17 @@ public class LocalServerExt {
                         double up = pct(r, "自身(\\d+(?:\\.\\d+)?)%暴击", "(\\d+(?:\\.\\d+)?)%暴击");
                         u.selfCritProcAdd = Math.max(u.selfCritProcAdd, up > 0 ? up : 5.0);
                         u.selfCritProcTurns = Math.max(u.selfCritProcTurns, parseTurns(r));
-                    } else if (r.contains("恢复自身")) {
+                    } else if (r.contains("恢复自身") && (r.contains("血量") || r.contains("生命"))) {
                         u.healProcChance = Math.max(u.healProcChance, chance / 100.0);
                         double hpv = pct(r, "恢复自身(\\d+(?:\\.\\d+)?)%(?:血量|生命)");
                         if (hpv > 0) u.healProcPct = Math.max(u.healProcPct, hpv);
                     }
-                    if (r.contains("降低") && r.contains("士气")) {
+                    if ((r.contains("降低") || r.contains("减少")) && r.contains("士气")) {
                         if (u.moraleDrainProcChance <= 0 || chance / 100.0 > u.moraleDrainProcChance) {
                             u.moraleDrainProcChance = chance / 100.0;
-                            double drain = pct(r, "降低(?:敌方|对方|目标)?(\\d+)点士气");
+                            double drain = pct(r, "(?:降低|减少)(?:敌方|对方|目标)?(\\d+)点士气");
                             if (drain > 0) u.moraleDrainProc = (int) drain;
-                            double selfUp = pct(r, "恢复自身(\\d+)点士气");
+                            double selfUp = pct(r, "恢复自身(\\d+)点?士气");
                             if (selfUp > 0) u.selfMoraleProc = (int) selfUp;
                         }
                     }
@@ -729,6 +855,27 @@ public class LocalServerExt {
                             break;
                         }
                     }
+                }
+            }
+        }
+    }
+
+    /** 开局光环：自身周围友军加成、福将首回合全军攻击。由 applyUnitPassives 记录，战前统一施加。 */
+    private static void applyStartAuras(List<BUnit> side) throws Exception {
+        for (int i = 0; i < side.size(); i++) {
+            BUnit src = side.get(i);
+            if (src.hp <= 0) continue;
+            for (int j = 0; j < side.size(); j++) {
+                BUnit a = side.get(j);
+                if (a.hp <= 0) continue;
+                if (src.allyAtkPct > 0) { a.atkMul *= (1.0 + src.allyAtkPct / 100.0); addFx(a, 9043); }
+                if (src.allyDefPct > 0) { a.dmgTakenMul *= (1.0 - Math.min(60.0, src.allyDefPct) / 100.0); addFx(a, 140); }
+                if (src.allyCritPct > 0) { a.critChance = Math.min(0.8, a.critChance + src.allyCritPct / 100.0); addFx(a, 9044); }
+                if (src.allyDodgePct > 0) { a.dodgeChance = Math.min(0.6, a.dodgeChance + src.allyDodgePct / 100.0); addFx(a, 9037); }
+                if (src.allyBlockPct > 0) { a.blockChance = Math.min(0.8, a.blockChance + src.allyBlockPct / 100.0); addFx(a, 282); }
+                if (src.startAllAtkPct > 0) {
+                    applyAtkBuff(a, src.startAllAtkPct, 2); // 第 2 回合开始时递减为 0，仅生效首回合
+                    addFx(a, 9264);
                 }
             }
         }
@@ -761,6 +908,8 @@ public class LocalServerExt {
             int bh = heroBaseId(u.shid);
             if (!byHero.containsKey(Integer.valueOf(bh))) byHero.put(Integer.valueOf(bh), u);
         }
+        // 原始组合技表按“参与武将”各存一条（如五虎上将存 5 条），同一组合同一侧只应生效一次
+        Set<String> applied = new HashSet<String>();
         for (int i = 0; i < combos.length(); i++) {
             JSONObject c = combos.optJSONObject(i);
             if (c == null) continue;
@@ -779,6 +928,16 @@ public class LocalServerExt {
             if (!ok) continue;
             String desc = c.optString("desc", "");
             int skillId = c.optInt("skillId", 0);
+            // 去重键 = 组合技能 ID + 参与者的基础武将 ID 集合（与触发顺序/发起者无关）
+            List<Integer> memberIds = new ArrayList<Integer>();
+            for (int j = 0; j < participants.size(); j++) {
+                memberIds.add(Integer.valueOf(heroBaseId(participants.get(j).shid)));
+            }
+            Collections.sort(memberIds);
+            StringBuilder keySb = new StringBuilder(String.valueOf(skillId));
+            for (int j = 0; j < memberIds.size(); j++) keySb.append(':').append(memberIds.get(j).intValue());
+            String comboKey = keySb.toString();
+            if (!applied.add(comboKey)) continue;
             JSONObject sm = passiveMeta(skillId);
             double p = pct(desc, "(?:生命|攻击|防御)(?:提高|提升|增加)?\\s*(\\d+(?:\\.\\d+)?)%",
                     "(\\d+(?:\\.\\d+)?)%");
@@ -854,6 +1013,9 @@ public class LocalServerExt {
                 u.defDownPct = 0.0;
                 u.defDownTurns = 0;
                 u.stunTurns = 0;
+                u.atkDownPct = 0.0;
+                u.atkDownTurns = 0;
+                u.suppressEvadeTurns = 0;
             }
             if (u.atkBuffTurns > 0) {
                 u.atkBuffTurns--;
@@ -893,6 +1055,15 @@ public class LocalServerExt {
             if (u.defDownTurns > 0) {
                 u.defDownTurns--;
                 if (u.defDownTurns == 0) u.defDownPct = 0.0;
+            }
+            if (u.atkDownTurns > 0) {
+                u.atkDownTurns--;
+                if (u.atkDownTurns == 0) u.atkDownPct = 0.0;
+            }
+            if (u.suppressEvadeTurns > 0) u.suppressEvadeTurns--;
+            if (u.ignoreDefTurns > 0) {
+                u.ignoreDefTurns--;
+                if (u.ignoreDefTurns == 0) u.ignoreDefPct = 0.0;
             }
             // 持续伤害：灼烧 / 中毒 / 流血
             if (u.dotTurns > 0 && u.dotPct > 0) {
@@ -934,6 +1105,29 @@ public class LocalServerExt {
                 for (int j = 0; j < allies.size(); j++) {
                     BUnit a = allies.get(j);
                     if (a.hp > 0) healUnit(a, (int) (a.maxhp * pctV / 100.0), out, 1);
+                }
+            }
+            // 国色：每回合只恢复生命值最低的友军
+            if (u.regenLowestAllyPct > 0) {
+                BUnit low = null;
+                double best = 2.0;
+                for (int j = 0; j < allies.size(); j++) {
+                    BUnit a = allies.get(j);
+                    if (a.hp <= 0) continue;
+                    double p = a.maxhp <= 0 ? 0.0 : (double) a.hp / (double) a.maxhp;
+                    if (low == null || p < best) { low = a; best = p; }
+                }
+                if (low != null) healUnit(low, (int) (low.maxhp * u.regenLowestAllyPct / 100.0), out, 9057);
+            }
+            // 王佐/固若金汤：每回合为自身及周围友军叠加攻/防/格挡/士气
+            if (u.roundAllyAtkPct > 0 || u.roundAllyDefPct > 0 || u.roundAllyBlockPct > 0 || u.roundAllyMorale > 0) {
+                for (int j = 0; j < allies.size(); j++) {
+                    BUnit a = allies.get(j);
+                    if (a.hp <= 0) continue;
+                    if (u.roundAllyAtkPct > 0) { a.atkMul *= (1.0 + u.roundAllyAtkPct / 100.0); addFx(a, 9404); }
+                    if (u.roundAllyDefPct > 0) { a.dmgTakenMul *= (1.0 - Math.min(60.0, u.roundAllyDefPct) / 100.0); addFx(a, 9540); }
+                    if (u.roundAllyBlockPct > 0) { a.blockChance = Math.min(0.8, a.blockChance + u.roundAllyBlockPct / 100.0); addFx(a, 9541); }
+                    if (u.roundAllyMorale > 0) a.morale = Math.min(100, a.morale + u.roundAllyMorale);
                 }
             }
         }
@@ -1245,8 +1439,15 @@ public class LocalServerExt {
         double base = (actor.atk + actor.flatAtk) * actor.atkMul * (1.6 + RND.nextDouble() * 0.5) + 80.0;
         if (isSkill && skillMul > 0) base *= skillMul;
         base *= actor.dmgMul * actor.nextDmgMul;
+        if (actor.atkDownTurns > 0 && actor.atkDownPct > 0) base *= (1.0 - Math.min(0.9, actor.atkDownPct));
         if (target != null) {
-            base *= target.dmgTakenMul;
+            double taken = target.dmgTakenMul;
+            // 无视防御：抵消目标由防御类被动提供的减伤比例（锦帆常驻 / 飞龙在天·人王传承临时）
+            double igPct = Math.max(actor.permIgnoreDefPct, actor.ignoreDefTurns > 0 ? actor.ignoreDefPct : 0.0);
+            if (igPct > 0 && taken < 1.0) {
+                taken = 1.0 - (1.0 - taken) * (1.0 - Math.min(0.9, igPct));
+            }
+            base *= taken;
             base *= (1.0 + target.defDownPct + target.permDefDownPct);
             if (actor.wusheng) {
                 double ta = (target.atk + target.flatAtk) * target.atkMul;
@@ -1262,13 +1463,19 @@ public class LocalServerExt {
         double c = pct(remark, "有(\\d+(?:\\.\\d+)?)%(?:的)?(?:概率|机率|几率)", "(\\d+(?:\\.\\d+)?)%\\s*(?:概率|机率|几率)");
         if (c > 0) return Math.min(1.0, c / 100.0);
         if (remark.contains("100%")) return 1.0;
+        if (remark.contains("更高概率") || remark.contains("高概率")) return 0.7;
+        if (remark.contains("小概率")) return 0.25;
         return fallback;
     }
 
+    /** 读取主动技能描述中某个属性的百分比（兼容“提升自身20%概率暴击”“提升自身防御25%”“提升全军10%暴击、10%攻击”等写法）。 */
     private static double parseStatBuffPct(String remark, String statRegex) {
+        if (remark == null) return 0.0;
+        String s = "(?:" + statRegex + ")";
         return pct(remark,
-                "(?:提升|提高|增加)(?:自身|全军|所有友军|友军)?(\\d+(?:\\.\\d+)?)%(?:的)?" + statRegex,
-                statRegex + "(?:力)?(?:提升|提高|增加)了?(\\d+(?:\\.\\d+)?)%");
+                "(?:提升|提高|增加)[^，。；]{0,14}?(\\d+(?:\\.\\d+)?)%(?:的)?(?:概率|几率|机率)?\\s*" + s,
+                s + "(?:力)?(?:提升|提高|增加)?\\s*(\\d+(?:\\.\\d+)?)%",
+                "(\\d+(?:\\.\\d+)?)%(?:的)?(?:概率|几率|机率)?\\s*" + s);
     }
 
     private static void applyAtkBuff(BUnit a, double pctVal, int turns) {
@@ -1330,7 +1537,9 @@ public class LocalServerExt {
             int turns = parseTurns(remark);
             if (remark.contains("中毒") && turns <= 1 && !remark.contains("回合")) turns = 3;
             if (remark.contains("灼烧") && !remark.contains("回合")) turns = 2;
-            if (RND.nextDouble() < procChance(remark, 1.0)) {
+            double dotChance = (remark.contains("概率") || remark.contains("机率") || remark.contains("几率"))
+                    ? procChance(remark, 0.5) : 1.0;
+            if (RND.nextDouble() < dotChance) {
                 t.dotPct = Math.max(t.dotPct, p);
                 t.dotTurns = Math.max(t.dotTurns, turns);
             }
@@ -1342,22 +1551,35 @@ public class LocalServerExt {
                 t.defDownTurns = Math.max(t.defDownTurns, parseTurns(remark) + 1);
             }
         }
-        if (remark.contains("降低") && remark.contains("士气")) {
-            double drain = pct(remark, "降低(?:所有目标|目标|敌军|敌方)?(\\d+)点士气");
+        if ((remark.contains("降低") || remark.contains("减少")) && remark.contains("士气")) {
+            double drain = pct(remark, "(?:降低|减少)(?:所有目标|全部目标|目标|敌军|敌方)?(\\d+)点士气");
             if (drain > 0) t.morale = Math.max(0, t.morale - (int) drain);
+        }
+        // 贯穿射击：降低目标攻击力
+        if ((remark.contains("降低") || remark.contains("减少")) && remark.contains("攻击") && !remark.contains("攻击力比自身低")) {
+            double ap = pct(remark, "(\\d+(?:\\.\\d+)?)%(?:的)?攻击");
+            if (ap > 0) {
+                t.atkDownPct = Math.max(t.atkDownPct, Math.min(0.8, ap / 100.0));
+                t.atkDownTurns = Math.max(t.atkDownTurns, parseTurns(remark) + 1);
+            }
+        }
+        // 杀意箭：令目标本回合闪躲、格挡概率降低为 1%
+        if (remark.contains("闪躲") && remark.contains("格挡") && remark.contains("降低为1%")) {
+            t.suppressEvadeTurns = Math.max(t.suppressEvadeTurns, 1);
         }
     }
 
-    /** 主动技能附带的自身/全军增益与自身回血、回士气。 */
+    /** 主动技能附带的自身/全军增益与自身回血、回士气（含击杀条件士气）。 */
     private static void applyActiveSelfEffects(BUnit actor, List<BUnit> allies, String remark, JSONArray atl) throws Exception {
         if (remark == null || remark.length() == 0) return;
         int turns = parseTurns(remark) + 1;
         boolean selfMention = remark.contains("自身");
-        boolean allMention = remark.contains("全军") || remark.contains("所有友军");
-        if ((selfMention || allMention) && (remark.contains("持续") || remark.contains("回合"))) {
+        boolean allMention = remark.contains("全军") || remark.contains("所有友军") || remark.contains("除自身外");
+        boolean hasBuff = remark.contains("提升") || remark.contains("提高") || remark.contains("增加");
+        if ((selfMention || allMention) && (remark.contains("持续") || remark.contains("回合")) && hasBuff) {
             double atkP = parseStatBuffPct(remark, "攻击");
             double defP = parseStatBuffPct(remark, "防御");
-            double critP = parseStatBuffPct(remark, "暴击(?:概率|几率)?");
+            double critP = parseStatBuffPct(remark, "暴击|爆击");
             double dodgeP = parseStatBuffPct(remark, "闪躲|闪避");
             double blockP = parseStatBuffPct(remark, "格挡");
             if (allMention) {
@@ -1378,12 +1600,33 @@ public class LocalServerExt {
                 applyBlockBuff(actor, blockP, turns);
             }
         }
-        if (remark.contains("恢复自身") && remark.contains("士气")) {
-            double mv = pct(remark, "恢复自身(\\d+)点?士气", "恢复自身士气(?:增加)?(\\d+)");
+        // 士气：处理“恢复/回复自身X点士气”“士气增加X”以及“若击杀则恢复/提升X士气”
+        boolean killCond = remark.contains("若成功击杀") || remark.contains("如击杀");
+        if (killCond) {
+            double baseMv = 0.0, killMv = 0.0;
+            if (remark.contains("如击杀")) {
+                baseMv = pct(remark, "恢复自身(\\d+)点?士气");
+                killMv = pct(remark, "如击杀[^。]*?(?:恢复|提升)(\\d+)点?士气");
+            } else {
+                killMv = pct(remark, "(?:恢复自身|回复自身)(\\d+)点?士气",
+                        "自身(?:提升|恢复|增加)(\\d+)点?士气", "(?:提升|恢复)(\\d+)点?士气");
+            }
+            double gain = actor.lastActionKills > 0 ? killMv : baseMv;
+            if (gain > 0) actor.morale = Math.min(100, actor.morale + (int) gain);
+        } else if (remark.contains("士气") && (remark.contains("恢复自身") || remark.contains("回复自身")
+                || remark.contains("自身士气增加") || remark.contains("自身提升"))) {
+            double mv = pct(remark, "(?:恢复自身|回复自身)(\\d+)点?士气", "恢复自身士气(?:增加)?(\\d+)",
+                    "(?:提升|增加)(\\d+)点?士气");
             if (mv > 0) actor.morale = Math.min(100, actor.morale + (int) mv);
         }
-        if (remark.contains("恢复自身") && (remark.contains("血量") || remark.contains("生命"))) {
-            double hpv = pct(remark, "恢复自身(\\d+(?:\\.\\d+)?)%(?:血量|生命)");
+        // 飞龙在天：其后 N 回合攻击无视目标防御
+        if (remark.contains("无视目标防御")) {
+            int igTurns = parseTurns(remark) + 1;
+            actor.ignoreDefPct = Math.max(actor.ignoreDefPct, 1.0);
+            actor.ignoreDefTurns = Math.max(actor.ignoreDefTurns, igTurns);
+        }
+        if ((remark.contains("恢复自身") || remark.contains("回复自身")) && (remark.contains("血量") || remark.contains("生命"))) {
+            double hpv = pct(remark, "(?:恢复|回复)自身(\\d+(?:\\.\\d+)?)%(?:血量|生命)");
             if (hpv > 0 && actor.hp > 0) {
                 int heal = Math.min((int) (actor.maxhp * hpv / 100.0), Math.max(0, actor.maxhp - actor.hp));
                 if (heal > 0) {
@@ -1441,25 +1684,40 @@ public class LocalServerExt {
         }
     }
 
+    /** 6 格站位中“目标周围”的相邻格：同排左右相邻 + 同列另一排。 */
+    private static boolean isAdjacentPos(BUnit a, BUnit b) {
+        int ia = posIndex(a.pos), ib = posIndex(b.pos);
+        if (ia <= 0 || ib <= 0) return false;
+        int ca = (ia - 1) % 3, cb = (ib - 1) % 3;
+        boolean fa = ia <= 3, fb = ib <= 3;
+        return (fa == fb && Math.abs(ca - cb) == 1) || (ca == cb && fa != fb);
+    }
+
     private static void addDamageAction(JSONArray atl, BUnit actor, int skillId, List<BUnit> targets,
                                         boolean isSkill, double skillMul, String remark,
                                         List<BUnit> atk, List<BUnit> def) throws Exception {
         JSONArray defs = new JSONArray();
         JSONArray buffs = new JSONArray();
         boolean drained = false;
+        // 卧龙等“吸取士气”只作用于普通攻击，主动技能不再误触发
+        boolean drainOnAction = actor.drainMorale && !isSkill;
+        actor.lastActionKills = 0;
+        int[] primaryDmg = new int[targets.size()];
         for (int i = 0; i < targets.size(); i++) {
             BUnit t = targets.get(i);
             boolean hit = true;
             double dodge = Math.max(0.0, t.dodgeChance - actor.hitChance);
+            if (t.suppressEvadeTurns > 0) dodge = Math.min(dodge, 0.01);
             if (!isSkill && dodge > 0 && RND.nextDouble() < dodge) hit = false;
             if (!hit) {
                 defs.put(new JSONArray().put(t.pos).put(0).put(1).put(0));
-                if (t.hp > 0 && !actor.drainMorale && !actor.noTargetMorale) t.morale = Math.min(100, t.morale + 25);
+                if (t.hp > 0 && !drainOnAction && !actor.noTargetMorale) t.morale = Math.min(100, t.morale + 25);
                 continue;
             }
             int dmg = rollDamage(actor, t, isSkill, skillMul);
             int critFlag = 1;
             double block = Math.max(0.0, t.blockChance - actor.breakChance);
+            if (t.suppressEvadeTurns > 0) block = Math.min(block, 0.01);
             double crit = Math.max(0.0, actor.critChance - t.critResist);
             if (block > 0 && RND.nextDouble() < block) {
                 dmg = Math.max(1, dmg / 2);
@@ -1470,9 +1728,28 @@ public class LocalServerExt {
             }
             if (dmg > t.hp) dmg = t.hp;
             t.hp = Math.max(0, t.hp - dmg);
-            if (actor.lifestealPct > 0 && dmg > 0) {
+            primaryDmg[i] = dmg;
+            if (!isSkill && actor.lifestealPct > 0 && dmg > 0) {
                 int heal = Math.max(1, (int) (dmg * actor.lifestealPct / 100.0));
                 actor.hp = Math.min(actor.maxhp, actor.hp + heal);
+            }
+            // 受击/吸取士气先结算，再结算主动技能减士气与普攻触发类减士气，避免减士气被 +25 覆盖
+            if (t.hp > 0) {
+                if (drainOnAction) {
+                    int take = Math.min(25, t.morale);
+                    if (take > 0) {
+                        t.morale = Math.max(0, t.morale - take);
+                        if (!drained) {
+                            drained = true;
+                            actor.morale = Math.min(100, actor.morale + take);
+                            // 一次性特效：自身“士气提升”、目标“士气下降”，让卧龙被动在战报中可见
+                            buffs.put(new JSONArray().put(actor.pos).put(0).put(382).put(-1).put(actor.hp));
+                            buffs.put(new JSONArray().put(t.pos).put(0).put(244).put(-1).put(t.hp));
+                        }
+                    }
+                } else if (!actor.noTargetMorale) {
+                    t.morale = Math.min(100, t.morale + 25);
+                }
             }
             if (isSkill) {
                 applyActiveTargetEffects(actor, t, remark, buffs);
@@ -1493,6 +1770,7 @@ public class LocalServerExt {
                 List<BUnit> tAllies = t.isAtk ? atk : def;
                 boolean alive = applyDeathEffects(t, tAllies);
                 if (alive) t.hp = Math.max(1, t.hp);
+                else actor.lastActionKills++;
             }
             if (actor.hp <= 0) {
                 List<BUnit> aAllies = actor.isAtk ? atk : def;
@@ -1500,18 +1778,38 @@ public class LocalServerExt {
             }
             defs.put(new JSONArray().put(t.pos).put(1).put(critFlag).put(counter));
             buffs.put(new JSONArray().put(t.pos).put(-dmg).put(1).put(-2).put(t.hp));
-            if (t.hp > 0) {
-                if (actor.drainMorale) {
-                    int take = Math.min(25, t.morale);
-                    t.morale = Math.max(0, t.morale - 25);
-                    if (!drained) {
-                        drained = true;
-                        actor.morale = Math.min(100, actor.morale + take);
+        }
+        // 威震八方：目标周围受到 50% 技能伤害
+        if (isSkill && remark != null && remark.contains("溅射")) {
+            List<BUnit> splashed = new ArrayList<BUnit>();
+            for (int i = 0; i < targets.size(); i++) {
+                BUnit primary = targets.get(i);
+                if (primaryDmg[i] <= 0) continue;
+                List<BUnit> pool = primary.isAtk ? atk : def;
+                int splash = Math.max(1, primaryDmg[i] / 2);
+                for (int j = 0; j < pool.size(); j++) {
+                    BUnit e = pool.get(j);
+                    if (e == null || e.hp <= 0 || e == primary) continue;
+                    if (targets.contains(e) || splashed.contains(e)) continue;
+                    if (!isAdjacentPos(primary, e)) continue;
+                    int real = Math.min(splash, e.hp);
+                    e.hp = Math.max(0, e.hp - real);
+                    if (e.hp <= 0) {
+                        boolean alive = applyDeathEffects(e, pool);
+                        if (alive) e.hp = Math.max(1, e.hp);
+                        else actor.lastActionKills++;
                     }
-                } else if (!actor.noTargetMorale) {
-                    t.morale = Math.min(100, t.morale + 25);
+                    splashed.add(e);
+                    defs.put(new JSONArray().put(e.pos).put(1).put(1).put(0));
+                    buffs.put(new JSONArray().put(e.pos).put(-real).put(1).put(-2).put(e.hp));
                 }
             }
+        }
+        // 人王传承：任何攻击后 50% 概率使下回合无视敌军 X% 防御
+        if (actor.ignoreDefProcChance > 0 && actor.ignoreDefProcPct > 0 && actor.hp > 0
+                && RND.nextDouble() < actor.ignoreDefProcChance) {
+            actor.ignoreDefPct = Math.max(actor.ignoreDefPct, actor.ignoreDefProcPct / 100.0);
+            actor.ignoreDefTurns = Math.max(actor.ignoreDefTurns, 2);
         }
         if (isSkill) {
             actor.morale = Math.min(100, actor.moraleExtra);
@@ -1584,6 +1882,15 @@ public class LocalServerExt {
                 t.defBuffTurns = 3;
             }
         }
+        // 仁义：周围友军格挡 +8%/10%，持续 2/3 回合
+        if (skillId == 565 || skillId == 597) {
+            double bp = skillId == 597 ? 10.0 : 8.0;
+            int bturns = parseTurns(remark) + 1;
+            for (int i = 0; i < allies.size(); i++) {
+                BUnit a = allies.get(i);
+                if (a.hp > 0) applyBlockBuff(a, bp, bturns);
+            }
+        }
         // 曼舞：除自身外所有己方友军 +25 士气
         if (skillId == 510 || skillId == 593) {
             for (int i = 0; i < allies.size(); i++) {
@@ -1604,6 +1911,10 @@ public class LocalServerExt {
             }
         }
         actor.morale = 0;
+        // 天香：治疗（含技能治疗）后自身额外获得士气
+        if (actor.afterHealSelfMorale > 0 && actor.hp > 0) {
+            actor.morale = Math.min(100, (int) actor.afterHealSelfMorale);
+        }
         JSONArray act = new JSONArray();
         act.put(new JSONArray().put(actor.pos).put(actor.hp).put(skillId));
         act.put(defs);
@@ -1612,7 +1923,7 @@ public class LocalServerExt {
         atl.put(act);
     }
 
-    private static void addMedicNormalHeal(JSONArray atl, BUnit actor, BUnit target,
+    private static void addMedicNormalHeal(JSONArray atl, BUnit actor, BUnit target, List<BUnit> enemies,
                                            List<BUnit> atk, List<BUnit> def) throws Exception {
         int heal = Math.max(1, (int) (actor.atk * 1.0 + actor.lv * 15 + 80));
         // 10002 = 普通攻击(医者)，客户端走医者普攻的出手动画（heroDoctorShake）
@@ -1628,12 +1939,70 @@ public class LocalServerExt {
         if (!actor.noMoraleGain) {
             actor.morale = Math.min(100, actor.morale + 25 + actor.moraleExtra);
         }
+        // 天香：普通治疗后自身额外士气
+        if (actor.afterHealSelfMorale > 0 && actor.hp > 0) {
+            actor.morale = Math.min(100, actor.morale + (int) actor.afterHealSelfMorale);
+        }
+        // 归心：普通治疗有概率提升治疗目标士气
+        if (actor.healProcAllyMoraleChance > 0 && actor.healProcAllyMorale > 0
+                && RND.nextDouble() < actor.healProcAllyMoraleChance) {
+            target.morale = Math.min(100, target.morale + actor.healProcAllyMorale);
+        }
+        // 美人计：每次普通治疗有概率使敌方随机单体眩晕 1 回合
+        if (actor.healProcStunChance > 0 && RND.nextDouble() < actor.healProcStunChance) {
+            List<BUnit> alive = new ArrayList<BUnit>();
+            for (int i = 0; i < enemies.size(); i++) if (enemies.get(i).hp > 0) alive.add(enemies.get(i));
+            if (!alive.isEmpty()) {
+                BUnit e = alive.get(RND.nextInt(alive.size()));
+                e.stunTurns = Math.max(e.stunTurns, 1);
+                buffs.put(new JSONArray().put(e.pos).put(0).put(236).put(1).put(e.hp));
+            }
+        }
         JSONArray act = new JSONArray();
         act.put(new JSONArray().put(actor.pos).put(actor.hp).put(10002));
         act.put(defs);
         act.put(buffs);
         act.put(moraleMap(atk, def));
         atl.put(act);
+    }
+
+    /** 行动后被动：联姻/洛神回复、诗词歌赋给友军加士气。 */
+    private static void applyAfterActionPassives(BUnit actor, List<BUnit> allies, JSONArray atl, boolean normalAtk) throws Exception {
+        if (actor.hp <= 0 || atl.length() == 0) return;
+        JSONArray last = atl.optJSONArray(atl.length() - 1);
+        if (last == null) return;
+        JSONArray buffs = last.optJSONArray(2);
+        if (buffs == null) { buffs = new JSONArray(); last.put(2, buffs); }
+        if (actor.afterActionHealLowestPct > 0) {
+            BUnit low = null;
+            double best = 2.0;
+            for (int i = 0; i < allies.size(); i++) {
+                BUnit a = allies.get(i);
+                if (a.hp <= 0) continue;
+                double p = a.maxhp <= 0 ? 0.0 : (double) a.hp / (double) a.maxhp;
+                if (low == null || p < best) { low = a; best = p; }
+            }
+            if (low != null) healUnit(low, (int) (low.maxhp * actor.afterActionHealLowestPct / 100.0), buffs, 9011);
+        }
+        if (actor.afterActionRegenAllyPct > 0) {
+            for (int i = 0; i < allies.size(); i++) {
+                BUnit a = allies.get(i);
+                if (a.hp > 0) healUnit(a, (int) (a.maxhp * actor.afterActionRegenAllyPct / 100.0), buffs, 9042);
+            }
+        }
+        if (normalAtk && actor.normalAtkAllyMorale > 0) {
+            for (int i = 0; i < allies.size(); i++) {
+                BUnit a = allies.get(i);
+                if (a.hp > 0 && a != actor) a.morale = Math.min(100, a.morale + actor.normalAtkAllyMorale);
+            }
+        }
+        JSONObject mm = last.optJSONObject(3);
+        if (mm != null) {
+            for (int i = 0; i < allies.size(); i++) {
+                BUnit a = allies.get(i);
+                if (a.hp > 0) mm.put(a.pos, a.morale);
+            }
+        }
     }
 
     private static void doBattleTurn(BUnit actor, List<BUnit> allies, List<BUnit> enemies, JSONArray atl,
@@ -1663,12 +2032,14 @@ public class LocalServerExt {
                 if (!healList.isEmpty()) {
                     Log.i(TAG, "battle medic skill r=" + round + " " + actor.pos + " heal=" + active + " n=" + healList.size());
                     addHealAction(atl, actor, active, healList, allies, atk, def, medicRemark);
+                    applyAfterActionPassives(actor, allies, atl, false);
                     return;
                 }
             }
             List<BUnit> low = healTargets(actor, allies, "");
             if (!low.isEmpty()) {
-                addMedicNormalHeal(atl, actor, low.get(0), atk, def);
+                addMedicNormalHeal(atl, actor, low.get(0), enemies, atk, def);
+                applyAfterActionPassives(actor, allies, atl, false);
             }
             return;
         }
@@ -1678,6 +2049,7 @@ public class LocalServerExt {
             if (!targets.isEmpty()) {
                 Log.i(TAG, "battle skill r=" + round + " " + actor.pos + " heal=" + active + " n=" + targets.size());
                 addHealAction(atl, actor, active, targets, allies, atk, def, remark);
+                applyAfterActionPassives(actor, allies, atl, false);
                 return;
             }
         }
@@ -1690,6 +2062,20 @@ public class LocalServerExt {
                 double skillMul = skillMultiplier(meta, active, remark, prop, targets.size());
                 addDamageAction(atl, actor, active, targets, true, skillMul, remark, atk, def);
                 if (actor.hp > 0) applyActiveSelfEffects(actor, allies, remark, atl);
+                // 诸葛连弩：50% 第二次攻击、25% 第三次、12.5% 第四次
+                if (active == 523 && actor.hp > 0) {
+                    double[] extraProb = {0.5, 0.25, 0.125};
+                    for (int hi = 0; hi < extraProb.length && actor.hp > 0 && anyAlive(enemies); hi++) {
+                        if (RND.nextDouble() >= extraProb[hi]) break;
+                        BUnit bt = pickBackRowTarget(actor, enemies);
+                        if (bt == null) bt = pickOppositeTarget(actor, enemies);
+                        if (bt == null) break;
+                        List<BUnit> extraOne = new ArrayList<BUnit>();
+                        extraOne.add(bt);
+                        addDamageAction(atl, actor, active, extraOne, true, 1.0, "", atk, def);
+                    }
+                }
+                applyAfterActionPassives(actor, allies, atl, false);
                 return;
             }
         }
@@ -1711,6 +2097,7 @@ public class LocalServerExt {
                 actor.inDoubleStrike = false;
             }
         }
+        applyAfterActionPassives(actor, allies, atl, true);
     }
 
     private static JSONArray buildHeroInfo(List<BUnit> units, boolean isAtk) throws Exception {
@@ -1757,6 +2144,8 @@ public class LocalServerExt {
         List<BUnit> def = readUnits(defRaw, false);
         for (int i = 0; i < atk.size(); i++) applyUnitPassives(atk.get(i));
         for (int i = 0; i < def.size(); i++) applyUnitPassives(def.get(i));
+        applyStartAuras(atk);
+        applyStartAuras(def);
         JSONArray msl = new JSONArray();
         JSONArray atkCombo = buildComboSkills(atk);
         JSONArray defCombo = buildComboSkills(def);

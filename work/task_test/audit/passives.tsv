@@ -1,0 +1,496 @@
+id	name	remark	diff	has_fx_show
+127	中级闪躲	闪躲概率增加8% / 【升级需高级闪躲技能书】	dodgeChance=0.08;buffFx=[9037];	false
+128	中级闪躲	闪躲概率增加10% / 【升级需高级闪躲技能书】	dodgeChance=0.1;buffFx=[9037];	false
+129	高级闪躲	闪躲概率增加15% / 【升级需大师级闪躲技能书】	dodgeChance=0.15;buffFx=[9037];	false
+130	大师级闪躲	闪躲概率增加21% / 【已到达最高阶】	dodgeChance=0.21;buffFx=[9037];	false
+131	中级暴击	暴击概率增加8% / 【升级需高级暴击技能书】	critChance=0.08;buffFx=[9044];	false
+132	中级暴击	暴击概率增加10% / 【升级需高级暴击技能书】	critChance=0.1;buffFx=[9044];	false
+133	高级暴击	暴击概率增加15% / 【升级需大师级暴击技能书】	critChance=0.15;buffFx=[9044];	false
+134	大师级暴击	暴击概率增加21% / 【已到达最高阶】	critChance=0.21;buffFx=[9044];	false
+135	中级格挡	格挡概率增加8% / 【升级需高级格挡技能书】	blockChance=0.08;buffFx=[282];	false
+136	中级格挡	格挡概率增加10% / 【升级需高级格挡技能书】	blockChance=0.1;buffFx=[282];	false
+137	高级格挡	格挡概率增加15% / 【升级需大师级格挡技能书】	blockChance=0.15;buffFx=[282];	false
+138	大师级格挡	格挡概率增加21% / 【已到达最高阶】	blockChance=0.21;buffFx=[282];	false
+139	中级反击	反击概率增加8% / 【升级需高级反击技能书】	counterChance=0.08;buffFx=[9014];	false
+140	中级反击	反击概率增加10% / 【升级需高级反击技能书】	counterChance=0.1;buffFx=[9014];	false
+141	高级反击	反击概率增加15% / 【升级需大师级反击技能书】	counterChance=0.15;buffFx=[9014];	false
+142	大师级反击	反击概率增加21% / 【已到达最高阶】	counterChance=0.21;buffFx=[9014];	false
+155	中级生命	提升自身15%最大生命值 / 【升级需高级生命技能书】	maxhp=11500;hp=11500;buffFx=[255];	false
+156	中级生命	提升自身20%最大生命值 / 【升级需高级生命技能书】	maxhp=12000;hp=12000;buffFx=[255];	false
+157	高级生命	提升自身25%最大生命值 / 【升级需大师级生命技能书】	maxhp=12500;hp=12500;buffFx=[255];	false
+158	大师级生命	提升自身35%最大生命值 / 【已到达最高阶】	maxhp=13500;hp=13500;buffFx=[255];	false
+159	中级攻击	提升自身15%最大攻击力 / 【升级需高级攻击技能书】	atkMul=1.15;buffFx=[9043];	false
+160	中级攻击	提升自身10%最大攻击力 / 【升级需高级攻击技能书】	atkMul=1.1;buffFx=[9043];	false
+161	高级攻击	提升自身15%最大攻击力 / 【升级需大师级攻击技能书】	atkMul=1.15;buffFx=[9043];	false
+162	大师级攻击	提升自身35%最大攻击力 / 【已到达最高阶】	atkMul=1.35;buffFx=[9043];	false
+163	中级防御	提升自身15%最大防御力 / 【升级需高级防御技能书】	dmgTakenMul=0.85;buffFx=[140];	false
+164	中级防御	提升自身10%最大防御力 / 【升级需高级防御技能书】	dmgTakenMul=0.9;buffFx=[140];	false
+165	高级防御	提升自身15%最大防御力 / 【升级需大师级防御技能书】	dmgTakenMul=0.85;buffFx=[140];	false
+166	大师级防御	提升自身35%最大防御力 / 【已到达最高阶】	dmgTakenMul=0.65;buffFx=[140];	false
+189	组合技能（生命）	生命提高10%	maxhp=11000;hp=11000;buffFx=[253];	true
+190	组合技能（生命）	生命提高15%	maxhp=11500;hp=11500;buffFx=[254];	true
+191	组合技能（生命）	生命提高20%	maxhp=12000;hp=12000;buffFx=[255];	true
+192	组合技能（生命）	生命提高25%	maxhp=12500;hp=12500;buffFx=[256];	true
+193	组合技能（攻击）	攻击提高10%	atkMul=1.1;buffFx=[257];	true
+194	组合技能（攻击）	攻击提高15%	atkMul=1.15;buffFx=[258];	true
+195	组合技能（攻击）	攻击提高20%	atkMul=1.2;buffFx=[259];	true
+196	组合技能（攻击）	攻击提高25%	atkMul=1.25;buffFx=[260];	true
+197	组合技能（防御）	防御提高10%	dmgTakenMul=0.9;buffFx=[261];	true
+198	组合技能（防御）	防御提高15%	dmgTakenMul=0.85;buffFx=[262];	true
+199	组合技能（防御）	防御提高20%	dmgTakenMul=0.8;buffFx=[263];	true
+294	巧变	每回合开始前，自动清除自身负面效果	cleanseRound=true;buffFx=[418];	true
+401	妙才	提升自身15%的暴击概率	critChance=0.15;buffFx=[9002];	true
+402	克己	每回合增加自身攻击力5%	roundAtkPct=5.0;buffFx=[9003];	true
+403	武圣	当目标的攻击力比自身低时，此次攻击提升50%伤害	wusheng=true;wushengPct=50.0;	false
+404	古之恶来	每回合增加2.5%攻击力与防御力，该效果可叠加且无法被清除	roundAtkPct=2.5;roundDefPct=2.5;buffFx=[9006];	true
+405	无懈可击	普通攻击有20%机率增加自身防御50%，持续1回合。	selfDefProcChance=0.2;selfDefProcAdd=50.0;selfDefProcTurns=1;	false
+406	医圣	每回合恢复全军5%生命值	regenAllPct=5.0;buffFx=[9007];	true
+407	一骑当千	每回合防御力提升2.5%，该效果可叠加且无法被清除，并回复5%生命	roundDefPct=2.5;regenSelfPct=5.0;buffFx=[9009];	true
+408	枪魂	普通攻击有10%机率降低敌方防御力10%，该效果可累加且无法被清除	defDownProcChance=0.1;defDownProcPct=0.1;	false
+409	联姻	尚香行动后，会为友军生命值最低恢复5%体力	afterActionHealLowestPct=5.0;buffFx=[9011];	true
+410	美人计	每次普通治疗会有机率造成敌方随机单体晕眩	healProcStunChance=0.3;	false
+411	天香	小乔的治疗后会为自身额外增加10点士气	afterHealSelfMorale=10.0;buffFx=[9013];	true
+412	南蛮之王	有10%反击机率	counterChance=0.1;buffFx=[9014];	true
+413	古之召虎	普通攻击有15%机率降低对方5点士气	moraleDrainProcChance=0.15;moraleDrainProc=5;	false
+414	老当益壮	提升自身15%暴击概率	critChance=0.15;buffFx=[9016];	true
+415	鬼谋	战斗开始全军初始士气15点，其后每回合增加全军士气5点	moraleRoundAll=5;moraleStartAll=15;buffFx=[9018];	true
+416	卧龙	普通攻击不产生士气，且吸取目标士气（最大25点）。	noMoraleGain=true;drainMorale=true;buffFx=[382];	false
+417	人中吕布	提升自身25%的暴击概率	critChance=0.25;buffFx=[9020];	true
+418	拨矢啖睛	提升自身反击概率15%	counterChance=0.15;buffFx=[9021];	true
+419	嗜血	将普通攻击10%的伤害转化为生命	lifestealPct=10.0;	false
+420	美周郎	每回合开始前，恢复10点士气	moraleRoundSelf=10;buffFx=[9023];	true
+421	青囊	每回合恢复自身10%生命	regenSelfPct=10.0;buffFx=[9024];	true
+422	锦帆	攻击无视目标10%的防御力	permIgnoreDefPct=0.1;	false
+423	奇才	普通攻击不会令目标产生任何怒气	noTargetMorale=true;	false
+424	无敌将军	每回合增加2%暴击概率，效果可叠加，且无法被清除	roundCritPct=2.0;buffFx=[9027];	true
+425	不动如山	每回合提升2.5%防御，该效果可叠加且无法被清除，且恢复5%血量	roundDefPct=2.5;regenSelfPct=5.0;buffFx=[9028];	true
+427	苦肉	降低自身20%防御，提升30%格挡。	dmgTakenMul=1.2;blockChance=0.3;buffFx=[9030, 9031];	true
+428	坚守	普通攻击有20%概率提升自身10%防御力，该可叠加且无法被清除	selfDefStackChance=0.2;selfDefStackAdd=10.0;	false
+429	不屈	死亡时发动，有50%机率不死并恢复10%血量	reviveChance=0.5;revivePct=10.0;buffFx=[9033];	true
+430	英魂	死亡后全军士气上升15点	deathMoraleAll=15;buffFx=[9034];	true
+431	倒角麒麟	普通攻击有20%机率恢复自身10%血量	healProcChance=0.2;healProcPct=10.0;	false
+432	其疾如风	提升自身周围友军5%暴击、闪躲	allyCritPct=5.0;allyDodgePct=5.0;buffFx=[9036, 9037];	true
+433	福将	战斗开始前，增加全军10%攻击，持续1回合。	startAllAtkPct=10.0;buffFx=[9264];	true
+435	一骑	提升自身20%最大生命值	maxhp=12000;hp=12000;buffFx=[9039];	true
+436	勇战意	普通攻击有50%机率增加自身5%攻击，该效果可叠加且无法被清除	selfAtkStackChance=0.5;selfAtkStackAdd=5.0;	false
+437	胡笳十八拍	每回合增加自身攻击力5%，持续18回合，该效果可叠加且无法被清除	roundAtkPct=5.0;buffFx=[9041];	true
+438	洛神	甄姬行动后，会恢复自身周围5%血量	afterActionRegenAllyPct=5.0;buffFx=[9042];	true
+439	侵略如火	提升自身周围10%攻击、5%暴击	allyAtkPct=10.0;allyCritPct=5.0;buffFx=[9043, 9044];	true
+440	火神	普通攻击有10%对目标造成10%血量的灼烧伤害	dotProcChance=0.1;dotProcPct=10.0;dotProcTurns=1;	false
+441	陷阵营	自身防御减少35%，攻击力及暴击提高18%	atkMul=1.18;dmgTakenMul=1.35;critChance=0.18;buffFx=[9046, 9048];	true
+442	武战意	普通攻击有20%机率增加自身5%暴击,持续2回合	selfCritProcChance=0.2;selfCritProcAdd=5.0;selfCritProcTurns=2;	false
+443	霸王	普通攻击及技能攻击额外获得10点士气	moraleExtra=10;buffFx=[9050];	true
+444	其徐如林	每回合回复自身周围5%血量	regenAllyPct=5.0;buffFx=[9051];	true
+445	国士无双	每回合增加全军5点士气	moraleRoundAll=5;buffFx=[9052];	true
+446	毒士	普通攻击有30%机率使目标中毒2回合	dotProcChance=0.3;dotProcPct=5.0;dotProcTurns=2;	false
+448	太平道	普通攻击有5%机率使目标陷入晕眩状态1回合	stunProcChance=5;stunProcTurns=1;	false
+449	凤雏	死亡时发动，有15%几率恢复10%生命	reviveChance=0.15;revivePct=10.0;buffFx=[9055];	true
+450	断谋	普通攻击有5%概率减少目标50点士气	moraleDrainProcChance=0.05;moraleDrainProc=50;	false
+451	国色	每回合开始前，恢复生命值最低的友军10%生命	regenLowestAllyPct=10.0;buffFx=[9057];	true
+453	武圣从属	每回合增加2%格挡，该效果可叠加且无法被清除	roundBlockPct=2.0;buffFx=[9059];	true
+455	大志	普通攻击与技能攻击后，额外恢复自身5点士气	moraleExtra=5;buffFx=[9062];	true
+456	开国	每回合提升全军士气10点，死亡后全军士气减少50	moraleRoundAll=10;deathMoraleAll=-50;buffFx=[9063];	true
+458	归心	普通治疗有30%机率提升治疗目标10点士气	healProcAllyMoraleChance=0.3;healProcAllyMorale=10;	false
+460	诗词歌赋	普通攻击增加友军5点士气	normalAtkAllyMorale=5;	false
+461	王佐	提升自身周围5%攻击力、防御力、暴击、闪躲、格挡	allyAtkPct=5.0;allyDefPct=5.0;allyCritPct=5.0;allyDodgePct=5.0;allyBlockPct=5.0;buffFx=[9069, 9070, 9071, 9073];	true
+463	幻舞	提升自身15%命中，10%爆击	critChance=0.1;hitChance=0.15;buffFx=[9253, 9252];	true
+464	人王传承	任何攻击都有50%概率使下回合无视敌军50%防御	ignoreDefProcChance=0.5;ignoreDefProcPct=50.0;	false
+465	结盟	每回合为自身周围友军恢复7%的生命值	regenAllyPct=7.0;buffFx=[9375];	true
+466	善射	普通攻击后有50%几率进行第二次攻击，第二次攻击只有原攻击力的30%	doubleStrike=true;doubleStrikeChance=0.5;	false
+467	虎痴	每次普通攻击减少目标2%防御，可叠加不可清除。	permDefDownPct=0.02;	false
+468	奇谋	普通攻击会令自身产生2倍的士气	moraleExtra=25;	false
+469	儒风	每回合为自身恢复3%的生命值	regenSelfPct=3.0;	false
+470	王佐	每回合为自身周围友军增加1%攻击和5点士气	roundAllyAtkPct=1.0;roundAllyMorale=5;buffFx=[9404, 9405];	true
+471	固若金汤	每回合提升自身及周围友军1%防御和1%格挡。该效果可叠加且无法被清除。	roundAllyDefPct=1.0;roundAllyBlockPct=1.0;buffFx=[9540, 9541];	true
+473	青囊	每回合恢复自身15%生命	regenSelfPct=15.0;buffFx=[9545];	true
+474	鬼谋	战斗开始全军初始士气20点，其后每回合增加全军士气5点	moraleRoundAll=5;moraleStartAll=20;buffFx=[9543];	true
+475	善射	普通攻击后有70%几率进行第二次攻击，第二次攻击只有原攻击力的35%	doubleStrike=true;doubleStrikeChance=0.7;doubleStrikeScale=0.35;	false
+476	医圣	每回合恢复全军7%生命值	regenAllPct=7.0;buffFx=[9542];	true
+477	古之恶来	每回合增加2.8%攻击力与防御力，该效果可叠加且无法被清除	roundAtkPct=2.8;roundDefPct=2.8;buffFx=[9565];	true
+481	美周郎	每回合开始前，恢复15点士气	moraleRoundSelf=15;buffFx=[9623];	true
+483	老当益壮	提升自身25%暴击概率	critChance=0.25;buffFx=[9621];	true
+486	古之召虎	普通攻击有25%机率降低对方5点士气	moraleDrainProcChance=0.25;moraleDrainProc=5;	false
+489	拨矢啖睛	提升自身反击概率30%	counterChance=0.3;buffFx=[9622];	true
+495	幻舞	提升自身15%命中，20%爆击	critChance=0.2;hitChance=0.15;buffFx=[9625, 9252];	true
+496	人王传承	任何攻击都有50%概率使下回合无视敌军75%防御	ignoreDefProcChance=0.5;ignoreDefProcPct=75.0;	false
+498	儒风	每回合为自身恢复5%的生命值	regenSelfPct=5.0;	false
+561	天水麒麟	普通攻击有10%的概率降低敌方25点士气，并恢复自身25点士气	moraleDrainProcChance=0.1;moraleDrainProc=25;selfMoraleProc=25;	false
+8001	初级闪躲	闪躲概率增加1% / 【升级需中级闪躲技能书】	dodgeChance=0.01;buffFx=[9037];	false
+8002	初级闪躲	闪躲概率增加2% / 【升级需中级闪躲技能书】	dodgeChance=0.02;buffFx=[9037];	false
+8003	初级闪躲	闪躲概率增加3% / 【升级需中级闪躲技能书】	dodgeChance=0.03;buffFx=[9037];	false
+8004	初级闪躲	闪躲概率增加4% / 【升级需中级闪躲技能书】	dodgeChance=0.04;buffFx=[9037];	false
+8005	初级闪躲	闪躲概率增加5% / 【升级需中级闪躲技能书】	dodgeChance=0.05;buffFx=[9037];	false
+8006	中级闪躲	闪躲概率增加5% / 【升级需高级闪躲技能书】	dodgeChance=0.05;buffFx=[9037];	false
+8007	中级闪躲	闪躲概率增加6% / 【升级需高级闪躲技能书】	dodgeChance=0.06;buffFx=[9037];	false
+8008	中级闪躲	闪躲概率增加7% / 【升级需高级闪躲技能书】	dodgeChance=0.07;buffFx=[9037];	false
+8009	中级闪躲	闪躲概率增加9% / 【升级需高级闪躲技能书】	dodgeChance=0.09;buffFx=[9037];	false
+8010	高级闪躲	闪躲概率增加10% / 【升级需大师级闪躲技能书】	dodgeChance=0.1;buffFx=[9037];	false
+8011	高级闪躲	闪躲概率增加11% / 【升级需大师级闪躲技能书】	dodgeChance=0.11;buffFx=[9037];	false
+8012	高级闪躲	闪躲概率增加12% / 【升级需大师级闪躲技能书】	dodgeChance=0.12;buffFx=[9037];	false
+8013	高级闪躲	闪躲概率增加13% / 【升级需大师级闪躲技能书】	dodgeChance=0.13;buffFx=[9037];	false
+8014	高级闪躲	闪躲概率增加15% / 【升级需大师级闪躲技能书】	dodgeChance=0.15;buffFx=[9037];	false
+8015	高级闪躲	闪躲概率增加16% / 【升级需大师级闪躲技能书】	dodgeChance=0.16;buffFx=[9037];	false
+8016	大师级闪躲	闪躲概率增加16% / 【已到达最高阶】	dodgeChance=0.16;buffFx=[9037];	false
+8017	大师级闪躲	闪躲概率增加17% / 【已到达最高阶】	dodgeChance=0.17;buffFx=[9037];	false
+8018	大师级闪躲	闪躲概率增加18% / 【已到达最高阶】	dodgeChance=0.18;buffFx=[9037];	false
+8019	大师级闪躲	闪躲概率增加19% / 【已到达最高阶】	dodgeChance=0.19;buffFx=[9037];	false
+8020	大师级闪躲	闪躲概率增加20% / 【已到达最高阶】	dodgeChance=0.2;buffFx=[9037];	false
+8021	大师级闪躲	闪躲概率增加22% / 【已到达最高阶】	dodgeChance=0.22;buffFx=[9037];	false
+8022	大师级闪躲	闪躲概率增加23% / 【已到达最高阶】	dodgeChance=0.23;buffFx=[9037];	false
+8023	大师级闪躲	闪躲概率增加24% / 【已到达最高阶】	dodgeChance=0.24;buffFx=[9037];	false
+8024	大师级闪躲	闪躲概率增加25% / 【已到达最高阶】	dodgeChance=0.25;buffFx=[9037];	false
+8025	初级命中	增加1%命中概率 / 【升级需中级命中技能书】	hitChance=0.01;buffFx=[9252];	false
+8026	初级命中	增加2%命中概率 / 【升级需中级命中技能书】	hitChance=0.02;buffFx=[9252];	false
+8027	初级命中	增加3%命中概率 / 【升级需中级命中技能书】	hitChance=0.03;buffFx=[9252];	false
+8028	初级命中	增加4%命中概率 / 【升级需中级命中技能书】	hitChance=0.04;buffFx=[9252];	false
+8029	初级命中	增加5%命中概率 / 【升级需中级命中技能书】	hitChance=0.05;buffFx=[9252];	false
+8030	中级命中	增加5%命中概率 / 【升级需高级命中技能书】	hitChance=0.05;buffFx=[9252];	false
+8031	中级命中	增加6%命中概率 / 【升级需高级命中技能书】	hitChance=0.06;buffFx=[9252];	false
+8032	中级命中	增加7%命中概率 / 【升级需高级命中技能书】	hitChance=0.07;buffFx=[9252];	false
+8033	中级命中	增加8%命中概率 / 【升级需高级命中技能书】	hitChance=0.08;buffFx=[9252];	false
+8034	中级命中	增加9%命中概率 / 【升级需高级命中技能书】	hitChance=0.09;buffFx=[9252];	false
+8035	中级命中	增加10%命中概率 / 【升级需高级命中技能书】	hitChance=0.1;buffFx=[9252];	false
+8036	高级命中	增加10%命中概率 / 【升级需大师级命中技能书】	hitChance=0.1;buffFx=[9252];	false
+8037	高级命中	增加11%命中概率 / 【升级需大师级命中技能书】	hitChance=0.11;buffFx=[9252];	false
+8038	高级命中	增加12%命中概率 / 【升级需大师级命中技能书】	hitChance=0.12;buffFx=[9252];	false
+8039	高级命中	增加13%命中概率 / 【升级需大师级命中技能书】	hitChance=0.13;buffFx=[9252];	false
+8040	高级命中	增加14%命中概率 / 【升级需大师级命中技能书】	hitChance=0.14;buffFx=[9252];	false
+8041	高级命中	增加15%命中概率 / 【升级需大师级命中技能书】	hitChance=0.15;buffFx=[9252];	false
+8042	高级命中	增加16%命中概率 / 【升级需大师级命中技能书】	hitChance=0.16;buffFx=[9252];	false
+8043	大师级命中	增加16%命中概率 / 【已到达最高阶】	hitChance=0.16;buffFx=[9252];	false
+8044	大师级命中	增加17%命中概率 / 【已到达最高阶】	hitChance=0.17;buffFx=[9252];	false
+8045	大师级命中	增加18%命中概率 / 【已到达最高阶】	hitChance=0.18;buffFx=[9252];	false
+8046	大师级命中	增加19%命中概率 / 【已到达最高阶】	hitChance=0.19;buffFx=[9252];	false
+8047	大师级命中	增加20%命中概率 / 【已到达最高阶】	hitChance=0.2;buffFx=[9252];	false
+8048	大师级命中	增加21%命中概率 / 【已到达最高阶】	hitChance=0.21;buffFx=[9252];	false
+8049	大师级命中	增加22%命中概率 / 【已到达最高阶】	hitChance=0.22;buffFx=[9252];	false
+8050	大师级命中	增加23%命中概率 / 【已到达最高阶】	hitChance=0.23;buffFx=[9252];	false
+8051	大师级命中	增加24%命中概率 / 【已到达最高阶】	hitChance=0.24;buffFx=[9252];	false
+8052	大师级命中	增加25%命中概率 / 【已到达最高阶】	hitChance=0.25;buffFx=[9252];	false
+8053	初级暴击	暴击概率增加1% / 【升级需中级暴击技能书】	critChance=0.01;buffFx=[9044];	false
+8054	初级暴击	暴击概率增加2% / 【升级需中级暴击技能书】	critChance=0.02;buffFx=[9044];	false
+8055	初级暴击	暴击概率增加3% / 【升级需中级暴击技能书】	critChance=0.03;buffFx=[9044];	false
+8056	初级暴击	暴击概率增加4% / 【升级需中级暴击技能书】	critChance=0.04;buffFx=[9044];	false
+8057	初级暴击	暴击概率增加5% / 【升级需中级暴击技能书】	critChance=0.05;buffFx=[9044];	false
+8058	中级暴击	暴击概率增加5% / 【升级需高级暴击技能书】	critChance=0.05;buffFx=[9044];	false
+8059	中级暴击	暴击概率增加6% / 【升级需高级暴击技能书】	critChance=0.06;buffFx=[9044];	false
+8060	中级暴击	暴击概率增加7% / 【升级需高级暴击技能书】	critChance=0.07;buffFx=[9044];	false
+8061	中级暴击	暴击概率增加9% / 【升级需高级暴击技能书】	critChance=0.09;buffFx=[9044];	false
+8062	高级暴击	暴击概率增加10% / 【升级需大师级暴击技能书】	critChance=0.1;buffFx=[9044];	false
+8063	高级暴击	暴击概率增加11% / 【升级需大师级暴击技能书】	critChance=0.11;buffFx=[9044];	false
+8064	高级暴击	暴击概率增加12% / 【升级需大师级暴击技能书】	critChance=0.12;buffFx=[9044];	false
+8065	高级暴击	暴击概率增加13% / 【升级需大师级暴击技能书】	critChance=0.13;buffFx=[9044];	false
+8066	高级暴击	暴击概率增加15% / 【升级需大师级暴击技能书】	critChance=0.15;buffFx=[9044];	false
+8067	高级暴击	暴击概率增加16% / 【升级需大师级暴击技能书】	critChance=0.16;buffFx=[9044];	false
+8068	大师级暴击	暴击概率增加16% / 【已到达最高阶】	critChance=0.16;buffFx=[9044];	false
+8069	大师级暴击	暴击概率增加17% / 【已到达最高阶】	critChance=0.17;buffFx=[9044];	false
+8070	大师级暴击	暴击概率增加18% / 【已到达最高阶】	critChance=0.18;buffFx=[9044];	false
+8071	大师级暴击	暴击概率增加19% / 【已到达最高阶】	critChance=0.19;buffFx=[9044];	false
+8072	大师级暴击	暴击概率增加20% / 【已到达最高阶】	critChance=0.2;buffFx=[9044];	false
+8073	大师级暴击	暴击概率增加22% / 【已到达最高阶】	critChance=0.22;buffFx=[9044];	false
+8074	大师级暴击	暴击概率增加23% / 【已到达最高阶】	critChance=0.23;buffFx=[9044];	false
+8075	大师级暴击	暴击概率增加24% / 【已到达最高阶】	critChance=0.24;buffFx=[9044];	false
+8076	大师级暴击	暴击概率增加25% / 【已到达最高阶】	critChance=0.25;buffFx=[9044];	false
+8077	初级格挡	格挡概率增加1% / 【升级需中级格挡技能书】	blockChance=0.01;buffFx=[282];	false
+8078	初级格挡	格挡概率增加2% / 【升级需中级格挡技能书】	blockChance=0.02;buffFx=[282];	false
+8079	初级格挡	格挡概率增加3% / 【升级需中级格挡技能书】	blockChance=0.03;buffFx=[282];	false
+8080	初级格挡	格挡概率增加4% / 【升级需中级格挡技能书】	blockChance=0.04;buffFx=[282];	false
+8081	初级格挡	格挡概率增加5% / 【升级需中级格挡技能书】	blockChance=0.05;buffFx=[282];	false
+8082	中级格挡	格挡概率增加5% / 【升级需高级格挡技能书】	blockChance=0.05;buffFx=[282];	false
+8083	中级格挡	格挡概率增加6% / 【升级需高级格挡技能书】	blockChance=0.06;buffFx=[282];	false
+8084	中级格挡	格挡概率增加7% / 【升级需高级格挡技能书】	blockChance=0.07;buffFx=[282];	false
+8085	中级格挡	格挡概率增加9% / 【升级需高级格挡技能书】	blockChance=0.09;buffFx=[282];	false
+8086	高级格挡	格挡概率增加10% / 【升级需大师级格挡技能书】	blockChance=0.1;buffFx=[282];	false
+8087	高级格挡	格挡概率增加11% / 【升级需大师级格挡技能书】	blockChance=0.11;buffFx=[282];	false
+8088	高级格挡	格挡概率增加12% / 【升级需大师级格挡技能书】	blockChance=0.12;buffFx=[282];	false
+8089	高级格挡	格挡概率增加13% / 【升级需大师级格挡技能书】	blockChance=0.13;buffFx=[282];	false
+8090	高级格挡	格挡概率增加15% / 【升级需大师级格挡技能书】	blockChance=0.15;buffFx=[282];	false
+8091	高级格挡	格挡概率增加16% / 【升级需大师级格挡技能书】	blockChance=0.16;buffFx=[282];	false
+8092	大师级格挡	格挡概率增加16% / 【已到达最高阶】	blockChance=0.16;buffFx=[282];	false
+8093	大师级格挡	格挡概率增加17% / 【已到达最高阶】	blockChance=0.17;buffFx=[282];	false
+8094	大师级格挡	格挡概率增加18% / 【已到达最高阶】	blockChance=0.18;buffFx=[282];	false
+8095	大师级格挡	格挡概率增加19% / 【已到达最高阶】	blockChance=0.19;buffFx=[282];	false
+8096	大师级格挡	格挡概率增加20% / 【已到达最高阶】	blockChance=0.2;buffFx=[282];	false
+8097	大师级格挡	格挡概率增加22% / 【已到达最高阶】	blockChance=0.22;buffFx=[282];	false
+8098	大师级格挡	格挡概率增加23% / 【已到达最高阶】	blockChance=0.23;buffFx=[282];	false
+8099	大师级格挡	格挡概率增加24% / 【已到达最高阶】	blockChance=0.24;buffFx=[282];	false
+8100	大师级格挡	格挡概率增加25% / 【已到达最高阶】	blockChance=0.25;buffFx=[282];	false
+8101	初级反击	反击概率增加1% / 【升级需中级反击技能书】	counterChance=0.01;buffFx=[9014];	false
+8102	初级反击	反击概率增加2% / 【升级需中级反击技能书】	counterChance=0.02;buffFx=[9014];	false
+8103	初级反击	反击概率增加3% / 【升级需中级反击技能书】	counterChance=0.03;buffFx=[9014];	false
+8104	初级反击	反击概率增加4% / 【升级需中级反击技能书】	counterChance=0.04;buffFx=[9014];	false
+8105	初级反击	反击概率增加5% / 【升级需中级反击技能书】	counterChance=0.05;buffFx=[9014];	false
+8106	中级反击	反击概率增加5% / 【升级需高级反击技能书】	counterChance=0.05;buffFx=[9014];	false
+8107	中级反击	反击概率增加6% / 【升级需高级反击技能书】	counterChance=0.06;buffFx=[9014];	false
+8108	中级反击	反击概率增加7% / 【升级需高级反击技能书】	counterChance=0.07;buffFx=[9014];	false
+8109	中级反击	反击概率增加9% / 【升级需高级反击技能书】	counterChance=0.09;buffFx=[9014];	false
+8110	高级反击	反击概率增加10% / 【升级需大师级反击技能书】	counterChance=0.1;buffFx=[9014];	false
+8111	高级反击	反击概率增加11% / 【升级需大师级反击技能书】	counterChance=0.11;buffFx=[9014];	false
+8112	高级反击	反击概率增加12% / 【升级需大师级反击技能书】	counterChance=0.12;buffFx=[9014];	false
+8113	高级反击	反击概率增加13% / 【升级需大师级反击技能书】	counterChance=0.13;buffFx=[9014];	false
+8114	高级反击	反击概率增加15% / 【升级需大师级反击技能书】	counterChance=0.15;buffFx=[9014];	false
+8115	高级反击	反击概率增加16% / 【升级需大师级反击技能书】	counterChance=0.16;buffFx=[9014];	false
+8116	大师级反击	反击概率增加16% / 【已到达最高阶】	counterChance=0.16;buffFx=[9014];	false
+8117	大师级反击	反击概率增加17% / 【已到达最高阶】	counterChance=0.17;buffFx=[9014];	false
+8118	大师级反击	反击概率增加18% / 【已到达最高阶】	counterChance=0.18;buffFx=[9014];	false
+8119	大师级反击	反击概率增加19% / 【已到达最高阶】	counterChance=0.19;buffFx=[9014];	false
+8120	大师级反击	反击概率增加20% / 【已到达最高阶】	counterChance=0.2;buffFx=[9014];	false
+8121	大师级反击	反击概率增加22% / 【已到达最高阶】	counterChance=0.22;buffFx=[9014];	false
+8122	大师级反击	反击概率增加23% / 【已到达最高阶】	counterChance=0.23;buffFx=[9014];	false
+8123	大师级反击	反击概率增加24% / 【已到达最高阶】	counterChance=0.24;buffFx=[9014];	false
+8124	大师级反击	反击概率增加25% / 【已到达最高阶】	counterChance=0.25;buffFx=[9014];	false
+8125	初级生命	提升自身2%最大生命值 / 【升级需中级生命技能书】	maxhp=10200;hp=10200;buffFx=[255];	false
+8126	初级生命	提升自身4%最大生命值 / 【升级需中级生命技能书】	maxhp=10400;hp=10400;buffFx=[255];	false
+8127	初级生命	提升自身6%最大生命值 / 【升级需中级生命技能书】	maxhp=10600;hp=10600;buffFx=[255];	false
+8128	初级生命	提升自身8%最大生命值 / 【升级需中级生命技能书】	maxhp=10800;hp=10800;buffFx=[255];	false
+8129	初级生命	提升自身10%最大生命值 / 【升级需中级生命技能书】	maxhp=11000;hp=11000;buffFx=[255];	false
+8130	中级生命	提升自身10%最大生命值 / 【升级需高级生命技能书】	maxhp=11000;hp=11000;buffFx=[255];	false
+8131	中级生命	提升自身12%最大生命值 / 【升级需高级生命技能书】	maxhp=11200;hp=11200;buffFx=[255];	false
+8132	中级生命	提升自身14%最大生命值 / 【升级需高级生命技能书】	maxhp=11400;hp=11400;buffFx=[255];	false
+8133	中级生命	提升自身18%最大生命值 / 【升级需高级生命技能书】	maxhp=11800;hp=11800;buffFx=[255];	false
+8134	高级生命	提升自身20%最大生命值 / 【升级需大师级生命技能书】	maxhp=12000;hp=12000;buffFx=[255];	false
+8135	高级生命	提升自身21%最大生命值 / 【升级需大师级生命技能书】	maxhp=12100;hp=12100;buffFx=[255];	false
+8136	高级生命	提升自身22%最大生命值 / 【升级需大师级生命技能书】	maxhp=12200;hp=12200;buffFx=[255];	false
+8137	高级生命	提升自身23%最大生命值 / 【升级需大师级生命技能书】	maxhp=12300;hp=12300;buffFx=[255];	false
+8138	高级生命	提升自身28%最大生命值 / 【升级需大师级生命技能书】	maxhp=12800;hp=12800;buffFx=[255];	false
+8139	高级生命	提升自身30%最大生命值 / 【升级需大师级生命技能书】	maxhp=13000;hp=13000;buffFx=[255];	false
+8140	大师级生命	提升自身30%最大生命值 / 【已到达最高阶】	maxhp=13000;hp=13000;buffFx=[255];	false
+8141	大师级生命	提升自身31%最大生命值 / 【已到达最高阶】	maxhp=13100;hp=13100;buffFx=[255];	false
+8142	大师级生命	提升自身32%最大生命值 / 【已到达最高阶】	maxhp=13200;hp=13200;buffFx=[255];	false
+8143	大师级生命	提升自身33%最大生命值 / 【已到达最高阶】	maxhp=13300;hp=13300;buffFx=[255];	false
+8144	大师级生命	提升自身34%最大生命值 / 【已到达最高阶】	maxhp=13400;hp=13400;buffFx=[255];	false
+8145	大师级生命	提升自身36%最大生命值 / 【已到达最高阶】	maxhp=13600;hp=13600;buffFx=[255];	false
+8146	大师级生命	提升自身37%最大生命值 / 【已到达最高阶】	maxhp=13700;hp=13700;buffFx=[255];	false
+8147	大师级生命	提升自身38%最大生命值 / 【已到达最高阶】	maxhp=13800;hp=13800;buffFx=[255];	false
+8148	大师级生命	提升自身40%最大生命值 / 【已到达最高阶】	maxhp=14000;hp=14000;buffFx=[255];	false
+8149	初级攻击	提升自身2%最大攻击力 / 【升级需中级攻击技能书】	atkMul=1.02;buffFx=[9043];	false
+8150	初级攻击	提升自身4%最大攻击力 / 【升级需中级攻击技能书】	atkMul=1.04;buffFx=[9043];	false
+8151	初级攻击	提升自身6%最大攻击力 / 【升级需中级攻击技能书】	atkMul=1.06;buffFx=[9043];	false
+8152	初级攻击	提升自身8%最大攻击力 / 【升级需中级攻击技能书】	atkMul=1.08;buffFx=[9043];	false
+8153	初级攻击	提升自身10%最大攻击力 / 【升级需中级攻击技能书】	atkMul=1.1;buffFx=[9043];	false
+8154	中级攻击	提升自身10%最大攻击力 / 【升级需高级攻击技能书】	atkMul=1.1;buffFx=[9043];	false
+8155	中级攻击	提升自身12%最大攻击力 / 【升级需高级攻击技能书】	atkMul=1.12;buffFx=[9043];	false
+8156	中级攻击	提升自身14%最大攻击力 / 【升级需高级攻击技能书】	atkMul=1.1400000000000001;buffFx=[9043];	false
+8157	中级攻击	提升自身18%最大攻击力 / 【升级需高级攻击技能书】	atkMul=1.18;buffFx=[9043];	false
+8158	高级攻击	提升自身20%最大攻击力 / 【升级需大师级攻击技能书】	atkMul=1.2;buffFx=[9043];	false
+8159	高级攻击	提升自身21%最大攻击力 / 【升级需大师级攻击技能书】	atkMul=1.21;buffFx=[9043];	false
+8160	高级攻击	提升自身22%最大攻击力 / 【升级需大师级攻击技能书】	atkMul=1.22;buffFx=[9043];	false
+8161	高级攻击	提升自身23%最大攻击力 / 【升级需大师级攻击技能书】	atkMul=1.23;buffFx=[9043];	false
+8162	高级攻击	提升自身28%最大攻击力 / 【升级需大师级攻击技能书】	atkMul=1.28;buffFx=[9043];	false
+8163	高级攻击	提升自身30%最大攻击力 / 【升级需大师级攻击技能书】	atkMul=1.3;buffFx=[9043];	false
+8164	大师级攻击	提升自身30%最大攻击力 / 【已到达最高阶】	atkMul=1.3;buffFx=[9043];	false
+8165	大师级攻击	提升自身31%最大攻击力 / 【已到达最高阶】	atkMul=1.31;buffFx=[9043];	false
+8166	大师级攻击	提升自身32%最大攻击力 / 【已到达最高阶】	atkMul=1.32;buffFx=[9043];	false
+8167	大师级攻击	提升自身33%最大攻击力 / 【已到达最高阶】	atkMul=1.33;buffFx=[9043];	false
+8168	大师级攻击	提升自身34%最大攻击力 / 【已到达最高阶】	atkMul=1.34;buffFx=[9043];	false
+8169	大师级攻击	提升自身36%最大攻击力 / 【已到达最高阶】	atkMul=1.3599999999999999;buffFx=[9043];	false
+8170	大师级攻击	提升自身37%最大攻击力 / 【已到达最高阶】	atkMul=1.37;buffFx=[9043];	false
+8171	大师级攻击	提升自身38%最大攻击力 / 【已到达最高阶】	atkMul=1.38;buffFx=[9043];	false
+8172	大师级攻击	提升自身40%最大攻击力 / 【已到达最高阶】	atkMul=1.4;buffFx=[9043];	false
+8173	初级防御	提升自身2%最攻防御力 / 【升级需中级防御技能书】	dmgTakenMul=0.98;buffFx=[140];	false
+8174	初级防御	提升自身4%最大防御力 / 【升级需中级防御技能书】	dmgTakenMul=0.96;buffFx=[140];	false
+8175	初级防御	提升自身6%最大防御力 / 【升级需中级防御技能书】	dmgTakenMul=0.94;buffFx=[140];	false
+8176	初级防御	提升自身8%最大防御力 / 【升级需中级防御技能书】	dmgTakenMul=0.92;buffFx=[140];	false
+8177	初级防御	提升自身10%最大防御力 / 【升级需中级防御技能书】	dmgTakenMul=0.9;buffFx=[140];	false
+8178	中级防御	提升自身10%最大防御力 / 【升级需高级防御技能书】	dmgTakenMul=0.9;buffFx=[140];	false
+8179	中级防御	提升自身12%最大防御力 / 【升级需高级防御技能书】	dmgTakenMul=0.88;buffFx=[140];	false
+8180	中级防御	提升自身14%最大防御力 / 【升级需高级防御技能书】	dmgTakenMul=0.86;buffFx=[140];	false
+8181	中级防御	提升自身18%最大防御力 / 【升级需高级防御技能书】	dmgTakenMul=0.8200000000000001;buffFx=[140];	false
+8182	高级防御	提升自身20%最大防御力 / 【升级需大师级防御技能书】	dmgTakenMul=0.8;buffFx=[140];	false
+8183	高级防御	提升自身21%最大防御力 / 【升级需大师级防御技能书】	dmgTakenMul=0.79;buffFx=[140];	false
+8184	高级防御	提升自身22%最大防御力 / 【升级需大师级防御技能书】	dmgTakenMul=0.78;buffFx=[140];	false
+8185	高级防御	提升自身23%最大防御力 / 【升级需大师级防御技能书】	dmgTakenMul=0.77;buffFx=[140];	false
+8186	高级防御	提升自身28%最大防御力 / 【升级需大师级防御技能书】	dmgTakenMul=0.72;buffFx=[140];	false
+8187	高级防御	提升自身30%最大防御力 / 【升级需大师级防御技能书】	dmgTakenMul=0.7;buffFx=[140];	false
+8188	大师级防御	提升自身30%最大防御力 / 【已到达最高阶】	dmgTakenMul=0.7;buffFx=[140];	false
+8189	大师级防御	提升自身31%最大防御力 / 【已到达最高阶】	dmgTakenMul=0.69;buffFx=[140];	false
+8190	大师级防御	提升自身32%最大防御力 / 【已到达最高阶】	dmgTakenMul=0.6799999999999999;buffFx=[140];	false
+8191	大师级防御	提升自身33%最大防御力 / 【已到达最高阶】	dmgTakenMul=0.6699999999999999;buffFx=[140];	false
+8192	大师级防御	提升自身34%最大防御力 / 【已到达最高阶】	dmgTakenMul=0.6599999999999999;buffFx=[140];	false
+8193	大师级防御	提升自身36%最大防御力 / 【已到达最高阶】	dmgTakenMul=0.64;buffFx=[140];	false
+8194	大师级防御	提升自身37%最大防御力 / 【已到达最高阶】	dmgTakenMul=0.63;buffFx=[140];	false
+8195	大师级防御	提升自身38%最大防御力 / 【已到达最高阶】	dmgTakenMul=0.62;buffFx=[140];	false
+8196	大师级防御	提升自身40%最大防御力 / 【已到达最高阶】	dmgTakenMul=0.6;buffFx=[140];	false
+8197	初级强身	提升自身1250最大生命值 / 【升级需中级强身技能书】	maxhp=11250;hp=11250;buffFx=[255];	false
+8198	初级强身	提升自身1305最大生命值 / 【升级需中级强身技能书】	maxhp=11305;hp=11305;buffFx=[255];	false
+8199	初级强身	提升自身1360最大生命值 / 【升级需中级强身技能书】	maxhp=11360;hp=11360;buffFx=[255];	false
+8200	初级强身	提升自身1415最大生命值 / 【升级需中级强身技能书】	maxhp=11415;hp=11415;buffFx=[255];	false
+8201	初级强身	提升自身1470最大生命值 / 【升级需中级强身技能书】	maxhp=11470;hp=11470;buffFx=[255];	false
+8202	初级强身	提升自身1525最大生命值 / 【升级需中级强身技能书】	maxhp=11525;hp=11525;buffFx=[255];	false
+8203	初级强身	提升自身1580最大生命值 / 【升级需中级强身技能书】	maxhp=11580;hp=11580;buffFx=[255];	false
+8204	初级强身	提升自身1635最大生命值 / 【升级需中级强身技能书】	maxhp=11635;hp=11635;buffFx=[255];	false
+8205	初级强身	提升自身1690最大生命值 / 【升级需中级强身技能书】	maxhp=11690;hp=11690;buffFx=[255];	false
+8206	初级强身	提升自身1745最大生命值 / 【升级需中级强身技能书】	maxhp=11745;hp=11745;buffFx=[255];	false
+8207	初级强身	提升自身1800最大生命值 / 【升级需中级强身技能书】	maxhp=11800;hp=11800;buffFx=[255];	false
+8208	中级强身	提升自身2850最大生命值 / 【升级需高级强身技能书】	maxhp=12850;hp=12850;buffFx=[255];	false
+8209	中级强身	提升自身2965最大生命值 / 【升级需高级强身技能书】	maxhp=12965;hp=12965;buffFx=[255];	false
+8210	中级强身	提升自身3080最大生命值 / 【升级需高级强身技能书】	maxhp=13080;hp=13080;buffFx=[255];	false
+8211	中级强身	提升自身3195最大生命值 / 【升级需高级强身技能书】	maxhp=13195;hp=13195;buffFx=[255];	false
+8212	中级强身	提升自身3310最大生命值 / 【升级需高级强身技能书】	maxhp=13310;hp=13310;buffFx=[255];	false
+8213	中级强身	提升自身3425最大生命值 / 【升级需高级强身技能书】	maxhp=13425;hp=13425;buffFx=[255];	false
+8214	中级强身	提升自身3540最大生命值 / 【升级需高级强身技能书】	maxhp=13540;hp=13540;buffFx=[255];	false
+8215	中级强身	提升自身3655最大生命值 / 【升级需高级强身技能书】	maxhp=13655;hp=13655;buffFx=[255];	false
+8216	中级强身	提升自身3770最大生命值 / 【升级需高级强身技能书】	maxhp=13770;hp=13770;buffFx=[255];	false
+8217	中级强身	提升自身3885最大生命值 / 【升级需高级强身技能书】	maxhp=13885;hp=13885;buffFx=[255];	false
+8218	中级强身	提升自身4000最大生命值 / 【升级需高级强身技能书】	maxhp=14000;hp=14000;buffFx=[255];	false
+8219	高级强身	提升自身5200最大生命值 / 【已到达最高阶】	maxhp=15200;hp=15200;buffFx=[255];	false
+8220	高级强身	提升自身5410最大生命值 / 【已到达最高阶】	maxhp=15410;hp=15410;buffFx=[255];	false
+8221	高级强身	提升自身5620最大生命值 / 【已到达最高阶】	maxhp=15620;hp=15620;buffFx=[255];	false
+8222	高级强身	提升自身5830最大生命值 / 【已到达最高阶】	maxhp=15830;hp=15830;buffFx=[255];	false
+8223	高级强身	提升自身6040最大生命值 / 【已到达最高阶】	maxhp=16040;hp=16040;buffFx=[255];	false
+8224	高级强身	提升自身6250最大生命值 / 【已到达最高阶】	maxhp=16250;hp=16250;buffFx=[255];	false
+8225	高级强身	提升自身6460最大生命值 / 【已到达最高阶】	maxhp=16460;hp=16460;buffFx=[255];	false
+8226	高级强身	提升自身6670最大生命值 / 【已到达最高阶】	maxhp=16670;hp=16670;buffFx=[255];	false
+8227	高级强身	提升自身6880最大生命值 / 【已到达最高阶】	maxhp=16880;hp=16880;buffFx=[255];	false
+8228	高级强身	提升自身7090最大生命值 / 【已到达最高阶】	maxhp=17090;hp=17090;buffFx=[255];	false
+8229	高级强身	提升自身7300最大生命值 / 【已到达最高阶】	maxhp=17300;hp=17300;buffFx=[255];	false
+8230	初级进攻	提升自身800最大攻击力 / 【升级需中级进攻技能书】	flatAtk=800.0;buffFx=[9043];	false
+8231	初级进攻	提升自身830最大攻击力 / 【升级需中级进攻技能书】	flatAtk=830.0;buffFx=[9043];	false
+8232	初级进攻	提升自身860最大攻击力 / 【升级需中级进攻技能书】	flatAtk=860.0;buffFx=[9043];	false
+8233	初级进攻	提升自身890最大攻击力 / 【升级需中级进攻技能书】	flatAtk=890.0;buffFx=[9043];	false
+8234	初级进攻	提升自身920最大攻击力 / 【升级需中级进攻技能书】	flatAtk=920.0;buffFx=[9043];	false
+8235	初级进攻	提升自身950最大攻击力 / 【升级需中级进攻技能书】	flatAtk=950.0;buffFx=[9043];	false
+8236	初级进攻	提升自身980最大攻击力 / 【升级需中级进攻技能书】	flatAtk=980.0;buffFx=[9043];	false
+8237	初级进攻	提升自身1010最大攻击力 / 【升级需中级进攻技能书】	flatAtk=1010.0;buffFx=[9043];	false
+8238	初级进攻	提升自身1040最大攻击力 / 【升级需中级进攻技能书】	flatAtk=1040.0;buffFx=[9043];	false
+8239	初级进攻	提升自身1070最大攻击力 / 【升级需中级进攻技能书】	flatAtk=1070.0;buffFx=[9043];	false
+8240	初级进攻	提升自身1100最大攻击力 / 【升级需中级进攻技能书】	flatAtk=1100.0;buffFx=[9043];	false
+8241	中级进攻	提升自身1500最大攻击力 / 【升级需高级进攻技能书】	flatAtk=1500.0;buffFx=[9043];	false
+8242	中级进攻	提升自身1560最大攻击力 / 【升级需高级进攻技能书】	flatAtk=1560.0;buffFx=[9043];	false
+8243	中级进攻	提升自身1620最大攻击力 / 【升级需高级进攻技能书】	flatAtk=1620.0;buffFx=[9043];	false
+8244	中级进攻	提升自身1680最大攻击力 / 【升级需高级进攻技能书】	flatAtk=1680.0;buffFx=[9043];	false
+8245	中级进攻	提升自身1740最大攻击力 / 【升级需高级进攻技能书】	flatAtk=1740.0;buffFx=[9043];	false
+8246	中级进攻	提升自身1800最大攻击力 / 【升级需高级进攻技能书】	flatAtk=1800.0;buffFx=[9043];	false
+8247	中级进攻	提升自身1860最大攻击力 / 【升级需高级进攻技能书】	flatAtk=1860.0;buffFx=[9043];	false
+8248	中级进攻	提升自身1920最大攻击力 / 【升级需高级进攻技能书】	flatAtk=1920.0;buffFx=[9043];	false
+8249	中级进攻	提升自身1980最大攻击力 / 【升级需高级进攻技能书】	flatAtk=1980.0;buffFx=[9043];	false
+8250	中级进攻	提升自身2040最大攻击力 / 【升级需高级进攻技能书】	flatAtk=2040.0;buffFx=[9043];	false
+8251	中级进攻	提升自身2100最大攻击力 / 【升级需高级进攻技能书】	flatAtk=2100.0;buffFx=[9043];	false
+8252	高级进攻	提升自身2450最大攻击力 / 【已到达最高阶】	flatAtk=2450.0;buffFx=[9043];	false
+8253	高级进攻	提升自身2555最大攻击力 / 【已到达最高阶】	flatAtk=2555.0;buffFx=[9043];	false
+8254	高级进攻	提升自身2660最大攻击力 / 【已到达最高阶】	flatAtk=2660.0;buffFx=[9043];	false
+8255	高级进攻	提升自身2765最大攻击力 / 【已到达最高阶】	flatAtk=2765.0;buffFx=[9043];	false
+8256	高级进攻	提升自身2870最大攻击力 / 【已到达最高阶】	flatAtk=2870.0;buffFx=[9043];	false
+8257	高级进攻	提升自身2975最大攻击力 / 【已到达最高阶】	flatAtk=2975.0;buffFx=[9043];	false
+8258	高级进攻	提升自身3080最大攻击力 / 【已到达最高阶】	flatAtk=3080.0;buffFx=[9043];	false
+8259	高级进攻	提升自身3185最大攻击力 / 【已到达最高阶】	flatAtk=3185.0;buffFx=[9043];	false
+8260	高级进攻	提升自身3290最大攻击力 / 【已到达最高阶】	flatAtk=3290.0;buffFx=[9043];	false
+8261	高级进攻	提升自身3395最大攻击力 / 【已到达最高阶】	flatAtk=3395.0;buffFx=[9043];	false
+8262	高级进攻	提升自身3500最大攻击力 / 【已到达最高阶】	flatAtk=3500.0;buffFx=[9043];	false
+8263	初级防守	提升自身400最大防御力 / 【升级需中级防守技能书】	dmgTakenMul=0.9523809523809523;buffFx=[140];	false
+8264	初级防守	提升自身420最大防御力 / 【升级需中级防守技能书】	dmgTakenMul=0.9501187648456058;buffFx=[140];	false
+8265	初级防守	提升自身440最大防御力 / 【升级需中级防守技能书】	dmgTakenMul=0.9478672985781991;buffFx=[140];	false
+8266	初级防守	提升自身460最大防御力 / 【升级需中级防守技能书】	dmgTakenMul=0.9456264775413712;buffFx=[140];	false
+8267	初级防守	提升自身480最大防御力 / 【升级需中级防守技能书】	dmgTakenMul=0.9433962264150944;buffFx=[140];	false
+8268	初级防守	提升自身500最大防御力 / 【升级需中级防守技能书】	dmgTakenMul=0.9411764705882353;buffFx=[140];	false
+8269	初级防守	提升自身520最大防御力 / 【升级需中级防守技能书】	dmgTakenMul=0.9389671361502347;buffFx=[140];	false
+8270	初级防守	提升自身540最大防御力 / 【升级需中级防守技能书】	dmgTakenMul=0.936768149882904;buffFx=[140];	false
+8271	初级防守	提升自身560最大防御力 / 【升级需中级防守技能书】	dmgTakenMul=0.9345794392523364;buffFx=[140];	false
+8272	初级防守	提升自身580最大防御力 / 【升级需中级防守技能书】	dmgTakenMul=0.9324009324009324;buffFx=[140];	false
+8273	初级防守	提升自身600最大防御力 / 【升级需中级防守技能书】	dmgTakenMul=0.9302325581395349;buffFx=[140];	false
+8274	中级防守	提升自身850最大防御力 / 【升级需高级防守技能书】	dmgTakenMul=0.903954802259887;buffFx=[140];	false
+8275	中级防守	提升自身885最大防御力 / 【升级需高级防守技能书】	dmgTakenMul=0.9003939223410242;buffFx=[140];	false
+8276	中级防守	提升自身920最大防御力 / 【升级需高级防守技能书】	dmgTakenMul=0.8968609865470852;buffFx=[140];	false
+8277	中级防守	提升自身955最大防御力 / 【升级需高级防守技能书】	dmgTakenMul=0.8933556672250139;buffFx=[140];	false
+8278	中级防守	提升自身990最大防御力 / 【升级需高级防守技能书】	dmgTakenMul=0.8898776418242491;buffFx=[140];	false
+8279	中级防守	提升自身1025最大防御力 / 【升级需高级防守技能书】	dmgTakenMul=0.8864265927977839;buffFx=[140];	false
+8280	中级防守	提升自身1060最大防御力 / 【升级需高级防守技能书】	dmgTakenMul=0.8830022075055187;buffFx=[140];	false
+8281	中级防守	提升自身1095最大防御力 / 【升级需高级防守技能书】	dmgTakenMul=0.879604178119846;buffFx=[140];	false
+8282	中级防守	提升自身1130最大防御力 / 【升级需高级防守技能书】	dmgTakenMul=0.8762322015334063;buffFx=[140];	false
+8283	中级防守	提升自身1165最大防御力 / 【升级需高级防守技能书】	dmgTakenMul=0.8728859792689581;buffFx=[140];	false
+8284	中级防守	提升自身1200最大防御力 / 【升级需高级防守技能书】	dmgTakenMul=0.8695652173913043;buffFx=[140];	false
+8285	高级防守	提升自身1550最大防御力 / 【已到达最高阶】	dmgTakenMul=0.837696335078534;buffFx=[140];	false
+8286	高级防守	提升自身1615最大防御力 / 【已到达最高阶】	dmgTakenMul=0.8320332813312532;buffFx=[140];	false
+8287	高级防守	提升自身1680最大防御力 / 【已到达最高阶】	dmgTakenMul=0.8264462809917356;buffFx=[140];	false
+8288	高级防守	提升自身1745最大防御力 / 【已到达最高阶】	dmgTakenMul=0.8209338122113905;buffFx=[140];	false
+8289	高级防守	提升自身1810最大防御力 / 【已到达最高阶】	dmgTakenMul=0.8154943934760448;buffFx=[140];	false
+8290	高级防守	提升自身1875最大防御力 / 【已到达最高阶】	dmgTakenMul=0.810126582278481;buffFx=[140];	false
+8291	高级防守	提升自身1940最大防御力 / 【已到达最高阶】	dmgTakenMul=0.8048289738430583;buffFx=[140];	false
+8292	高级防守	提升自身2005最大防御力 / 【已到达最高阶】	dmgTakenMul=0.7996001999000499;buffFx=[140];	false
+8293	高级防守	提升自身2070最大防御力 / 【已到达最高阶】	dmgTakenMul=0.7944389275074479;buffFx=[140];	false
+8294	高级防守	提升自身2135最大防御力 / 【已到达最高阶】	dmgTakenMul=0.7893438579181056;buffFx=[140];	false
+8295	高级防守	提升自身2200最大防御力 / 【已到达最高阶】	dmgTakenMul=0.7843137254901961;buffFx=[140];	false
+8296	初级隐匿	被目标反击的几率减少1% / 【升级需中级隐匿技能书】	hideChance=0.01;	false
+8297	初级隐匿	被目标反击的几率减少2% / 【升级需中级隐匿技能书】	hideChance=0.02;	false
+8298	初级隐匿	被目标反击的几率减少3% / 【升级需中级隐匿技能书】	hideChance=0.03;	false
+8299	初级隐匿	被目标反击的几率减少4% / 【升级需中级隐匿技能书】	hideChance=0.04;	false
+8300	初级隐匿	被目标反击的几率减少5% / 【升级需中级隐匿技能书】	hideChance=0.05;	false
+8301	中级隐匿	被目标反击的几率减少5% / 【升级需高级隐匿技能书】	hideChance=0.05;	false
+8302	中级隐匿	被目标反击的几率减少6% / 【升级需高级隐匿技能书】	hideChance=0.06;	false
+8303	中级隐匿	被目标反击的几率减少7% / 【升级需高级隐匿技能书】	hideChance=0.07;	false
+8304	中级隐匿	被目标反击的几率减少8% / 【升级需高级隐匿技能书】	hideChance=0.08;	false
+8305	中级隐匿	被目标反击的几率减少9% / 【升级需高级隐匿技能书】	hideChance=0.09;	false
+8306	中级隐匿	被目标反击的几率减少10% / 【升级需高级隐匿技能书】	hideChance=0.1;	false
+8307	高级隐匿	被目标反击的几率减少10% / 【升级需大师级隐匿技能书】	hideChance=0.1;	false
+8308	高级隐匿	被目标反击的几率减少11% / 【升级需大师级隐匿技能书】	hideChance=0.11;	false
+8309	高级隐匿	被目标反击的几率减少12% / 【升级需大师级隐匿技能书】	hideChance=0.12;	false
+8310	高级隐匿	被目标反击的几率减少13% / 【升级需大师级隐匿技能书】	hideChance=0.13;	false
+8311	高级隐匿	被目标反击的几率减少14% / 【升级需大师级隐匿技能书】	hideChance=0.14;	false
+8312	高级隐匿	被目标反击的几率减少15% / 【升级需大师级隐匿技能书】	hideChance=0.15;	false
+8313	高级隐匿	被目标反击的几率减少16% / 【升级需大师级隐匿技能书】	hideChance=0.16;	false
+8314	大师级隐匿	被目标反击的几率减少16% / 【已到达最高阶】	hideChance=0.16;	false
+8315	大师级隐匿	被目标反击的几率减少17% / 【已到达最高阶】	hideChance=0.17;	false
+8316	大师级隐匿	被目标反击的几率减少18% / 【已到达最高阶】	hideChance=0.18;	false
+8317	大师级隐匿	被目标反击的几率减少19% / 【已到达最高阶】	hideChance=0.19;	false
+8318	大师级隐匿	被目标反击的几率减少20% / 【已到达最高阶】	hideChance=0.2;	false
+8319	大师级隐匿	被目标反击的几率减少21% / 【已到达最高阶】	hideChance=0.21;	false
+8320	大师级隐匿	被目标反击的几率减少22% / 【已到达最高阶】	hideChance=0.22;	false
+8321	大师级隐匿	被目标反击的几率减少23% / 【已到达最高阶】	hideChance=0.23;	false
+8322	大师级隐匿	被目标反击的几率减少24% / 【已到达最高阶】	hideChance=0.24;	false
+8323	大师级隐匿	被目标反击的几率减少25% / 【已到达最高阶】	hideChance=0.25;	false
+8324	初级破击	被目标格挡的几率减少1% / 【升级需中级破击技能书】	breakChance=0.01;	false
+8325	初级破击	被目标格挡的几率减少2% / 【升级需中级破击技能书】	breakChance=0.02;	false
+8326	初级破击	被目标格挡的几率减少3% / 【升级需中级破击技能书】	breakChance=0.03;	false
+8327	初级破击	被目标格挡的几率减少4% / 【升级需中级破击技能书】	breakChance=0.04;	false
+8328	初级破击	被目标格挡的几率减少5% / 【升级需中级破击技能书】	breakChance=0.05;	false
+8329	中级破击	被目标格挡的几率减少5% / 【升级需高级破击技能书】	breakChance=0.05;	false
+8330	中级破击	被目标格挡的几率减少6% / 【升级需高级破击技能书】	breakChance=0.06;	false
+8331	中级破击	被目标格挡的几率减少7% / 【升级需高级破击技能书】	breakChance=0.07;	false
+8332	中级破击	被目标格挡的几率减少8% / 【升级需高级破击技能书】	breakChance=0.08;	false
+8333	中级破击	被目标格挡的几率减少9% / 【升级需高级破击技能书】	breakChance=0.09;	false
+8334	中级破击	被目标格挡的几率减少10% / 【升级需高级破击技能书】	breakChance=0.1;	false
+8335	高级破击	被目标格挡的几率减少10% / 【升级需大师级破击技能书】	breakChance=0.1;	false
+8336	高级破击	被目标格挡的几率减少11% / 【升级需大师级破击技能书】	breakChance=0.11;	false
+8337	高级破击	被目标格挡的几率减少12% / 【升级需大师级破击技能书】	breakChance=0.12;	false
+8338	高级破击	被目标格挡的几率减少13% / 【升级需大师级破击技能书】	breakChance=0.13;	false
+8339	高级破击	被目标格挡的几率减少14% / 【升级需大师级破击技能书】	breakChance=0.14;	false
+8340	高级破击	被目标格挡的几率减少15% / 【升级需大师级破击技能书】	breakChance=0.15;	false
+8341	高级破击	被目标格挡的几率减少16% / 【升级需大师级破击技能书】	breakChance=0.16;	false
+8342	大师级破击	被目标格挡的几率减少16% / 【已到达最高阶】	breakChance=0.16;	false
+8343	大师级破击	被目标格挡的几率减少17% / 【已到达最高阶】	breakChance=0.17;	false
+8344	大师级破击	被目标格挡的几率减少18% / 【已到达最高阶】	breakChance=0.18;	false
+8345	大师级破击	被目标格挡的几率减少19% / 【已到达最高阶】	breakChance=0.19;	false
+8346	大师级破击	被目标格挡的几率减少20% / 【已到达最高阶】	breakChance=0.2;	false
+8347	大师级破击	被目标格挡的几率减少21% / 【已到达最高阶】	breakChance=0.21;	false
+8348	大师级破击	被目标格挡的几率减少22% / 【已到达最高阶】	breakChance=0.22;	false
+8349	大师级破击	被目标格挡的几率减少23% / 【已到达最高阶】	breakChance=0.23;	false
+8350	大师级破击	被目标格挡的几率减少24% / 【已到达最高阶】	breakChance=0.24;	false
+8351	大师级破击	被目标格挡的几率减少25% / 【已到达最高阶】	breakChance=0.25;	false
+8352	初级韧性	受到爆击伤害的几率减少1% / 【升级需中级韧性技能书】	critResist=0.01;	false
+8353	初级韧性	受到爆击伤害的几率减少2% / 【升级需中级韧性技能书】	critResist=0.02;	false
+8354	初级韧性	受到爆击伤害的几率减少3% / 【升级需中级韧性技能书】	critResist=0.03;	false
+8355	初级韧性	受到爆击伤害的几率减少4% / 【升级需中级韧性技能书】	critResist=0.04;	false
+8356	初级韧性	受到爆击伤害的几率减少5% / 【升级需中级韧性技能书】	critResist=0.05;	false
+8357	中级韧性	受到爆击伤害的几率减少5% / 【升级需高级韧性技能书】	critResist=0.05;	false
+8358	中级韧性	受到爆击伤害的几率减少6% / 【升级需高级韧性技能书】	critResist=0.06;	false
+8359	中级韧性	受到爆击伤害的几率减少7% / 【升级需高级韧性技能书】	critResist=0.07;	false
+8360	中级韧性	受到爆击伤害的几率减少8% / 【升级需高级韧性技能书】	critResist=0.08;	false
+8361	中级韧性	受到爆击伤害的几率减少9% / 【升级需高级韧性技能书】	critResist=0.09;	false
+8362	中级韧性	受到爆击伤害的几率减少10% / 【升级需高级韧性技能书】	critResist=0.1;	false
+8363	高级韧性	受到爆击伤害的几率减少10% / 【升级需大师级韧性技能书】	critResist=0.1;	false
+8364	高级韧性	受到爆击伤害的几率减少11% / 【升级需大师级韧性技能书】	critResist=0.11;	false
+8365	高级韧性	受到爆击伤害的几率减少12% / 【升级需大师级韧性技能书】	critResist=0.12;	false
+8366	高级韧性	受到爆击伤害的几率减少13% / 【升级需大师级韧性技能书】	critResist=0.13;	false
+8367	高级韧性	受到爆击伤害的几率减少14% / 【升级需大师级韧性技能书】	critResist=0.14;	false
+8368	高级韧性	受到爆击伤害的几率减少15% / 【升级需大师级韧性技能书】	critResist=0.15;	false
+8369	高级韧性	受到爆击伤害的几率减少16% / 【升级需大师级韧性技能书】	critResist=0.16;	false
+8370	大师级韧性	受到爆击伤害的几率减少16% / 【已到达最高阶】	critResist=0.16;	false
+8371	大师级韧性	受到爆击伤害的几率减少17% / 【已到达最高阶】	critResist=0.17;	false
+8372	大师级韧性	受到爆击伤害的几率减少18% / 【已到达最高阶】	critResist=0.18;	false
+8373	大师级韧性	受到爆击伤害的几率减少19% / 【已到达最高阶】	critResist=0.19;	false
+8374	大师级韧性	受到爆击伤害的几率减少20% / 【已到达最高阶】	critResist=0.2;	false
+8375	大师级韧性	受到爆击伤害的几率减少21% / 【已到达最高阶】	critResist=0.21;	false
+8376	大师级韧性	受到爆击伤害的几率减少22% / 【已到达最高阶】	critResist=0.22;	false
+8377	大师级韧性	受到爆击伤害的几率减少23% / 【已到达最高阶】	critResist=0.23;	false
+8378	大师级韧性	受到爆击伤害的几率减少24% / 【已到达最高阶】	critResist=0.24;	false
+8379	大师级韧性	受到爆击伤害的几率减少25% / 【已到达最高阶】	critResist=0.25;	false
