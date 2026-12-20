@@ -1,6 +1,6 @@
 # 神魔三国 · 单机增强版
 
-基于原始单机版 `神魔三国.apk.1.1` 制作的安卓单机增强版，当前版本 **1.4.1 (25)**。
+基于原始单机版 `神魔三国.apk.1.1` 制作的安卓单机增强版，当前版本 **1.4.2 (26)**。
 
 内置服务端 `com.single.gm.LocalServer`（监听 `127.0.0.1:10000`），通过扩展层 `com.single.gm.LocalServerExt` 补齐/修复原单机服务端缺失的协议，无需联网、无需模拟器。
 
@@ -73,11 +73,11 @@ adb install -r work/ext_build/signed/shenmo_ext_unsigned-aligned-debugSigned.apk
 
 ```yaml
 versionInfo:
-  versionCode: 25
-  versionName: 1.4.1
+  versionCode: 26
+  versionName: 1.4.2
 ```
 
-- `work/apktool_test/assets/version`：写入 `1.4.1`
+- `work/apktool_test/assets/version`：写入 `1.4.2`
 
 修改后重新执行 `cd work && zsh build.sh`。
 
