@@ -952,6 +952,61 @@ public class TaskTest {
                         && "7".equals(String.valueOf(errRsp.opt("reqId"))),
                 "sendErrorForFailedRequest replies rc=3000 instead of dropping request");
 
+        // 29. 集市-道具第2~4页目录项可购买，宝箱/福袋可正常打开
+        int[] catalogIds = {30004, 30005, 30006, 30007, 30008, 30009, 30012, 40025, 40026, 40027, 40050, 40051,
+                90005, 90006, 11053, 11065, 11066, 11067, 11069, 11070, 11071, 11101, 12000, 12001, 11050, 11051};
+        JSONObject mallList = send(c4, "Mall.getMallList", req("tp", 1));
+        JSONArray mallOffers = mallList == null || mallList.optJSONObject("dt") == null ? null : mallList.optJSONObject("dt").optJSONArray("ml");
+        boolean pricedAll = mallOffers != null;
+        for (int id : catalogIds) {
+            boolean found = false;
+            if (mallOffers != null) {
+                for (int i = 0; i < mallOffers.length(); i++) {
+                    JSONObject o = mallOffers.optJSONObject(i);
+                    if (o != null && o.optInt("tid", 0) == id && o.optInt("am", 0) > 0
+                            && o.optInt("mt", 0) == 1 && "2".equals(o.optString("tag", ""))) {
+                        found = true;
+                        break;
+                    }
+                }
+            }
+            if (!found) pricedAll = false;
+        }
+        check(pricedAll, "all 26 tavern tool catalog items are priced purchasable offers");
+        u4.put("gd", 100000L);
+        long gdBeforeBuy = u4.optLong("gd", 0);
+        int blueBeforeBuy = toolCount(st4, 30004);
+        JSONObject buyBluePack = send(c4, "Mall.buy", req("mid", 1101, "nm", 1, "dc", 100));
+        check(buyBluePack != null && buyBluePack.optInt("rc", -1) == 1000
+                        && u4.optLong("gd", 0) == gdBeforeBuy - 50 && toolCount(st4, 30004) == blueBeforeBuy + 1,
+                "buy blue material pack for 50 gold");
+        JSONObject openBluePack = send(c4, "Tool.openGiftBox", req("tid", 30004));
+        JSONArray blueHeroes = openBluePack == null || openBluePack.optJSONObject("dt") == null ? null
+                : openBluePack.optJSONObject("dt").optJSONObject("dr").optJSONArray("hls");
+        check(openBluePack != null && openBluePack.optInt("rc", -1) == 1000
+                        && blueHeroes != null && blueHeroes.length() == 4 && toolCount(st4, 30004) == blueBeforeBuy,
+                "open blue material pack gives 4 blue trainers");
+        JSONObject buySilverChest = send(c4, "Mall.buy", req("mid", 1113, "nm", 1, "dc", 100));
+        check(buySilverChest != null && buySilverChest.optInt("rc", -1) == 1000 && toolCount(st4, 90005) == 1,
+                "buy silver chest for 30 gold");
+        JSONObject openChestNoKey = send(c4, "Tool.openGiftBox", req("tid", 90005));
+        check(openChestNoKey != null && openChestNoKey.optInt("rc", -1) == 2002 && toolCount(st4, 90005) == 1,
+                "silver chest requires silver key");
+        JSONObject buySilverKey = send(c4, "Mall.buy", req("mid", 1117, "nm", 1, "dc", 100));
+        check(buySilverKey != null && buySilverKey.optInt("rc", -1) == 1000 && toolCount(st4, 11066) == 1,
+                "buy silver key for 30 gold");
+        JSONObject openChestWithKey = send(c4, "Tool.openGiftBox", req("tid", 90005));
+        check(openChestWithKey != null && openChestWithKey.optInt("rc", -1) == 1000
+                        && toolCount(st4, 90005) == 0 && toolCount(st4, 11066) == 0,
+                "silver chest opens and consumes silver key");
+        JSONObject buyRedPack = send(c4, "Mall.buy", req("mid", 1111, "nm", 1, "dc", 100));
+        JSONObject openRedPack = buyRedPack == null ? null : send(c4, "Tool.openGiftBox", req("tid", 40050));
+        check(buyRedPack != null && buyRedPack.optInt("rc", -1) == 1000
+                        && openRedPack != null && openRedPack.optInt("rc", -1) == 1000
+                        && toolCount(st4, 40050) == 0
+                        && openRedPack.optJSONObject("dt").optJSONObject("dr").optJSONArray("tls").length() > 0,
+                "new year red pack opens into experience/contract/5-star rewards");
+
         System.out.println("RESULT pass=" + pass + " fail=" + fail);
         if (fail > 0) System.exit(1);
     }

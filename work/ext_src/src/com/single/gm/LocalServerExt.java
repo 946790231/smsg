@@ -3717,7 +3717,19 @@ public class LocalServerExt {
             c.sendRsp(act, 2001, id, new JSONObject());
             return true;
         }
-        if (toolCount(st, tid) <= 0) {
+        int chestKey = 0;
+        if (tid == 90005) chestKey = 11066;      // 白银宝箱 -> 白银钥匙
+        else if (tid == 90006) chestKey = 11067; // 黄金宝箱 -> 黄金钥匙
+        if (chestKey > 0) {
+            if (toolCount(st, tid) <= 0) {
+                c.sendRsp(act, 2001, id, new JSONObject());
+                return true;
+            }
+            if (toolCount(st, chestKey) <= 0) {
+                c.sendRsp(act, 2002, id, new JSONObject());
+                return true;
+            }
+        } else if (toolCount(st, tid) <= 0) {
             c.sendRsp(act, 2002, id, new JSONObject());
             return true;
         }
@@ -3771,6 +3783,44 @@ public class LocalServerExt {
             case 40014: { int b = pickSkillBook(1, 3); addTool(st, b, 1); tlsOut.put(toolDrop(b, 1)); break; }
             case 40015: { int b = pickSkillBook(2, 3); addTool(st, b, 1); tlsOut.put(toolDrop(b, 1)); break; }
             case 40016: { int b = pickSkillBook(2, 4); addTool(st, b, 1); tlsOut.put(toolDrop(b, 1)); break; }
+            case 40050: { // 新春红包
+                int roll = RND.nextInt(100);
+                if (roll < 35) { addTool(st, 40025, 2); tlsOut.put(toolDrop(40025, 2)); }
+                else if (roll < 60) { addTool(st, 40026, 1); tlsOut.put(toolDrop(40026, 1)); }
+                else if (roll < 75) { addTool(st, 40027, 1); tlsOut.put(toolDrop(40027, 1)); }
+                else if (roll < 88) { addTool(st, 20000, 80); tlsOut.put(toolDrop(20000, 80)); }
+                else { addTool(st, 40003, 1); tlsOut.put(toolDrop(40003, 1)); }
+                break;
+            }
+            case 40051: { // 新春福袋
+                int roll = RND.nextInt(100);
+                if (roll < 30) { addTool(st, 40026, 3); tlsOut.put(toolDrop(40026, 3)); }
+                else if (roll < 55) { addTool(st, 40027, 2); tlsOut.put(toolDrop(40027, 2)); }
+                else if (roll < 70) { addTool(st, 40009, 3); tlsOut.put(toolDrop(40009, 3)); }
+                else if (roll < 85) { addTool(st, 20000, 200); tlsOut.put(toolDrop(20000, 200)); }
+                else { addTool(st, 40003, 2); tlsOut.put(toolDrop(40003, 2)); }
+                break;
+            }
+            case 90005: { // 白银宝箱（消耗1枚白银钥匙）
+                co = 30000;
+                int roll = RND.nextInt(100);
+                if (roll < 45) { addTool(st, 11068, 5); tlsOut.put(toolDrop(11068, 5)); }
+                else if (roll < 70) { addTool(st, 40008, 1); tlsOut.put(toolDrop(40008, 1)); }
+                else if (roll < 90) { addTool(st, 11007, 1); tlsOut.put(toolDrop(11007, 1)); }
+                else { addTool(st, 11008, 1); tlsOut.put(toolDrop(11008, 1)); }
+                break;
+            }
+            case 90006: { // 黄金宝箱（消耗1枚黄金钥匙）
+                co = 100000;
+                int roll = RND.nextInt(100);
+                if (roll < 40) {
+                    addTool(st, 11008, 1); tlsOut.put(toolDrop(11008, 1));
+                    addTool(st, 11068, 10); tlsOut.put(toolDrop(11068, 10));
+                } else if (roll < 70) { addTool(st, 11009, 1); tlsOut.put(toolDrop(11009, 1)); }
+                else if (roll < 90) { addTool(st, 40009, 1); tlsOut.put(toolDrop(40009, 1)); }
+                else { addTool(st, 40003, 1); tlsOut.put(toolDrop(40003, 1)); }
+                break;
+            }
             default:
                 co = 5000;
                 addTool(st, 11005, 1);
@@ -3784,6 +3834,7 @@ public class LocalServerExt {
         }
         if (co > 0) addCopper(u, co);
         if (gd > 0) addGold(u, gd);
+        if (chestKey > 0) addTool(st, chestKey, -1);
         addTool(st, tid, -1);
         save();
         JSONObject dr = drop(co, 0, gd, tlsOut);
@@ -8351,7 +8402,34 @@ public class LocalServerExt {
             {1017, 11016, 1, 1, 500, 1},
             {1018, 11017, 1, 1, 500, 1},
             {1019, 11018, 1, 1, 500, 1},
-            {1020, 11019, 1, 1, 500, 1}
+            {1020, 11019, 1, 1, 500, 1},
+            // 集市-道具 第 2~4 页原目录展示项：补充可购买价格（单位：元宝）
+            {1101, 30004, 1, 1, 50, 2},   // 蓝色素材卡包
+            {1102, 30005, 1, 1, 120, 2},  // 紫色素材卡包
+            {1103, 30006, 1, 1, 500, 2},  // 魏国武将包
+            {1104, 30007, 1, 1, 500, 2},  // 蜀国武将包
+            {1105, 30008, 1, 1, 500, 2},  // 吴国武将包
+            {1106, 30009, 1, 1, 500, 2},  // 群英武将包
+            {1107, 30012, 1, 1, 240, 2},  // 橙色素材卡包
+            {1108, 40025, 1, 1, 30, 2},   // 初级经验卡包
+            {1109, 40026, 1, 1, 60, 2},   // 高级经验卡包
+            {1110, 40027, 1, 1, 120, 2},  // 超级经验卡包
+            {1111, 40050, 1, 1, 200, 2},  // 新春红包
+            {1112, 40051, 1, 1, 500, 2},  // 新春福袋
+            {1113, 90005, 1, 1, 30, 2},   // 白银宝箱
+            {1114, 90006, 1, 1, 100, 2},  // 黄金宝箱
+            {1115, 11053, 1, 1, 50, 2},   // 幸运珠
+            {1116, 11065, 1, 1, 10, 2},   // 青铜钥匙
+            {1117, 11066, 1, 1, 30, 2},   // 白银钥匙
+            {1118, 11067, 1, 1, 80, 2},   // 黄金钥匙
+            {1119, 11069, 1, 1, 30, 2},   // 一星注灵石
+            {1120, 11070, 1, 1, 100, 2},  // 二星注灵石
+            {1121, 11071, 1, 1, 300, 2},  // 三星注灵石
+            {1122, 11101, 1, 1, 200, 2},  // 建帮令
+            {1123, 12000, 1, 1, 10, 2},   // 火急令
+            {1124, 12001, 1, 1, 20, 2},   // 突击令
+            {1125, 11050, 1, 1, 800, 2},  // 鬼之合约
+            {1126, 11051, 1, 1, 20, 2}    // 转生丹
     };
     private static final int[] VIP_PACK_PRICES = {100, 200, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000};
     private static final int[] MALL_CATALOG_IDS = {
