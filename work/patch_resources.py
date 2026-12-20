@@ -58,45 +58,36 @@ def patch_net_response(plain):
     return plain[:idx] + insert + plain[idx + len(needle):]
 
 
-REPLACE_FILES = [
-    'TaskPanel.lua',
-    'EffectUtils.lua',
-    'FightResultUIPanel.lua',
-    'UserGuideManager.lua',
-    'ConditionGuideManager.lua',
-]
-
-
 def main():
     rz = os.path.join(BASE, 'apktool_test', 'assets', 'resources.zip')
     tmp = rz + '.tmp'
+    client_dir = os.path.join(BASE, 'client_src')
+    REPLACE_FILES = sorted(f for f in os.listdir(client_dir) if f.endswith('.lua'))
     replacements = {}
     for name in REPLACE_FILES:
-        path = os.path.join(BASE, 'client_src', name)
-        if not os.path.isfile(path):
-            raise SystemExit('missing client_src/' + name)
-        replacements[name] = open(path, 'rb').read()
+        replacements[name] = open(os.path.join(client_dir, name), 'rb').read()
 
     zin = zipfile.ZipFile(rz, 'r')
     items = []
     changed = 0
-    replaced = set()
+    seen = set()
     for info in zin.infolist():
         data = zin.read(info.filename)
         if info.filename in replacements:
             dec_lua.file_decrypt(data)
             data = encrypt_lua(replacements[info.filename])
             changed += 1
-            replaced.add(info.filename)
-        elif info.filename == 'NetResponseHelper.lua':
-            old, _ = dec_lua.file_decrypt(data)
-            old = old.rstrip(b'\x00')
-            patched = patch_net_response(old)
-            if patched != old:
-                data = encrypt_lua(patched)
-                changed += 1
+            seen.add(info.filename)
         items.append((info, data))
     zin.close()
+    for name in REPLACE_FILES:
+        if name in seen:
+            continue
+        zi = zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
+        zi.compress_type = zipfile.ZIP_DEFLATED
+        zi.external_attr = 0o600 << 16
+        items.append((zi, encrypt_lua(replacements[name])))
+        changed += 1
 
     zout = zipfile.ZipFile(tmp, 'w')
     for info, data in items:
@@ -115,11 +106,9 @@ def main():
     for name in REPLACE_FILES:
         plain, _ = dec_lua.file_decrypt(z.read(name))
         ok = plain.rstrip(b'\x00') == replacements[name]
-        print(name, 'matches:', ok)
         if not ok:
             raise SystemExit('verify failed: ' + name)
-    n, _ = dec_lua.file_decrypt(z.read('NetResponseHelper.lua'))
-    print('NetResponseHelper patched:', b'TaskPanel_showRewardFlash' in n)
+    print('verified client lua files:', len(REPLACE_FILES))
     z.close()
 
 

@@ -97,11 +97,11 @@ function FightResultUIPanel:Create(para)
               )
         end
         if DataManager.getUserLevel() == Config.openSkill_level then
-		            Config.isShowNewPerform = true
+            Config.isShowNewPerform = true
         end
         if DataManager.getUserLevel == Config.Faction_level then
             Config.isShowNewPerform = true
-        end    
+        end  
     else
         for k,v in ipairs(lv_up_list) do
             panel[v]:setVisible(true)
@@ -249,7 +249,9 @@ function FightResultUIPanel:Create(para)
             -- end
             -- LayerManager.jump("FightResultUIPanel","CampaignEliteUIPanel",{sceneId=sceneId,isOpenNewForce=self.isOpenNewEliteForce})
             
-            if isLastForce then
+            if fightResult.eliteBossScene then
+                LayerManager.jump("FightResultUIPanel","CampaignEliteUIPanel",{sceneId=fightResult.eliteBossScene})
+            elseif isLastForce then
                 LayerManager.jump("FightResultUIPanel","CampaignEliteUIPanel")
                 ImgTips("9.3.FightResult/canNext.png")
             else
@@ -421,10 +423,10 @@ function FightResultUIPanel:Create(para)
         FightResultUIPanel_Callback_on_button_sure_clicked()
     end
 
-    --已关闭小秘书战斗结算引导（避免每次重启后首次战斗重复弹出“我军大获全胜”）
+    --小秘书战斗结算引导已关闭（保留精英剧情首领等逻辑）
     --[[
     local guide = ConfigManager.getValueByKey(ConfigManager.KEY_FIGHT_RESULT)
-    if not guide then
+    if not guide and not fightResult.eliteBossScene then
         self:CreateGuideLayer()
     end
     ]]
@@ -436,7 +438,7 @@ function FightResultUIPanel:Create(para)
     --下一关按钮
     self.panel.button_txt_next_btn.item:registerScriptTapHandler(FightResultUIPanel_NextFight)
 
-    if DataManager.isGodFight(self.forcesId) then
+    if fightResult.eliteBossScene or DataManager.isGodFight(self.forcesId) then
         self.panel.button_txt_next:setVisible(false)
         self.panel.button_txt_next_btn:setVisible(false)
         self.panel.button_txt_go_on:setVisible(false)
