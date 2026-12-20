@@ -123,6 +123,23 @@ if needle3 not in s2:
     print('ERROR: Client.send() needle not found')
     sys.exit(1)
 s2 = s2.replace(needle3, repl3, 1)
+
+# 4b) on any unhandled exception in LocalServer$Client.run(), send an error reply
+#     so the client waiting panel is not left hanging until timeout.
+needle3b = """:catchall_37
+    move-exception v4
+
+    :try_start_38"""
+repl3b = """:catchall_37
+    move-exception v4
+
+    invoke-static {p0, v5}, Lcom/single/gm/LocalServerExt;->sendErrorForFailedRequest(Lcom/single/gm/LocalServer$Client;Lorg/json/JSONObject;)V
+
+    :try_start_38"""
+if needle3b not in s2:
+    print('ERROR: Client.run() catch needle not found')
+    sys.exit(1)
+s2 = s2.replace(needle3b, repl3b, 1)
 open(p2, 'w', encoding='utf-8').write(s2)
 
 # 5) SpHelper.isUpdated(): use APK lastUpdateTime instead of versionCode so

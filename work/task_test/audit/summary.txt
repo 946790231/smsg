@@ -1,0 +1,362 @@
+== HERO PASSIVES: empty diff ==
+
+== ALL PASSIVES: empty diff (non-combo) ==
+count 0 / 495
+
+== HERO PASSIVES table ==
+142  大师级反击    | 反击概率增加21% / 【已到达最高阶】 | diff: counterChance=0.21;buffFx=[9014];
+294  巧变       | 每回合开始前，自动清除自身负面效果 | diff: cleanseRound=true;buffFx=[418];
+401  妙才       | 提升自身15%的暴击概率 | diff: critChance=0.15;buffFx=[9002];
+402  克己       | 每回合增加自身攻击力5% | diff: roundAtkPct=5.0;buffFx=[9003];
+403  武圣       | 当目标的攻击力比自身低时，此次攻击提升50%伤害 | diff: wusheng=true;wushengPct=50.0;
+404  古之恶来     | 每回合增加2.5%攻击力与防御力，该效果可叠加且无法被清除 | diff: roundAtkPct=2.5;roundDefPct=2.5;buffFx=[9006];
+405  无懈可击     | 普通攻击有20%机率增加自身防御50%，持续1回合。 | diff: selfDefProcChance=0.2;selfDefProcAdd=50.0;selfDefProcTurns=1;
+406  医圣       | 每回合恢复全军5%生命值 | diff: regenAllPct=5.0;buffFx=[9007];
+407  一骑当千     | 每回合防御力提升2.5%，该效果可叠加且无法被清除，并回复5%生命 | diff: roundDefPct=2.5;regenSelfPct=5.0;buffFx=[9009];
+408  枪魂       | 普通攻击有10%机率降低敌方防御力10%，该效果可累加且无法被清除 | diff: defDownProcChance=0.1;defDownProcPct=0.1;
+409  联姻       | 尚香行动后，会为友军生命值最低恢复5%体力 | diff: afterActionHealLowestPct=5.0;buffFx=[9011];
+410  美人计      | 每次普通治疗会有机率造成敌方随机单体晕眩 | diff: healProcStunChance=0.3;
+411  天香       | 小乔的治疗后会为自身额外增加10点士气 | diff: afterHealSelfMorale=10.0;buffFx=[9013];
+412  南蛮之王     | 有10%反击机率 | diff: counterChance=0.1;buffFx=[9014];
+413  古之召虎     | 普通攻击有15%机率降低对方5点士气 | diff: moraleDrainProcChance=0.15;moraleDrainProc=5;
+414  老当益壮     | 提升自身15%暴击概率 | diff: critChance=0.15;buffFx=[9016];
+415  鬼谋       | 战斗开始全军初始士气15点，其后每回合增加全军士气5点 | diff: moraleRoundAll=5;moraleStartAll=15;buffFx=[9018];
+416  卧龙       | 普通攻击不产生士气，且吸取目标士气（最大25点）。 | diff: noMoraleGain=true;drainMorale=true;buffFx=[382];
+417  人中吕布     | 提升自身25%的暴击概率 | diff: critChance=0.25;buffFx=[9020];
+418  拨矢啖睛     | 提升自身反击概率15% | diff: counterChance=0.15;buffFx=[9021];
+419  嗜血       | 将普通攻击10%的伤害转化为生命 | diff: lifestealPct=10.0;
+420  美周郎      | 每回合开始前，恢复10点士气 | diff: moraleRoundSelf=10;buffFx=[9023];
+421  青囊       | 每回合恢复自身10%生命 | diff: regenSelfPct=10.0;buffFx=[9024];
+422  锦帆       | 攻击无视目标10%的防御力 | diff: permIgnoreDefPct=0.1;
+423  奇才       | 普通攻击不会令目标产生任何怒气 | diff: noTargetMorale=true;
+424  无敌将军     | 每回合增加2%暴击概率，效果可叠加，且无法被清除 | diff: roundCritPct=2.0;buffFx=[9027];
+425  不动如山     | 每回合提升2.5%防御，该效果可叠加且无法被清除，且恢复5%血量 | diff: roundDefPct=2.5;regenSelfPct=5.0;buffFx=[9028];
+427  苦肉       | 降低自身20%防御，提升30%格挡。 | diff: dmgTakenMul=1.2;blockChance=0.3;buffFx=[9030, 9031];
+428  坚守       | 普通攻击有20%概率提升自身10%防御力，该可叠加且无法被清除 | diff: selfDefStackChance=0.2;selfDefStackAdd=10.0;
+429  不屈       | 死亡时发动，有50%机率不死并恢复10%血量 | diff: reviveChance=0.5;revivePct=10.0;buffFx=[9033];
+430  英魂       | 死亡后全军士气上升15点 | diff: deathMoraleAll=15;buffFx=[9034];
+431  倒角麒麟     | 普通攻击有20%机率恢复自身10%血量 | diff: healProcChance=0.2;healProcPct=10.0;
+432  其疾如风     | 提升自身周围友军5%暴击、闪躲 | diff: allyCritPct=5.0;allyDodgePct=5.0;buffFx=[9036, 9037];
+433  福将       | 战斗开始前，增加全军10%攻击，持续1回合。 | diff: startAllAtkPct=10.0;buffFx=[9264];
+435  一骑       | 提升自身20%最大生命值 | diff: maxhp=12000;hp=12000;buffFx=[9039];
+436  勇战意      | 普通攻击有50%机率增加自身5%攻击，该效果可叠加且无法被清除 | diff: selfAtkStackChance=0.5;selfAtkStackAdd=5.0;
+437  胡笳十八拍    | 每回合增加自身攻击力5%，持续18回合，该效果可叠加且无法被清除 | diff: roundAtkPct=5.0;buffFx=[9041];
+438  洛神       | 甄姬行动后，会恢复自身周围5%血量 | diff: afterActionRegenAllyPct=5.0;buffFx=[9042];
+439  侵略如火     | 提升自身周围10%攻击、5%暴击 | diff: allyAtkPct=10.0;allyCritPct=5.0;buffFx=[9043, 9044];
+440  火神       | 普通攻击有10%对目标造成10%血量的灼烧伤害 | diff: dotProcChance=0.1;dotProcPct=10.0;dotProcTurns=1;
+441  陷阵营      | 自身防御减少35%，攻击力及暴击提高18% | diff: atkMul=1.18;dmgTakenMul=1.35;critChance=0.18;buffFx=[9046, 9048];
+442  武战意      | 普通攻击有20%机率增加自身5%暴击,持续2回合 | diff: selfCritProcChance=0.2;selfCritProcAdd=5.0;selfCritProcTurns=2;
+443  霸王       | 普通攻击及技能攻击额外获得10点士气 | diff: moraleExtra=10;buffFx=[9050];
+444  其徐如林     | 每回合回复自身周围5%血量 | diff: regenAllyPct=5.0;buffFx=[9051];
+445  国士无双     | 每回合增加全军5点士气 | diff: moraleRoundAll=5;buffFx=[9052];
+446  毒士       | 普通攻击有30%机率使目标中毒2回合 | diff: dotProcChance=0.3;dotProcPct=5.0;dotProcTurns=2;
+448  太平道      | 普通攻击有5%机率使目标陷入晕眩状态1回合 | diff: stunProcChance=5;stunProcTurns=1;
+449  凤雏       | 死亡时发动，有15%几率恢复10%生命 | diff: reviveChance=0.15;revivePct=10.0;buffFx=[9055];
+450  断谋       | 普通攻击有5%概率减少目标50点士气 | diff: moraleDrainProcChance=0.05;moraleDrainProc=50;
+451  国色       | 每回合开始前，恢复生命值最低的友军10%生命 | diff: regenLowestAllyPct=10.0;buffFx=[9057];
+453  武圣从属     | 每回合增加2%格挡，该效果可叠加且无法被清除 | diff: roundBlockPct=2.0;buffFx=[9059];
+455  大志       | 普通攻击与技能攻击后，额外恢复自身5点士气 | diff: moraleExtra=5;buffFx=[9062];
+456  开国       | 每回合提升全军士气10点，死亡后全军士气减少50 | diff: moraleRoundAll=10;deathMoraleAll=-50;buffFx=[9063];
+458  归心       | 普通治疗有30%机率提升治疗目标10点士气 | diff: healProcAllyMoraleChance=0.3;healProcAllyMorale=10;
+460  诗词歌赋     | 普通攻击增加友军5点士气 | diff: normalAtkAllyMorale=5;
+461  王佐       | 提升自身周围5%攻击力、防御力、暴击、闪躲、格挡 | diff: allyAtkPct=5.0;allyDefPct=5.0;allyCritPct=5.0;allyDodgePct=5.0;allyBlockPct=5.0;buffFx=[9069, 9070, 9071, 9073];
+463  幻舞       | 提升自身15%命中，10%爆击 | diff: critChance=0.1;hitChance=0.15;buffFx=[9253, 9252];
+464  人王传承     | 任何攻击都有50%概率使下回合无视敌军50%防御 | diff: ignoreDefProcChance=0.5;ignoreDefProcPct=50.0;
+465  结盟       | 每回合为自身周围友军恢复7%的生命值 | diff: regenAllyPct=7.0;buffFx=[9375];
+466  善射       | 普通攻击后有50%几率进行第二次攻击，第二次攻击只有原攻击力的30% | diff: doubleStrike=true;doubleStrikeChance=0.5;
+467  虎痴       | 每次普通攻击减少目标2%防御，可叠加不可清除。 | diff: permDefDownPct=0.02;
+468  奇谋       | 普通攻击会令自身产生2倍的士气 | diff: moraleExtra=25;
+469  儒风       | 每回合为自身恢复3%的生命值 | diff: regenSelfPct=3.0;
+470  王佐       | 每回合为自身周围友军增加1%攻击和5点士气 | diff: roundAllyAtkPct=1.0;roundAllyMorale=5;buffFx=[9404, 9405];
+471  固若金汤     | 每回合提升自身及周围友军1%防御和1%格挡。该效果可叠加且无法被清除。 | diff: roundAllyDefPct=1.0;roundAllyBlockPct=1.0;buffFx=[9540, 9541];
+473  青囊       | 每回合恢复自身15%生命 | diff: regenSelfPct=15.0;buffFx=[9545];
+474  鬼谋       | 战斗开始全军初始士气20点，其后每回合增加全军士气5点 | diff: moraleRoundAll=5;moraleStartAll=20;buffFx=[9543];
+475  善射       | 普通攻击后有70%几率进行第二次攻击，第二次攻击只有原攻击力的35% | diff: doubleStrike=true;doubleStrikeChance=0.7;doubleStrikeScale=0.35;
+476  医圣       | 每回合恢复全军7%生命值 | diff: regenAllPct=7.0;buffFx=[9542];
+477  古之恶来     | 每回合增加2.8%攻击力与防御力，该效果可叠加且无法被清除 | diff: roundAtkPct=2.8;roundDefPct=2.8;buffFx=[9565];
+481  美周郎      | 每回合开始前，恢复15点士气 | diff: moraleRoundSelf=15;buffFx=[9623];
+483  老当益壮     | 提升自身25%暴击概率 | diff: critChance=0.25;buffFx=[9621];
+486  古之召虎     | 普通攻击有25%机率降低对方5点士气 | diff: moraleDrainProcChance=0.25;moraleDrainProc=5;
+489  拨矢啖睛     | 提升自身反击概率30% | diff: counterChance=0.3;buffFx=[9622];
+495  幻舞       | 提升自身15%命中，20%爆击 | diff: critChance=0.2;hitChance=0.15;buffFx=[9625, 9252];
+496  人王传承     | 任何攻击都有50%概率使下回合无视敌军75%防御 | diff: ignoreDefProcChance=0.5;ignoreDefProcPct=75.0;
+498  儒风       | 每回合为自身恢复5%的生命值 | diff: regenSelfPct=5.0;
+561  天水麒麟     | 普通攻击有10%的概率降低敌方25点士气，并恢复自身25点士气 | diff: moraleDrainProcChance=0.1;moraleDrainProc=25;selfMoraleProc=25;
+
+== ACTIVES ==
+167  斩击      prop=1 c=1 cast=167 n=1 defs=[d1:1:1] buffs=[d1,-3074,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方单体造成伤害
+      target: d1:hp=1996926,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+169  直捣黄龙    prop=4 c=1 cast=169 n=2 defs=[d1:1:1,d4:1:1] buffs=[d1,-2515,1,-2|d4,-2895,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对前方敌军一列目标造成伤害
+      target: d1:hp=1997485,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997105,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+170  高级直捣黄龙  prop=4 c=1 cast=170 n=2 defs=[d1:1:1,d4:1:1] buffs=[d1,-2515,1,-2|d4,-2335,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对前方敌军一列目标造成伤害
+      target: d1:hp=1997485,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997665,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+171  横扫      prop=2 c=1 cast=171 n=3 defs=[d1:1:1,d2:1:1,d3:1:1] buffs=[d1,-2515,1,-2|d2,-2907,1,-2|d3,-2677,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对前方敌军一排造成伤害
+      target: d1:hp=1997485,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997093,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997323,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+172  高级横扫    prop=2 c=1 cast=172 n=3 defs=[d1:1:1,d2:1:1,d3:1:1] buffs=[d1,-2515,1,-2|d2,-2346,1,-2|d3,-2387,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对前方敌军一排造成伤害
+      target: d1:hp=1997485,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997654,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997613,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+173  追魂箭     prop=1 c=2 cast=173 n=1 defs=[d1:1:1] buffs=[d1,-3074,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军生命值最低目标造成伤害
+      target: d1:hp=1996926,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+175  穿云箭     prop=1 c=2 cast=175 n=1 defs=[d4:1:1] buffs=[d4,-3074,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军后排单体造成伤害
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1996926,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+177  狂雷天牢    prop=8 c=3 cast=177 n=4 defs=[d1:1:1,d2:1:1,d3:1:1,d4:1:1] buffs=[d1,0,236,2|d1,-2142,1,-2|d2,0,236,2|d2,-2362,1,-2|d3,0,236,2|d3,-2135,1,-2|d4,-2474,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军全军造成伤害，有概率令目标眩晕2回合
+      target: d1:hp=1997858,mor=50,stun=2,dot=0.0/0,defDown=0.0/0|d2:hp=1997638,mor=50,stun=2,dot=0.0/0,defDown=0.0/0|d3:hp=1997865,mor=50,stun=2,dot=0.0/0,defDown=0.0/0|d4:hp=1997526,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+179  猛毒      prop=1 c=3 cast=179 n=4 defs=[d1:1:1,d2:1:1,d3:1:1,d4:1:1] buffs=[d1,-2142,1,-2|d2,-2029,1,-2|d3,-2263,1,-2|d4,-2170,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方全军造成伤害，有概率附加中毒效果持续3回合。
+      target: d1:hp=1997858,mor=50,stun=0,dot=5.0/3,defDown=0.0/0|d2:hp=1997971,mor=50,stun=0,dot=5.0/3,defDown=0.0/0|d3:hp=1997737,mor=50,stun=0,dot=5.0/3,defDown=0.0/0|d4:hp=1997830,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+181  烈火燎原    prop=8 c=3 cast=181 n=4 defs=[d1:1:1,d2:1:1,d3:1:1,d4:1:1] buffs=[d1,-2142,1,-2|d2,-2486,1,-2|d3,-1948,1,-2|d4,-2253,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对全军造成伤害，并有概率降低敌军10点士气
+      target: d1:hp=1997858,mor=40,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997514,mor=40,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1998052,mor=40,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997747,mor=40,stun=0,dot=0.0/0,defDown=0.0/0
+185  回春术     prop=1 c=4 cast=185 n=1 defs=[a2:1:0] buffs=[a2,3040,249,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对己方生命最低目标恢复生命值
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+187  回天阵     prop=1 c=4 cast=187 n=3 defs=[a1:1:0,a2:1:0,a4:1:0] buffs=[a2,3040,251,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 恢复己方全军生命值
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+201  重击      prop=1 c=1 cast=201 n=1 defs=[d1:1:1] buffs=[d1,-3091,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军单体造成伤害
+      target: d1:hp=1996909,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+202  高级重击    prop=1 c=0 cast=202 n=1 defs=[d1:1:1] buffs=[d1,-3091,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军单体造成伤害
+      target: d1:hp=1996909,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+278  南蛮入侵    prop=2 c=0 cast=278 n=3 defs=[d1:1:1,d2:1:1,d3:1:1] buffs=[d1,0,236,2|d1,-2524,1,-2|d2,0,236,2|d2,-2505,1,-2|d3,-2924,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军前排造成伤害，并有概率令目标眩晕，持续2回合。
+      target: d1:hp=1997476,mor=50,stun=2,dot=0.0/0,defDown=0.0/0|d2:hp=1997495,mor=50,stun=2,dot=0.0/0,defDown=0.0/0|d3:hp=1997076,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+301  雷阵      prop=1 c=3 cast=301 n=4 defs=[d2:1:1,d3:1:1,d4:1:1,d1:1:1] buffs=[d2,-2335,1,-2|d3,-2152,1,-2|d4,-2346,1,-2|d1,-2176,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 随机敌军4名敌人造成伤害
+      target: d1:hp=1997824,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997665,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997848,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997654,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+500  破军一击    prop=1 c=3 cast=500 n=1 defs=[d4:1:1] buffs=[d4,-3031,1,-2] actor=[maxhp=100000;hp=100000;morale=40;morale=40;]
+      remark: 对敌人后方单体造成伤害，并恢复自身40士气
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1996969,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+501  定军箭     prop=1 c=2 cast=501 n=1 defs=[d4:1:1] buffs=[d4,0,236,1|d4,-3031,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌人后方单体造成伤害，100%令目标晕眩1回合
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1996969,mor=50,stun=1,dot=0.0/0,defDown=0.0/0
+502  绝脉突袭    prop=1 c=1 cast=502 n=1 defs=[d1:1:1] buffs=[d1,-3031,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方生命百分比最低的目标造成伤害，若成功击杀目标，则恢复自身40士气
+      target: d1:hp=1996969,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+503  镇魂斩     prop=1 c=1 cast=503 n=1 defs=[d1:1:1] buffs=[d1,-3033,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方单体造成伤害，若成功击杀目标，则自身提升40士气
+      target: d1:hp=1996967,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+504  威震八方    prop=1 c=0 cast=504 n=3 defs=[d1:1:1,d2:1:1,d4:1:1] buffs=[d1,-3033,1,-2|d2,-1516,1,-2|d4,-1516,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方单体造成伤害，携带溅射效果，目标周围受到50%技能伤害
+      target: d1:hp=1996967,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1998484,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1998484,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+505  固若金汤    prop=1 c=0 cast=505 n=1 defs=[d1:1:1] buffs=[d1,-3033,1,-2] actor=[maxhp=100000;hp=100000;dmgTakenMul=0.6;defBuffTurns=2;defBuffFactor=0.6;morale=0;]
+      remark: 对敌方单体造成伤害，并提高自身40%的防御，持续1回合
+      target: d1:hp=1996967,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+506  仲景之术    prop=1 c=4 cast=506 n=1 defs=[a2:1:0] buffs=[a2,3040,9088,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 治疗己方生命值百分比最低的武将，并增加其20%的防御力，持续2回合。
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+507  龙胆枪袭    prop=4 c=1 cast=507 n=2 defs=[d1:1:1,d4:1:1] buffs=[d1,-2481,1,-2|d4,-2925,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方一列造成伤害，并附带流血效果，每回合降低10%血量，持续2回合
+      target: d1:hp=1997519,mor=50,stun=0,dot=10.0/2,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997075,mor=50,stun=0,dot=10.0/2,defDown=0.0/0
+508  破魂枪     prop=4 c=1 cast=508 n=2 defs=[d1:1:1,d4:1:1] buffs=[d1,0,236,1|d1,-2481,1,-2|d4,-2635,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方一列造成伤害，有概率眩晕目标，持续1回合
+      target: d1:hp=1997519,mor=50,stun=1,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997365,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+509  落英箭雨    prop=1 c=2 cast=509 n=1 defs=[d4:1:1] buffs=[d4,-3033,1,-2] actor=[maxhp=100000;hp=100000;critChance=0.2;critBuffTurns=3;critBuffAdd=0.2;morale=0;]
+      remark: 对敌军后方横排造成伤害，并提升自身20%暴击，持续2回合
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1996967,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+510  曼舞      prop=1 c=4 cast=510 n=3 defs=[a1:1:0,a2:1:0,a4:1:0] buffs=[a2,3040,9098,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 恢复自身周围友军生命，并增加除自身外，所有友军25点士气
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+511  回春诀     prop=1 c=4 cast=511 n=3 defs=[a1:1:0,a2:1:0,a4:1:0] buffs=[a2,3040,9100,-2] actor=[maxhp=100000;hp=100000;hotTurns=3;hotPct=5.0;morale=0;]
+      remark: 恢复自身周围友军生命，并附带回春效果，每回合恢复5%生命，持续3回合
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+513  虎豹突袭    prop=1 c=1 cast=513 n=4 defs=[d2:1:1,d1:1:1,d3:1:1,d4:1:1] buffs=[d2,-2119,1,-2|d1,-2358,1,-2|d3,-2459,1,-2|d4,-2570,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军随机四名武将造成伤害，并有概率降低目标10点士气
+      target: d1:hp=1997642,mor=40,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997881,mor=40,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997541,mor=40,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997430,mor=40,stun=0,dot=0.0/0,defDown=0.0/0
+514  神箭天袭    prop=1 c=2 cast=514 n=4 defs=[d2:1:1,d4:1:1,d1:1:1,d3:1:1] buffs=[d2,-2467,1,-2|d4,-2226,1,-2|d1,-2075,1,-2|d3,-2371,1,-2] actor=[maxhp=100000;hp=100000;critChance=0.2;critBuffTurns=3;critBuffAdd=0.2;morale=0;]
+      remark: 对敌军随机四名武将造成伤害，并增加自身20%概率暴击，持续2回合
+      target: d1:hp=1997925,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997533,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997629,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997774,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+515  混元一气阵   prop=1 c=3 cast=515 n=4 defs=[d2:1:1,d4:1:1,d1:1:1,d3:1:1] buffs=[d2,0,236,1|d2,-2376,1,-2|d4,-2594,1,-2|d1,0,236,1|d1,-2283,1,-2|d3,-2162,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军随机四名武将造成伤害，并有概率令目标眩晕，持续1回合
+      target: d1:hp=1997717,mor=50,stun=1,dot=0.0/0,defDown=0.0/0|d2:hp=1997624,mor=50,stun=1,dot=0.0/0,defDown=0.0/0|d3:hp=1997838,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997406,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+516  石门八卦阵   prop=1 c=3 cast=516 n=4 defs=[d1:1:1,d2:1:1,d3:1:1,d4:1:1] buffs=[d1,0,236,2|d1,-2113,1,-2|d2,-1993,1,-2|d3,0,236,2|d3,-2083,1,-2|d4,0,236,2|d4,-2485,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方全军造成伤害，高概率眩晕目标，持续2回合
+      target: d1:hp=1997887,mor=50,stun=2,dot=0.0/0,defDown=0.0/0|d2:hp=1998007,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997917,mor=50,stun=2,dot=0.0/0,defDown=0.0/0|d4:hp=1997515,mor=50,stun=2,dot=0.0/0,defDown=0.0/0
+517  飞龙在天    prop=8 c=1 cast=517 n=4 defs=[d1:1:1,d2:1:1,d3:1:1,d4:1:1] buffs=[d1,-2113,1,-2|d2,-2454,1,-2|d3,-2159,1,-2|d4,-2297,1,-2] actor=[maxhp=100000;hp=100000;morale=25;ignoreDefPct=1.0;ignoreDefTurns=3;morale=25;]
+      remark: 对敌方全军造成伤害，并恢复自身士气增加25，其后2回合攻击无视目标防御
+      target: d1:hp=1997887,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997546,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997841,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997703,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+518  龙破千军    prop=8 c=1 cast=518 n=4 defs=[d1:1:1,d2:1:1,d3:1:1,d4:1:1] buffs=[d1,-2113,1,-2|d2,-1977,1,-2|d3,-2487,1,-2|d4,-2172,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方全军造成伤害
+      target: d1:hp=1997887,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1998023,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997513,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997828,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+519  破胆怒吼    prop=1 c=1 cast=519 n=4 defs=[d1:1:1,d2:1:1,d3:1:1,d4:1:1] buffs=[d1,-2111,1,-2|d2,-2134,1,-2|d3,-1970,1,-2|d4,-2140,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方全军造成伤害，并降低所有目标5点士气
+      target: d1:hp=1997889,mor=45,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997866,mor=45,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1998030,mor=45,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997860,mor=45,stun=0,dot=0.0/0,defDown=0.0/0
+520  流星火雨    prop=8 c=3 cast=520 n=4 defs=[d1:1:1,d2:1:1,d3:1:1,d4:1:1] buffs=[d1,-2111,1,-2|d2,-2298,1,-2|d3,-2272,1,-2|d4,-2385,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方全军造成伤害，并附加灼烧效果，每回合降低8%生命，持续2回合
+      target: d1:hp=1997889,mor=50,stun=0,dot=8.0/2,defDown=0.0/0|d2:hp=1997702,mor=50,stun=0,dot=8.0/2,defDown=0.0/0|d3:hp=1997728,mor=50,stun=0,dot=8.0/2,defDown=0.0/0|d4:hp=1997615,mor=50,stun=0,dot=8.0/2,defDown=0.0/0
+521  续命诀     prop=1 c=4 cast=521 n=3 defs=[a1:1:0,a2:1:0,a4:1:0] buffs=[a2,3040,9119,-2] actor=[maxhp=100000;hp=100000;atkMul=1.25;atkBuffTurns=2;atkBuffPct=0.25;morale=0;]
+      remark: 恢复全军生命，并提升全军25%攻击，持续1回合
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+522  杀意箭     prop=1 c=2 cast=522 n=1 defs=[d4:1:1] buffs=[d4,-3029,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军后方单体造成伤害，并令目标目标本回合的闪躲、格挡概率降低为1%。
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1996971,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+523  诸葛连弩    prop=1 c=2 cast=523 n=1 defs=[d4:1:1] buffs=[d4,-1854,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军后方单体造成伤害，50%机率进行第二次攻击，25%机率进行第三次攻击，12.5%进行第四次攻击
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1995117,mor=75,stun=0,dot=0.0/0,defDown=0.0/0
+524  破军奇袭    prop=1 c=1 cast=524 n=1 defs=[d4:1:1] buffs=[d4,-3029,1,-2] actor=[maxhp=100000;hp=100000;critChance=0.1;critBuffTurns=3;critBuffAdd=0.1;morale=0;]
+      remark: 对敌军后方单体造成伤害，其后增加自身10%的暴击概率，持续2回合
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1996971,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+525  不破不立    prop=1 c=0 cast=525 n=1 defs=[d1:1:1] buffs=[d1,-3029,1,-2] actor=[maxhp=100000;hp=100000;blockChance=0.1;blockBuffTurns=2;blockBuffAdd=0.1;morale=0;]
+      remark: 对敌方单体造成伤害，提升自身10%格挡、持续1回合
+      target: d1:hp=1996971,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+527  铜墙铁壁    prop=1 c=0 cast=527 n=1 defs=[d1:1:1] buffs=[d1,-3029,1,-2] actor=[maxhp=100000;hp=100000;dmgTakenMul=0.75;defBuffTurns=3;defBuffFactor=0.75;morale=0;]
+      remark: 对敌方单体造成伤害，提升自身防御25%，持续2回合
+      target: d1:hp=1996971,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+531  麒麟一击    prop=1 c=1 cast=531 n=1 defs=[d1:1:1] buffs=[d1,-3028,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方单体造成伤害，若成功击杀目标，则自身提升50士气
+      target: d1:hp=1996972,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+532  神来一箭    prop=1 c=2 cast=532 n=1 defs=[d1:1:1] buffs=[d1,-3028,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方单体造成伤害，并恢复自身15%血量
+      target: d1:hp=1996972,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+533  强袭      prop=4 c=1 cast=533 n=2 defs=[d1:1:1,d4:1:1] buffs=[d1,-2478,1,-2|d4,-2299,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方一列造成伤害，并降低目标20%防御、持续2回合
+      target: d1:hp=1997522,mor=50,stun=0,dot=0.0/0,defDown=0.2/3|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997701,mor=50,stun=0,dot=0.0/0,defDown=0.2/3
+536  骠骑扫荡    prop=2 c=1 cast=536 n=3 defs=[d1:1:1,d2:1:1,d3:1:1] buffs=[d1,-2479,1,-2|d2,-2813,1,-2|d3,-2613,1,-2] actor=[maxhp=100000;hp=100000;atkMul=1.25;atkBuffTurns=3;atkBuffPct=0.25;morale=0;]
+      remark: 对敌方一排造成伤害，并提升自身25%攻击力，持续2回合
+      target: d1:hp=1997521,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997187,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997387,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+540  漫天花雨    prop=1 c=2 cast=540 n=4 defs=[d2:1:1,d1:1:1,d3:1:1,d4:1:1] buffs=[d2,-2533,1,-2|d1,-2140,1,-2|d3,-2565,1,-2|d4,-2589,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军随机四名武将造成伤害，并有概率附带流血效果，每回合降低5%生命，持续2回合。
+      target: d1:hp=1997860,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997467,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997435,mor=50,stun=0,dot=5.0/2,defDown=0.0/0|d4:hp=1997411,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+541  陷阵强袭    prop=1 c=2 cast=541 n=4 defs=[d2:1:1,d4:1:1,d3:1:1,d1:1:1] buffs=[d2,-2100,1,-2|d4,-2300,1,-2|d3,-2073,1,-2|d1,-2474,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军随机四名武将造成伤害，有概率降低目标25点士气。
+      target: d1:hp=1997526,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997900,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997927,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997700,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+542  强弩骑射    prop=1 c=2 cast=542 n=4 defs=[d2:1:1,d4:1:1,d1:1:1,d3:1:1] buffs=[d2,-2447,1,-2|d4,-2167,1,-2|d1,-2298,1,-2|d3,-2274,1,-2] actor=[maxhp=100000;hp=100000;critChance=0.2;critBuffTurns=3;critBuffAdd=0.2;morale=0;]
+      remark: 对敌军随机四名武将造成伤害，其后增加自身20%概率暴击，持续2回合
+      target: d1:hp=1997702,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997553,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997726,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997833,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+543  铁骑强袭    prop=1 c=1 cast=543 n=4 defs=[d2:1:1,d3:1:1,d4:1:1,d1:1:1] buffs=[d2,-2357,1,-2|d3,-2113,1,-2|d4,-2208,1,-2|d1,-2496,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军随机四名武将造成伤害，令目标降低40%防御，持续1回合
+      target: d1:hp=1997504,mor=50,stun=0,dot=0.0/0,defDown=0.4/2|d2:hp=1997643,mor=50,stun=0,dot=0.0/0,defDown=0.4/2|d3:hp=1997887,mor=50,stun=0,dot=0.0/0,defDown=0.4/2|d4:hp=1997792,mor=50,stun=0,dot=0.0/0,defDown=0.4/2
+544  御剑术     prop=1 c=3 cast=544 n=1 defs=[d4:1:1] buffs=[d4,-2112,1,-2] actor=[maxhp=100000;hp=100000;atkMul=1.1;critChance=0.1;atkBuffTurns=2;atkBuffPct=0.1;critBuffTurns=2;critBuffAdd=0.1;morale=0;]
+      remark: 对敌军后方全体造成伤害，并提升全军10%暴击、10%攻击，持续1回合
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997888,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+549  火凤燎原    prop=8 c=3 cast=549 n=1 defs=[d4:1:1] buffs=[d4,-2111,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军后方单体造成伤害，有概率降低目标25点士气
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997889,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+550  怒雷天袭    prop=8 c=3 cast=550 n=4 defs=[d1:1:1,d2:1:1,d3:1:1,d4:1:1] buffs=[d1,-2111,1,-2|d2,-2055,1,-2|d3,-2145,1,-2|d4,0,236,2|d4,-2114,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方全军造成伤害，小概率令目标眩晕，持续2回合
+      target: d1:hp=1997889,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997945,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997855,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997886,mor=50,stun=2,dot=0.0/0,defDown=0.0/0
+553  忠勇一击    prop=1 c=0 cast=553 n=1 defs=[d1:1:1] buffs=[d1,-3027,1,-2] actor=[maxhp=100000;hp=100000;blockChance=0.1;blockBuffTurns=3;blockBuffAdd=0.1;morale=0;]
+      remark: 对敌军单体造成伤害，并增加自身10%格挡，持续2回合
+      target: d1:hp=1996973,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+555  定军枪     prop=1 c=1 cast=555 n=1 defs=[d4:1:1] buffs=[d4,0,236,1|d4,-3027,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军后方单体造成伤害，有概率令目标眩晕1回合
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1996973,mor=50,stun=1,dot=0.0/0,defDown=0.0/0
+556  穿云枪     prop=4 c=1 cast=556 n=2 defs=[d1:1:1,d4:1:1] buffs=[d1,-2476,1,-2|d4,-2689,1,-2] actor=[maxhp=100000;hp=100000;atkMul=1.2;atkBuffTurns=3;atkBuffPct=0.2;morale=0;]
+      remark: 对敌军一列造成伤害，并提升自身攻击力20%，持续2回合
+      target: d1:hp=1997524,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997311,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+563  穿心箭     prop=4 c=2 cast=563 n=2 defs=[d1:1:1,d4:1:1] buffs=[d1,-2476,1,-2|d4,-2816,1,-2] actor=[maxhp=100000;hp=100000;morale=20;morale=20;]
+      remark: 对敌军一列造成伤害，并回复自身20士气
+      target: d1:hp=1997524,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997184,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+564  舞击      prop=2 c=1 cast=564 n=3 defs=[d1:1:1,d2:1:1,d3:1:1] buffs=[d1,-2476,1,-2|d2,-2930,1,-2|d3,-2760,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军一排造成伤害
+      target: d1:hp=1997524,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997070,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997240,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+565  仁义      prop=1 c=4 cast=565 n=3 defs=[a1:1:0,a2:1:0,a4:1:0] buffs=[a2,3040,9371,-2] actor=[maxhp=100000;hp=100000;blockChance=0.08;blockBuffTurns=3;blockBuffAdd=0.08;morale=0;]
+      remark: 恢复自身周围友军的生命值，并增加周围友军8%的格挡，持续2回合
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+566  贯穿射击    prop=4 c=2 cast=566 n=2 defs=[d1:1:1,d4:1:1] buffs=[d1,-2476,1,-2|d4,-2701,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军一列造成伤害，并降低目标30%攻击，持续1回合
+      target: d1:hp=1997524,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997299,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+569  破阵强击    prop=1 c=1 cast=569 n=1 defs=[d1:1:1] buffs=[d1,-3028,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军单体造成伤害，并降低目标50%的防御，持续1回合
+      target: d1:hp=1996972,mor=50,stun=0,dot=0.0/0,defDown=0.5/2|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+570  谋能应机    prop=1 c=3 cast=570 n=4 defs=[d1:1:1,d2:1:1,d3:1:1,d4:1:1] buffs=[d1,-2110,1,-2|d2,-2446,1,-2|d3,-2289,1,-2|d4,-1987,1,-2] actor=[maxhp=100000;hp=100000;morale=25;morale=25;]
+      remark: 对敌军全体造成伤害，并恢复自身25点士气，如击杀敌军则恢复75点士气
+      target: d1:hp=1997890,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997554,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997711,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1998013,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+571  狮子吼     prop=8 c=0 cast=571 n=4 defs=[d1:1:1,d2:1:1,d3:1:1,d4:1:1] buffs=[d1,-2110,1,-2|d2,-2359,1,-2|d3,-2203,1,-2|d4,-1936,1,-2] actor=[maxhp=100000;hp=100000;dodgeChance=0.15;dodgeBuffTurns=2;dodgeBuffAdd=0.15;morale=0;]
+      remark: 对敌军全体造成伤害，同时提升自身15%闪躲持续一回合。
+      target: d1:hp=1997890,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997641,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997797,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1998064,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+572  镇魂斩     prop=1 c=1 cast=572 n=1 defs=[d1:1:1] buffs=[d1,-3028,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方单体造成伤害，若成功击杀目标，则自身提升50士气
+      target: d1:hp=1996972,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+573  续命诀     prop=1 c=4 cast=573 n=3 defs=[a1:1:0,a2:1:0,a4:1:0] buffs=[a2,3040,9553,-2] actor=[maxhp=100000;hp=100000;atkMul=1.25;atkBuffTurns=2;atkBuffPct=0.25;morale=0;]
+      remark: 恢复全军生命，并提升全军25%攻击，持续1回合
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+574  混元一气阵   prop=1 c=3 cast=574 n=4 defs=[d2:1:1,d3:1:1,d4:1:1,d1:1:1] buffs=[d2,0,236,1|d2,-2600,1,-2|d3,-2205,1,-2|d4,0,236,1|d4,-2172,1,-2|d1,0,236,1|d1,-2614,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军随机四名武将造成伤害，并有概率令目标眩晕，持续1回合
+      target: d1:hp=1997386,mor=50,stun=1,dot=0.0/0,defDown=0.0/0|d2:hp=1997400,mor=50,stun=1,dot=0.0/0,defDown=0.0/0|d3:hp=1997795,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997828,mor=50,stun=1,dot=0.0/0,defDown=0.0/0
+575  贯穿射击    prop=4 c=2 cast=575 n=2 defs=[d1:1:1,d4:1:1] buffs=[d1,-2477,1,-2|d4,-2552,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军一列造成伤害，并降低目标30%攻击，持续1回合
+      target: d1:hp=1997523,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997448,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+576  仲景之术    prop=1 c=4 cast=576 n=1 defs=[a2:1:0] buffs=[a2,3040,9548,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 治疗己方生命值百分比最低的武将，并增加其20%的防御力，持续2回合。
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+577  威震八方    prop=1 c=0 cast=577 n=3 defs=[d1:1:1,d2:1:1,d4:1:1] buffs=[d1,-3028,1,-2|d2,-1514,1,-2|d4,-1514,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方单体造成伤害，携带溅射效果，目标周围受到50%技能伤害
+      target: d1:hp=1996972,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1998486,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1998486,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+578  固若金汤    prop=1 c=0 cast=578 n=1 defs=[d1:1:1] buffs=[d1,-3028,1,-2] actor=[maxhp=100000;hp=100000;dmgTakenMul=0.6;defBuffTurns=3;defBuffFactor=0.6;morale=0;]
+      remark: 对敌方单体造成伤害，并提高自身40%的防御，持续2回合
+      target: d1:hp=1996972,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+579  南蛮入侵    prop=2 c=0 cast=579 n=3 defs=[d1:1:1,d2:1:1,d3:1:1] buffs=[d1,0,236,2|d1,-2477,1,-2|d2,0,236,2|d2,-2291,1,-2|d3,-2664,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军前排造成伤害，有更高概率令目标眩晕，持续2回合。
+      target: d1:hp=1997523,mor=50,stun=2,dot=0.0/0,defDown=0.0/0|d2:hp=1997709,mor=50,stun=2,dot=0.0/0,defDown=0.0/0|d3:hp=1997336,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+580  破军一击    prop=1 c=3 cast=580 n=1 defs=[d4:1:1] buffs=[d4,-3027,1,-2] actor=[maxhp=100000;hp=100000;morale=50;morale=50;]
+      remark: 对敌人后方单体造成伤害，并恢复自身50士气
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1996973,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+581  流星火雨    prop=8 c=3 cast=581 n=4 defs=[d1:1:1,d2:1:1,d3:1:1,d4:1:1] buffs=[d1,-2110,1,-2|d2,-2446,1,-2|d3,-2419,1,-2|d4,-2076,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方全军造成伤害，并附加灼烧效果，每回合降低8%生命，持续3回合
+      target: d1:hp=1997890,mor=50,stun=0,dot=8.0/3,defDown=0.0/0|d2:hp=1997554,mor=50,stun=0,dot=8.0/3,defDown=0.0/0|d3:hp=1997581,mor=50,stun=0,dot=8.0/3,defDown=0.0/0|d4:hp=1997924,mor=50,stun=0,dot=8.0/3,defDown=0.0/0
+582  石门八卦阵   prop=1 c=3 cast=582 n=4 defs=[d1:1:1,d2:1:1,d3:1:1,d4:1:1] buffs=[d1,-2110,1,-2|d2,0,236,2|d2,-2199,1,-2|d3,0,236,2|d3,-2056,1,-2|d4,0,236,2|d4,-2409,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方全军造成伤害，高概率眩晕目标，持续2回合
+      target: d1:hp=1997890,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997801,mor=50,stun=2,dot=0.0/0,defDown=0.0/0|d3:hp=1997944,mor=50,stun=2,dot=0.0/0,defDown=0.0/0|d4:hp=1997591,mor=50,stun=2,dot=0.0/0,defDown=0.0/0
+583  神箭天袭    prop=1 c=2 cast=583 n=4 defs=[d2:1:1,d4:1:1,d3:1:1,d1:1:1] buffs=[d2,-2397,1,-2|d4,-2150,1,-2|d3,-2135,1,-2|d1,-2610,1,-2] actor=[maxhp=100000;hp=100000;critChance=0.2;critBuffTurns=4;critBuffAdd=0.2;morale=0;]
+      remark: 对敌军随机四名武将造成伤害，并增加自身20%概率暴击，持续3回合
+      target: d1:hp=1997390,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997603,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997865,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997850,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+584  落英箭雨    prop=1 c=2 cast=584 n=1 defs=[d4:1:1] buffs=[d4,-3043,1,-2] actor=[maxhp=100000;hp=100000;critChance=0.2;critBuffTurns=4;critBuffAdd=0.2;morale=0;]
+      remark: 对敌军后方横排造成伤害，并提升自身20%暴击，持续3回合
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1996957,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+585  定军箭     prop=1 c=2 cast=585 n=1 defs=[d4:1:1] buffs=[d4,0,236,2|d4,-3044,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌人后方单体造成伤害，100%令目标晕眩2回合
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1996956,mor=50,stun=2,dot=0.0/0,defDown=0.0/0
+586  虎豹突袭    prop=1 c=1 cast=586 n=4 defs=[d2:1:1,d4:1:1,d3:1:1,d1:1:1] buffs=[d2,-2659,1,-2|d4,-2283,1,-2|d3,-2519,1,-2|d1,-2200,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军随机四名武将造成伤害，更高概率降低目标10点士气
+      target: d1:hp=1997800,mor=40,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997341,mor=40,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997481,mor=40,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997717,mor=40,stun=0,dot=0.0/0,defDown=0.0/0
+587  飞龙在天    prop=8 c=1 cast=587 n=4 defs=[d1:1:1,d2:1:1,d3:1:1,d4:1:1] buffs=[d1,-2121,1,-2|d2,-2206,1,-2|d3,-2421,1,-2|d4,-2101,1,-2] actor=[maxhp=100000;hp=100000;morale=25;ignoreDefPct=1.0;ignoreDefTurns=4;morale=25;]
+      remark: 对敌方全军造成伤害，并恢复自身士气增加25，其后3回合攻击无视目标防御
+      target: d1:hp=1997879,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997794,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997579,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997899,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+588  绝脉突袭    prop=1 c=1 cast=588 n=1 defs=[d1:1:1] buffs=[d1,-3043,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方生命百分比最低的目标造成伤害，若成功击杀目标，则恢复自身50士气
+      target: d1:hp=1996957,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+589  龙破千军    prop=8 c=1 cast=589 n=4 defs=[d1:1:1,d2:1:1,d3:1:1,d4:1:1] buffs=[d1,-2121,1,-2|d2,-2011,1,-2|d3,-2340,1,-2|d4,-2351,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方全军造成伤害
+      target: d1:hp=1997879,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997989,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997660,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997649,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+590  破魂枪     prop=4 c=1 cast=590 n=2 defs=[d1:1:1,d4:1:1] buffs=[d1,0,236,2|d1,-2490,1,-2|d4,-2457,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方一列造成伤害，有概率眩晕目标，持续2回合
+      target: d1:hp=1997510,mor=50,stun=2,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997543,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+591  破胆怒吼    prop=1 c=1 cast=591 n=4 defs=[d1:1:1,d2:1:1,d3:1:1,d4:1:1] buffs=[d1,-2121,1,-2|d2,-2021,1,-2|d3,-2008,1,-2|d4,-2175,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方全军造成伤害，并降低所有目标15点士气
+      target: d1:hp=1997879,mor=35,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997979,mor=35,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997992,mor=35,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997825,mor=35,stun=0,dot=0.0/0,defDown=0.0/0
+592  龙胆枪袭    prop=4 c=1 cast=592 n=2 defs=[d1:1:1,d4:1:1] buffs=[d1,-2489,1,-2|d4,-2742,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌方一列造成伤害，并附带流血效果，每回合降低13%血量，持续2回合
+      target: d1:hp=1997511,mor=50,stun=0,dot=13.0/2,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997258,mor=50,stun=0,dot=13.0/2,defDown=0.0/0
+593  曼舞      prop=1 c=4 cast=593 n=3 defs=[a1:1:0,a2:1:0,a4:1:0] buffs=[a2,3040,9584,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 恢复自身周围友军生命，并增加除自身外所有目标25点士气
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+594  回春诀     prop=1 c=4 cast=594 n=3 defs=[a1:1:0,a2:1:0,a4:1:0] buffs=[a2,3040,9587,-2] actor=[maxhp=100000;hp=100000;hotTurns=3;hotPct=8.0;morale=0;]
+      remark: 恢复自身周围友军生命，并附带回春效果，每回合恢复8%生命，持续3回合
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+595  穿心箭     prop=4 c=2 cast=595 n=2 defs=[d1:1:1,d4:1:1] buffs=[d1,-2489,1,-2|d4,-2830,1,-2] actor=[maxhp=100000;hp=100000;morale=35;morale=35;]
+      remark: 对敌军一列造成伤害，并回复自身35士气
+      target: d1:hp=1997511,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997170,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+596  舞击      prop=2 c=1 cast=596 n=3 defs=[d1:1:1,d2:1:1,d3:1:1] buffs=[d1,-2489,1,-2|d2,-2270,1,-2|d3,-2932,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军一排造成伤害
+      target: d1:hp=1997511,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997730,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997068,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+597  仁义      prop=1 c=4 cast=597 n=3 defs=[a1:1:0,a2:1:0,a4:1:0] buffs=[a2,3040,9611,-2] actor=[maxhp=100000;hp=100000;blockChance=0.1;blockBuffTurns=4;blockBuffAdd=0.1;morale=0;]
+      remark: 恢复自身周围友军的生命值，并增加周围友军10%的格挡，持续3回合
+      target: d1:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+598  破阵强击    prop=1 c=1 cast=598 n=1 defs=[d1:1:1] buffs=[d1,-3043,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]
+      remark: 对敌军单体造成伤害，并降低目标50%的防御，持续2回合
+      target: d1:hp=1996957,mor=50,stun=0,dot=0.0/0,defDown=0.5/3|d2:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=2000000,mor=25,stun=0,dot=0.0/0,defDown=0.0/0
+599  谋能应机    prop=1 c=3 cast=599 n=4 defs=[d1:1:1,d2:1:1,d3:1:1,d4:1:1] buffs=[d1,-2122,1,-2|d2,-1981,1,-2|d3,-2187,1,-2|d4,-2304,1,-2] actor=[maxhp=100000;hp=100000;morale=25;morale=25;]
+      remark: 对敌军全体造成伤害，并恢复自身25点士气，如击杀敌军则恢复100点士气
+      target: d1:hp=1997878,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1998019,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1997813,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997696,mor=50,stun=0,dot=0.0/0,defDown=0.0/0
+600  狮子吼     prop=8 c=0 cast=600 n=4 defs=[d1:1:1,d2:1:1,d3:1:1,d4:1:1] buffs=[d1,-2122,1,-2|d2,-2079,1,-2|d3,-1940,1,-2|d4,-2179,1,-2] actor=[maxhp=100000;hp=100000;dodgeChance=0.25;dodgeBuffTurns=2;dodgeBuffAdd=0.25;morale=0;]
+      remark: 对敌军全体造成伤害，同时提升自身25%闪躲持续1回合。
+      target: d1:hp=1997878,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d2:hp=1997921,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d3:hp=1998060,mor=50,stun=0,dot=0.0/0,defDown=0.0/0|d4:hp=1997821,mor=50,stun=0,dot=0.0/0,defDown=0.0/0

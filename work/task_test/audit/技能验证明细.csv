@@ -1,0 +1,750 @@
+﻿分类,技能ID/编号,名称,验证结果,证据/说明
+主动技能,167,斩击,PASS,"cast=167 targets=d1:1:1 buffs=[d1,-3074,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,169,直捣黄龙,PASS,"cast=169 targets=d1:1:1,d4:1:1 buffs=[d1,-2515,1,-2|d4,-2895,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,170,高级直捣黄龙,PASS,"cast=170 targets=d1:1:1,d4:1:1 buffs=[d1,-2515,1,-2|d4,-2335,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,171,横扫,PASS,"cast=171 targets=d1:1:1,d2:1:1,d3:1:1 buffs=[d1,-2515,1,-2|d2,-2907,1,-2|d3,-2677,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,172,高级横扫,PASS,"cast=172 targets=d1:1:1,d2:1:1,d3:1:1 buffs=[d1,-2515,1,-2|d2,-2346,1,-2|d3,-2387,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,173,追魂箭,PASS,"cast=173 targets=d1:1:1 buffs=[d1,-3074,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,175,穿云箭,PASS,"cast=175 targets=d4:1:1 buffs=[d4,-3074,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,177,狂雷天牢,PASS,"概率眩晕50%（有概率口径）；cast=177 targets=d1:1:1,d2:1:1,d3:1:1,d4:1:1 buffs=[d1,0,236,2|d1,-2142,1,-2|d2,0,236,2|d2,-2362,1,-2|d3,0,236,2|d3,-2135,1,-2|d4,-2474,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,179,猛毒,PASS,"概率中毒50%（有概率口径，不再必定中毒）；cast=179 targets=d1:1:1,d2:1:1,d3:1:1,d4:1:1 buffs=[d1,-2142,1,-2|d2,-2029,1,-2|d3,-2263,1,-2|d4,-2170,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,181,烈火燎原,PASS,"cast=181 targets=d1:1:1,d2:1:1,d3:1:1,d4:1:1 buffs=[d1,-2142,1,-2|d2,-2486,1,-2|d3,-1948,1,-2|d4,-2253,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,185,回春术,PASS,"cast=185 targets=a2:1:0 buffs=[a2,3040,249,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,187,回天阵,PASS,"cast=187 targets=a1:1:0,a2:1:0,a4:1:0 buffs=[a2,3040,251,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,201,重击,PASS,"cast=201 targets=d1:1:1 buffs=[d1,-3091,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,202,高级重击,PASS,"cast=202 targets=d1:1:1 buffs=[d1,-3091,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,278,南蛮入侵,PASS,"cast=278 targets=d1:1:1,d2:1:1,d3:1:1 buffs=[d1,0,236,2|d1,-2524,1,-2|d2,0,236,2|d2,-2505,1,-2|d3,-2924,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,301,雷阵,PASS,"cast=301 targets=d2:1:1,d3:1:1,d4:1:1,d1:1:1 buffs=[d2,-2335,1,-2|d3,-2152,1,-2|d4,-2346,1,-2|d1,-2176,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,500,破军一击,PASS,"cast=500 targets=d4:1:1 buffs=[d4,-3031,1,-2] actor=[maxhp=100000;hp=100000;morale=40;morale=40;]"
+主动技能,501,定军箭,PASS,"cast=501 targets=d4:1:1 buffs=[d4,0,236,1|d4,-3031,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,502,绝脉突袭,PASS,"修复：击杀才回复40士气；cast=502 targets=d1:1:1 buffs=[d1,-3031,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,503,镇魂斩,PASS,"修复：击杀才提升40士气；cast=503 targets=d1:1:1 buffs=[d1,-3033,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,504,威震八方,PASS,"实现：目标相邻格50%溅射；cast=504 targets=d1:1:1,d2:1:1,d4:1:1 buffs=[d1,-3033,1,-2|d2,-1516,1,-2|d4,-1516,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,505,固若金汤,PASS,"cast=505 targets=d1:1:1 buffs=[d1,-3033,1,-2] actor=[maxhp=100000;hp=100000;dmgTakenMul=0.6;defBuffTurns=2;defBuffFactor=0.6;morale=0;]"
+主动技能,506,仲景之术,PASS,"cast=506 targets=a2:1:0 buffs=[a2,3040,9088,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,507,龙胆枪袭,PASS,"cast=507 targets=d1:1:1,d4:1:1 buffs=[d1,-2481,1,-2|d4,-2925,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,508,破魂枪,PASS,"cast=508 targets=d1:1:1,d4:1:1 buffs=[d1,0,236,1|d1,-2481,1,-2|d4,-2635,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,509,落英箭雨,PASS,"cast=509 targets=d4:1:1 buffs=[d4,-3033,1,-2] actor=[maxhp=100000;hp=100000;critChance=0.2;critBuffTurns=3;critBuffAdd=0.2;morale=0;]"
+主动技能,510,曼舞,PASS,"cast=510 targets=a1:1:0,a2:1:0,a4:1:0 buffs=[a2,3040,9098,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,511,回春诀,PASS,"cast=511 targets=a1:1:0,a2:1:0,a4:1:0 buffs=[a2,3040,9100,-2] actor=[maxhp=100000;hp=100000;hotTurns=3;hotPct=5.0;morale=0;]"
+主动技能,513,虎豹突袭,PASS,"cast=513 targets=d2:1:1,d1:1:1,d3:1:1,d4:1:1 buffs=[d2,-2119,1,-2|d1,-2358,1,-2|d3,-2459,1,-2|d4,-2570,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,514,神箭天袭,PASS,"修复：20%暴击buff正确解析；cast=514 targets=d2:1:1,d4:1:1,d1:1:1,d3:1:1 buffs=[d2,-2467,1,-2|d4,-2226,1,-2|d1,-2075,1,-2|d3,-2371,1,-2] actor=[maxhp=100000;hp=100000;critChance=0.2;critBuffTurns=3;critBuffAdd=0.2;morale=0;]"
+主动技能,515,混元一气阵,PASS,"cast=515 targets=d2:1:1,d4:1:1,d1:1:1,d3:1:1 buffs=[d2,0,236,1|d2,-2376,1,-2|d4,-2594,1,-2|d1,0,236,1|d1,-2283,1,-2|d3,-2162,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,516,石门八卦阵,PASS,"cast=516 targets=d1:1:1,d2:1:1,d3:1:1,d4:1:1 buffs=[d1,0,236,2|d1,-2113,1,-2|d2,-1993,1,-2|d3,0,236,2|d3,-2083,1,-2|d4,0,236,2|d4,-2485,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,517,飞龙在天,PASS,"实现：其后2回合无视目标防御；cast=517 targets=d1:1:1,d2:1:1,d3:1:1,d4:1:1 buffs=[d1,-2113,1,-2|d2,-2454,1,-2|d3,-2159,1,-2|d4,-2297,1,-2] actor=[maxhp=100000;hp=100000;morale=25;ignoreDefPct=1.0;ignoreDefTurns=3;morale=25;]"
+主动技能,518,龙破千军,PASS,"cast=518 targets=d1:1:1,d2:1:1,d3:1:1,d4:1:1 buffs=[d1,-2113,1,-2|d2,-1977,1,-2|d3,-2487,1,-2|d4,-2172,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,519,破胆怒吼,PASS,"cast=519 targets=d1:1:1,d2:1:1,d3:1:1,d4:1:1 buffs=[d1,-2111,1,-2|d2,-2134,1,-2|d3,-1970,1,-2|d4,-2140,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,520,流星火雨,PASS,"cast=520 targets=d1:1:1,d2:1:1,d3:1:1,d4:1:1 buffs=[d1,-2111,1,-2|d2,-2298,1,-2|d3,-2272,1,-2|d4,-2385,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,521,续命诀,PASS,"cast=521 targets=a1:1:0,a2:1:0,a4:1:0 buffs=[a2,3040,9119,-2] actor=[maxhp=100000;hp=100000;atkMul=1.25;atkBuffTurns=2;atkBuffPct=0.25;morale=0;]"
+主动技能,522,杀意箭,PASS,"实现：目标本回合闪躲/格挡压至1%；cast=522 targets=d4:1:1 buffs=[d4,-3029,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,523,诸葛连弩,PASS,"实现：50%/25%/12.5%追加第2/3/4次攻击；cast=523 targets=d4:1:1 buffs=[d4,-1854,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,524,破军奇袭,PASS,"cast=524 targets=d4:1:1 buffs=[d4,-3029,1,-2] actor=[maxhp=100000;hp=100000;critChance=0.1;critBuffTurns=3;critBuffAdd=0.1;morale=0;]"
+主动技能,525,不破不立,PASS,"cast=525 targets=d1:1:1 buffs=[d1,-3029,1,-2] actor=[maxhp=100000;hp=100000;blockChance=0.1;blockBuffTurns=2;blockBuffAdd=0.1;morale=0;]"
+主动技能,527,铜墙铁壁,PASS,"修复：防御+25%正确解析；cast=527 targets=d1:1:1 buffs=[d1,-3029,1,-2] actor=[maxhp=100000;hp=100000;dmgTakenMul=0.75;defBuffTurns=3;defBuffFactor=0.75;morale=0;]"
+主动技能,531,麒麟一击,PASS,"实现：击杀才提升50士气；cast=531 targets=d1:1:1 buffs=[d1,-3028,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,532,神来一箭,PASS,"cast=532 targets=d1:1:1 buffs=[d1,-3028,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,533,强袭,PASS,"cast=533 targets=d1:1:1,d4:1:1 buffs=[d1,-2478,1,-2|d4,-2299,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,536,骠骑扫荡,PASS,"cast=536 targets=d1:1:1,d2:1:1,d3:1:1 buffs=[d1,-2479,1,-2|d2,-2813,1,-2|d3,-2613,1,-2] actor=[maxhp=100000;hp=100000;atkMul=1.25;atkBuffTurns=3;atkBuffPct=0.25;morale=0;]"
+主动技能,540,漫天花雨,PASS,"cast=540 targets=d2:1:1,d1:1:1,d3:1:1,d4:1:1 buffs=[d2,-2533,1,-2|d1,-2140,1,-2|d3,-2565,1,-2|d4,-2589,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,541,陷阵强袭,PASS,"cast=541 targets=d2:1:1,d4:1:1,d3:1:1,d1:1:1 buffs=[d2,-2100,1,-2|d4,-2300,1,-2|d3,-2073,1,-2|d1,-2474,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,542,强弩骑射,PASS,"修复：20%暴击buff正确解析；cast=542 targets=d2:1:1,d4:1:1,d1:1:1,d3:1:1 buffs=[d2,-2447,1,-2|d4,-2167,1,-2|d1,-2298,1,-2|d3,-2274,1,-2] actor=[maxhp=100000;hp=100000;critChance=0.2;critBuffTurns=3;critBuffAdd=0.2;morale=0;]"
+主动技能,543,铁骑强袭,PASS,"cast=543 targets=d2:1:1,d3:1:1,d4:1:1,d1:1:1 buffs=[d2,-2357,1,-2|d3,-2113,1,-2|d4,-2208,1,-2|d1,-2496,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,544,御剑术,PASS,"修复：全军攻击+10%、暴击+10%正确解析；cast=544 targets=d4:1:1 buffs=[d4,-2112,1,-2] actor=[maxhp=100000;hp=100000;atkMul=1.1;critChance=0.1;atkBuffTurns=2;atkBuffPct=0.1;critBuffTurns=2;critBuffAdd=0.1;morale=0;]"
+主动技能,549,火凤燎原,PASS,"cast=549 targets=d4:1:1 buffs=[d4,-2111,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,550,怒雷天袭,PASS,"小概率眩晕按25%；cast=550 targets=d1:1:1,d2:1:1,d3:1:1,d4:1:1 buffs=[d1,-2111,1,-2|d2,-2055,1,-2|d3,-2145,1,-2|d4,0,236,2|d4,-2114,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,553,忠勇一击,PASS,"cast=553 targets=d1:1:1 buffs=[d1,-3027,1,-2] actor=[maxhp=100000;hp=100000;blockChance=0.1;blockBuffTurns=3;blockBuffAdd=0.1;morale=0;]"
+主动技能,555,定军枪,PASS,"cast=555 targets=d4:1:1 buffs=[d4,0,236,1|d4,-3027,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,556,穿云枪,PASS,"cast=556 targets=d1:1:1,d4:1:1 buffs=[d1,-2476,1,-2|d4,-2689,1,-2] actor=[maxhp=100000;hp=100000;atkMul=1.2;atkBuffTurns=3;atkBuffPct=0.2;morale=0;]"
+主动技能,563,穿心箭,PASS,"修复：“回复自身20士气”生效；cast=563 targets=d1:1:1,d4:1:1 buffs=[d1,-2476,1,-2|d4,-2816,1,-2] actor=[maxhp=100000;hp=100000;morale=20;morale=20;]"
+主动技能,564,舞击,PASS,"cast=564 targets=d1:1:1,d2:1:1,d3:1:1 buffs=[d1,-2476,1,-2|d2,-2930,1,-2|d3,-2760,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,565,仁义,PASS,"实现：周围友军+8%格挡2回合；cast=565 targets=a1:1:0,a2:1:0,a4:1:0 buffs=[a2,3040,9371,-2] actor=[maxhp=100000;hp=100000;blockChance=0.08;blockBuffTurns=3;blockBuffAdd=0.08;morale=0;]"
+主动技能,566,贯穿射击,PASS,"实现：目标攻击-30% 1回合；cast=566 targets=d1:1:1,d4:1:1 buffs=[d1,-2476,1,-2|d4,-2701,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,569,破阵强击,PASS,"cast=569 targets=d1:1:1 buffs=[d1,-3028,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,570,谋能应机,PASS,"修复：固定25士气+击杀追加至75士气；cast=570 targets=d1:1:1,d2:1:1,d3:1:1,d4:1:1 buffs=[d1,-2110,1,-2|d2,-2446,1,-2|d3,-2289,1,-2|d4,-1987,1,-2] actor=[maxhp=100000;hp=100000;morale=25;morale=25;]"
+主动技能,571,狮子吼,PASS,"一回合buff解析；cast=571 targets=d1:1:1,d2:1:1,d3:1:1,d4:1:1 buffs=[d1,-2110,1,-2|d2,-2359,1,-2|d3,-2203,1,-2|d4,-1936,1,-2] actor=[maxhp=100000;hp=100000;dodgeChance=0.15;dodgeBuffTurns=2;dodgeBuffAdd=0.15;morale=0;]"
+主动技能,572,镇魂斩,PASS,"实现：击杀才提升50士气；cast=572 targets=d1:1:1 buffs=[d1,-3028,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,573,续命诀,PASS,"cast=573 targets=a1:1:0,a2:1:0,a4:1:0 buffs=[a2,3040,9553,-2] actor=[maxhp=100000;hp=100000;atkMul=1.25;atkBuffTurns=2;atkBuffPct=0.25;morale=0;]"
+主动技能,574,混元一气阵,PASS,"cast=574 targets=d2:1:1,d3:1:1,d4:1:1,d1:1:1 buffs=[d2,0,236,1|d2,-2600,1,-2|d3,-2205,1,-2|d4,0,236,1|d4,-2172,1,-2|d1,0,236,1|d1,-2614,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,575,贯穿射击,PASS,"实现：目标攻击-30% 1回合；cast=575 targets=d1:1:1,d4:1:1 buffs=[d1,-2477,1,-2|d4,-2552,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,576,仲景之术,PASS,"cast=576 targets=a2:1:0 buffs=[a2,3040,9548,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,577,威震八方,PASS,"实现：目标相邻格50%溅射；cast=577 targets=d1:1:1,d2:1:1,d4:1:1 buffs=[d1,-3028,1,-2|d2,-1514,1,-2|d4,-1514,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,578,固若金汤,PASS,"cast=578 targets=d1:1:1 buffs=[d1,-3028,1,-2] actor=[maxhp=100000;hp=100000;dmgTakenMul=0.6;defBuffTurns=3;defBuffFactor=0.6;morale=0;]"
+主动技能,579,南蛮入侵,PASS,"更高概率眩晕按70%；cast=579 targets=d1:1:1,d2:1:1,d3:1:1 buffs=[d1,0,236,2|d1,-2477,1,-2|d2,0,236,2|d2,-2291,1,-2|d3,-2664,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,580,破军一击,PASS,"cast=580 targets=d4:1:1 buffs=[d4,-3027,1,-2] actor=[maxhp=100000;hp=100000;morale=50;morale=50;]"
+主动技能,581,流星火雨,PASS,"cast=581 targets=d1:1:1,d2:1:1,d3:1:1,d4:1:1 buffs=[d1,-2110,1,-2|d2,-2446,1,-2|d3,-2419,1,-2|d4,-2076,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,582,石门八卦阵,PASS,"高概率眩晕按70%；cast=582 targets=d1:1:1,d2:1:1,d3:1:1,d4:1:1 buffs=[d1,-2110,1,-2|d2,0,236,2|d2,-2199,1,-2|d3,0,236,2|d3,-2056,1,-2|d4,0,236,2|d4,-2409,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,583,神箭天袭,PASS,"修复：20%暴击buff（3回合）正确解析；cast=583 targets=d2:1:1,d4:1:1,d3:1:1,d1:1:1 buffs=[d2,-2397,1,-2|d4,-2150,1,-2|d3,-2135,1,-2|d1,-2610,1,-2] actor=[maxhp=100000;hp=100000;critChance=0.2;critBuffTurns=4;critBuffAdd=0.2;morale=0;]"
+主动技能,584,落英箭雨,PASS,"cast=584 targets=d4:1:1 buffs=[d4,-3043,1,-2] actor=[maxhp=100000;hp=100000;critChance=0.2;critBuffTurns=4;critBuffAdd=0.2;morale=0;]"
+主动技能,585,定军箭,PASS,"cast=585 targets=d4:1:1 buffs=[d4,0,236,2|d4,-3044,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,586,虎豹突袭,PASS,"更高概率减士气按70%；cast=586 targets=d2:1:1,d4:1:1,d3:1:1,d1:1:1 buffs=[d2,-2659,1,-2|d4,-2283,1,-2|d3,-2519,1,-2|d1,-2200,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,587,飞龙在天,PASS,"实现：其后3回合无视目标防御；cast=587 targets=d1:1:1,d2:1:1,d3:1:1,d4:1:1 buffs=[d1,-2121,1,-2|d2,-2206,1,-2|d3,-2421,1,-2|d4,-2101,1,-2] actor=[maxhp=100000;hp=100000;morale=25;ignoreDefPct=1.0;ignoreDefTurns=4;morale=25;]"
+主动技能,588,绝脉突袭,PASS,"修复：击杀才回复50士气；cast=588 targets=d1:1:1 buffs=[d1,-3043,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,589,龙破千军,PASS,"cast=589 targets=d1:1:1,d2:1:1,d3:1:1,d4:1:1 buffs=[d1,-2121,1,-2|d2,-2011,1,-2|d3,-2340,1,-2|d4,-2351,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,590,破魂枪,PASS,"cast=590 targets=d1:1:1,d4:1:1 buffs=[d1,0,236,2|d1,-2490,1,-2|d4,-2457,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,591,破胆怒吼,PASS,"cast=591 targets=d1:1:1,d2:1:1,d3:1:1,d4:1:1 buffs=[d1,-2121,1,-2|d2,-2021,1,-2|d3,-2008,1,-2|d4,-2175,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,592,龙胆枪袭,PASS,"cast=592 targets=d1:1:1,d4:1:1 buffs=[d1,-2489,1,-2|d4,-2742,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,593,曼舞,PASS,"cast=593 targets=a1:1:0,a2:1:0,a4:1:0 buffs=[a2,3040,9584,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,594,回春诀,PASS,"cast=594 targets=a1:1:0,a2:1:0,a4:1:0 buffs=[a2,3040,9587,-2] actor=[maxhp=100000;hp=100000;hotTurns=3;hotPct=8.0;morale=0;]"
+主动技能,595,穿心箭,PASS,"修复：“回复自身35士气”生效；cast=595 targets=d1:1:1,d4:1:1 buffs=[d1,-2489,1,-2|d4,-2830,1,-2] actor=[maxhp=100000;hp=100000;morale=35;morale=35;]"
+主动技能,596,舞击,PASS,"cast=596 targets=d1:1:1,d2:1:1,d3:1:1 buffs=[d1,-2489,1,-2|d2,-2270,1,-2|d3,-2932,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,597,仁义,PASS,"实现：周围友军+10%格挡3回合；cast=597 targets=a1:1:0,a2:1:0,a4:1:0 buffs=[a2,3040,9611,-2] actor=[maxhp=100000;hp=100000;blockChance=0.1;blockBuffTurns=4;blockBuffAdd=0.1;morale=0;]"
+主动技能,598,破阵强击,PASS,"cast=598 targets=d1:1:1 buffs=[d1,-3043,1,-2] actor=[maxhp=100000;hp=100000;morale=0;]"
+主动技能,599,谋能应机,PASS,"修复：固定25士气+击杀追加至100士气；cast=599 targets=d1:1:1,d2:1:1,d3:1:1,d4:1:1 buffs=[d1,-2122,1,-2|d2,-1981,1,-2|d3,-2187,1,-2|d4,-2304,1,-2] actor=[maxhp=100000;hp=100000;morale=25;morale=25;]"
+主动技能,600,狮子吼,PASS,"cast=600 targets=d1:1:1,d2:1:1,d3:1:1,d4:1:1 buffs=[d1,-2122,1,-2|d2,-2079,1,-2|d3,-1940,1,-2|d4,-2179,1,-2] actor=[maxhp=100000;hp=100000;dodgeChance=0.25;dodgeBuffTurns=2;dodgeBuffAdd=0.25;morale=0;]"
+可学习/通用被动,127,中级闪躲,PASS,解析=dodgeChance=0.08;buffFx=[9037];
+可学习/通用被动,128,中级闪躲,PASS,解析=dodgeChance=0.1;buffFx=[9037];
+可学习/通用被动,129,高级闪躲,PASS,解析=dodgeChance=0.15;buffFx=[9037];
+可学习/通用被动,130,大师级闪躲,PASS,解析=dodgeChance=0.21;buffFx=[9037];
+可学习/通用被动,131,中级暴击,PASS,解析=critChance=0.08;buffFx=[9044];
+可学习/通用被动,132,中级暴击,PASS,解析=critChance=0.1;buffFx=[9044];
+可学习/通用被动,133,高级暴击,PASS,解析=critChance=0.15;buffFx=[9044];
+可学习/通用被动,134,大师级暴击,PASS,解析=critChance=0.21;buffFx=[9044];
+可学习/通用被动,135,中级格挡,PASS,解析=blockChance=0.08;buffFx=[282];
+可学习/通用被动,136,中级格挡,PASS,解析=blockChance=0.1;buffFx=[282];
+可学习/通用被动,137,高级格挡,PASS,解析=blockChance=0.15;buffFx=[282];
+可学习/通用被动,138,大师级格挡,PASS,解析=blockChance=0.21;buffFx=[282];
+可学习/通用被动,139,中级反击,PASS,解析=counterChance=0.08;buffFx=[9014];
+可学习/通用被动,140,中级反击,PASS,解析=counterChance=0.1;buffFx=[9014];
+可学习/通用被动,141,高级反击,PASS,解析=counterChance=0.15;buffFx=[9014];
+卡牌被动,142,大师级反击,PASS,解析=counterChance=0.21;buffFx=[9014];
+可学习/通用被动,155,中级生命,PASS,解析=maxhp=11500;hp=11500;buffFx=[255];
+可学习/通用被动,156,中级生命,PASS,解析=maxhp=12000;hp=12000;buffFx=[255];
+可学习/通用被动,157,高级生命,PASS,解析=maxhp=12500;hp=12500;buffFx=[255];
+可学习/通用被动,158,大师级生命,PASS,解析=maxhp=13500;hp=13500;buffFx=[255];
+可学习/通用被动,159,中级攻击,PASS,解析=atkMul=1.15;buffFx=[9043];
+可学习/通用被动,160,中级攻击,PASS,解析=atkMul=1.1;buffFx=[9043];
+可学习/通用被动,161,高级攻击,PASS,解析=atkMul=1.15;buffFx=[9043];
+可学习/通用被动,162,大师级攻击,PASS,解析=atkMul=1.35;buffFx=[9043];
+可学习/通用被动,163,中级防御,PASS,解析=dmgTakenMul=0.85;buffFx=[140];
+可学习/通用被动,164,中级防御,PASS,解析=dmgTakenMul=0.9;buffFx=[140];
+可学习/通用被动,165,高级防御,PASS,解析=dmgTakenMul=0.85;buffFx=[140];
+可学习/通用被动,166,大师级防御,PASS,解析=dmgTakenMul=0.65;buffFx=[140];
+组合技被动,189,组合技能（生命）,PASS,解析=maxhp=11000;hp=11000;buffFx=[253];
+组合技被动,190,组合技能（生命）,PASS,解析=maxhp=11500;hp=11500;buffFx=[254];
+组合技被动,191,组合技能（生命）,PASS,解析=maxhp=12000;hp=12000;buffFx=[255];
+组合技被动,192,组合技能（生命）,PASS,解析=maxhp=12500;hp=12500;buffFx=[256];
+组合技被动,193,组合技能（攻击）,PASS,解析=atkMul=1.1;buffFx=[257];
+组合技被动,194,组合技能（攻击）,PASS,解析=atkMul=1.15;buffFx=[258];
+组合技被动,195,组合技能（攻击）,PASS,解析=atkMul=1.2;buffFx=[259];
+组合技被动,196,组合技能（攻击）,PASS,解析=atkMul=1.25;buffFx=[260];
+组合技被动,197,组合技能（防御）,PASS,解析=dmgTakenMul=0.9;buffFx=[261];
+组合技被动,198,组合技能（防御）,PASS,解析=dmgTakenMul=0.85;buffFx=[262];
+组合技被动,199,组合技能（防御）,PASS,解析=dmgTakenMul=0.8;buffFx=[263];
+卡牌被动,294,巧变,PASS,解析=cleanseRound=true;buffFx=[418];
+卡牌被动,401,妙才,PASS,解析=critChance=0.15;buffFx=[9002];
+卡牌被动,402,克己,PASS,解析=roundAtkPct=5.0;buffFx=[9003];；动态：第1回合 atk×1.05，第2回合 ×1.1025
+卡牌被动,403,武圣,PASS,解析=wusheng=true;wushengPct=50.0;；动态：目标攻击低于自身时伤害×1.5
+卡牌被动,404,古之恶来,PASS,修复：每回合攻击+2.5%时同时叠加防御+2.5%；解析=roundAtkPct=2.5;roundDefPct=2.5;buffFx=[9006];；动态：第1回合 atk×1.025 dmgTaken×0.975
+卡牌被动,405,无懈可击,PASS,解析=selfDefProcChance=0.2;selfDefProcAdd=50.0;selfDefProcTurns=1;
+卡牌被动,406,医圣,PASS,解析=regenAllPct=5.0;buffFx=[9007];；动态：张仲景回合开始全队各+5%生命
+卡牌被动,407,一骑当千,PASS,修复：回复5%生命不再误判为最大生命+5%；解析=roundDefPct=2.5;regenSelfPct=5.0;buffFx=[9009];
+卡牌被动,408,枪魂,PASS,修复：10%概率减防不再被当作每次普攻必触发；解析=defDownProcChance=0.1;defDownProcPct=0.1;；动态：600次普攻约10%触发永久减防10%
+卡牌被动,409,联姻,PASS,实现：行动后为生命值最低友军回复5%；解析=afterActionHealLowestPct=5.0;buffFx=[9011];；动态：孙尚香普攻后最低友军 5000→5500，buff 9011
+卡牌被动,410,美人计,PASS,实现：普通治疗30%概率使敌方随机单体眩晕1回合（未标概率，取30%）；解析=healProcStunChance=0.3;；动态：300次普通治疗触发眩晕80~130次（实测在区间内）
+卡牌被动,411,天香,PASS,实现：治疗（普攻/技能）后自身额外+10士气；解析=afterHealSelfMorale=10.0;buffFx=[9013];；动态：小乔普攻治疗士气=35（25+10）；治疗技能后士气=10
+卡牌被动,412,南蛮之王,PASS,解析=counterChance=0.1;buffFx=[9014];
+卡牌被动,413,古之召虎,PASS,修复：减士气结算移到受击+25之后，避免被覆盖；解析=moraleDrainProcChance=0.15;moraleDrainProc=5;；动态：400次普攻对100士气目标触发减5（降至95）
+卡牌被动,414,老当益壮,PASS,解析=critChance=0.15;buffFx=[9016];
+卡牌被动,415,鬼谋,PASS,解析=moraleRoundAll=5;moraleStartAll=15;buffFx=[9018];；动态：开局+15且每回合+5（全体士气20→25）
+卡牌被动,416,卧龙,PASS,修复：吸取仅作用于普通攻击；首次攻击0士气目标吸取0为描述上限所致；战报新增士气提升/下降特效；解析=noMoraleGain=true;drainMorale=true;buffFx=[382];；动态：敌士气0/25/100→诸葛士气0/25/25，敌士气0/0/75；516不触发吸取
+卡牌被动,417,人中吕布,PASS,解析=critChance=0.25;buffFx=[9020];
+卡牌被动,418,拨矢啖睛,PASS,解析=counterChance=0.15;buffFx=[9021];
+卡牌被动,419,嗜血,PASS,修复：嗜血限定普通攻击，不再对主动技能吸血；解析=lifestealPct=10.0;；动态：普攻吸血5000→>5000；519技能不吸血
+卡牌被动,420,美周郎,PASS,解析=moraleRoundSelf=10;buffFx=[9023];
+卡牌被动,421,青囊,PASS,解析=regenSelfPct=10.0;buffFx=[9024];
+卡牌被动,422,锦帆,PASS,实现：攻击无视目标10%防御；解析=permIgnoreDefPct=0.1;；动态：甘宁无视10%防御后伤害高于同类普通单位
+卡牌被动,423,奇才,PASS,解析=noTargetMorale=true;
+卡牌被动,424,无敌将军,PASS,解析=roundCritPct=2.0;buffFx=[9027];
+卡牌被动,425,不动如山,PASS,解析=roundDefPct=2.5;regenSelfPct=5.0;buffFx=[9028];
+卡牌被动,427,苦肉,PASS,"修复：苦肉+30%格挡不再因描述含“降低”被跳过；解析=dmgTakenMul=1.2;blockChance=0.3;buffFx=[9030, 9031];"
+卡牌被动,428,坚守,PASS,修复：坚守不再开局常驻10%减伤，仅20%概率叠加；解析=selfDefStackChance=0.2;selfDefStackAdd=10.0;；动态：开局dmgTakenMul=1.0；300次普攻约20%触发叠加
+卡牌被动,429,不屈,PASS,解析=reviveChance=0.5;revivePct=10.0;buffFx=[9033];
+卡牌被动,430,英魂,PASS,解析=deathMoraleAll=15;buffFx=[9034];
+卡牌被动,431,倒角麒麟,PASS,解析=healProcChance=0.2;healProcPct=10.0;
+卡牌被动,432,其疾如风,PASS,"修复：其疾如风+5%暴击/闪躲改为全队光环；解析=allyCritPct=5.0;allyDodgePct=5.0;buffFx=[9036, 9037];；动态：孙权+友军 crit+5% dodge+5%"
+卡牌被动,433,福将,PASS,修复：福将改为首回合全军攻击+10%，次回合失效；解析=startAllAtkPct=10.0;buffFx=[9264];；动态：首回合全队atk×1.1，第2回合回到1.0
+卡牌被动,435,一骑,PASS,解析=maxhp=12000;hp=12000;buffFx=[9039];
+卡牌被动,436,勇战意,PASS,解析=selfAtkStackChance=0.5;selfAtkStackAdd=5.0;
+卡牌被动,437,胡笳十八拍,PASS,解析=roundAtkPct=5.0;buffFx=[9041];
+卡牌被动,438,洛神,PASS,实现：行动后为全队回复5%生命；解析=afterActionRegenAllyPct=5.0;buffFx=[9042];；动态：甄姬行动后友军8000→8500（5%最大生命）
+卡牌被动,439,侵略如火,PASS,"修复：侵略如火+10%攻/+5%暴击改为全队光环；解析=allyAtkPct=10.0;allyCritPct=5.0;buffFx=[9043, 9044];；动态：曹操+友军 atk×1.1 crit+5%（自身不重复×1.21）"
+卡牌被动,440,火神,PASS,修复：火神不再误加10%最大生命；解析=dotProcChance=0.1;dotProcPct=10.0;dotProcTurns=1;；动态：maxhp保持10000；300次普攻约10%触发10%灼烧
+卡牌被动,441,陷阵营,PASS,"解析=atkMul=1.18;dmgTakenMul=1.35;critChance=0.18;buffFx=[9046, 9048];"
+卡牌被动,442,武战意,PASS,解析=selfCritProcChance=0.2;selfCritProcAdd=5.0;selfCritProcTurns=2;
+卡牌被动,443,霸王,PASS,解析=moraleExtra=10;buffFx=[9050];
+卡牌被动,444,其徐如林,PASS,修复：每回合回复5%血量并正确识别为友军回复；解析=regenAllyPct=5.0;buffFx=[9051];
+卡牌被动,445,国士无双,PASS,解析=moraleRoundAll=5;buffFx=[9052];
+卡牌被动,446,毒士,PASS,解析=dotProcChance=0.3;dotProcPct=5.0;dotProcTurns=2;
+卡牌被动,448,太平道,PASS,解析=stunProcChance=5;stunProcTurns=1;
+卡牌被动,449,凤雏,PASS,解析=reviveChance=0.15;revivePct=10.0;buffFx=[9055];
+卡牌被动,450,断谋,PASS,实现/修复：断谋5%概率减50士气，且不再被受击+25抵消；解析=moraleDrainProcChance=0.05;moraleDrainProc=50;；动态：800次普攻对100士气目标约5%触发降至50
+卡牌被动,451,国色,PASS,修复：国色只治疗生命值最低友军10%；解析=regenLowestAllyPct=10.0;buffFx=[9057];；动态：大乔回合开始只奶最低血友军4000→5000，另一友军不变
+卡牌被动,453,武圣从属,PASS,解析=roundBlockPct=2.0;buffFx=[9059];
+卡牌被动,455,大志,PASS,解析=moraleExtra=5;buffFx=[9062];
+卡牌被动,456,开国,PASS,解析=moraleRoundAll=10;deathMoraleAll=-50;buffFx=[9063];；动态：全体每回合+10士气；死亡时友军-50士气
+卡牌被动,458,归心,PASS,实现：普通治疗30%概率给治疗目标+10士气；解析=healProcAllyMoraleChance=0.3;healProcAllyMorale=10;；动态：300次普通治疗约30%给目标+10士气
+卡牌被动,460,诗词歌赋,PASS,实现：普通攻击后其余友军+5士气；解析=normalAtkAllyMorale=5;；动态：曹植普攻后友军士气=5，自身=25
+卡牌被动,461,王佐,PASS,"修复：王佐+5%攻/防/暴击/闪躲/格挡改为全队光环；解析=allyAtkPct=5.0;allyDefPct=5.0;allyCritPct=5.0;allyDodgePct=5.0;allyBlockPct=5.0;buffFx=[9069, 9070, 9071, 9073];；动态：张昭+友军 攻/防/暴击/闪躲/格挡均+5%"
+卡牌被动,463,幻舞,PASS,"解析=critChance=0.1;hitChance=0.15;buffFx=[9253, 9252];"
+卡牌被动,464,人王传承,PASS,实现：任何攻击50%概率下回合无视50%防御；解析=ignoreDefProcChance=0.5;ignoreDefProcPct=50.0;；动态：吕玲琦100次攻击约50%挂上下回合无视50%防御
+卡牌被动,465,结盟,PASS,解析=regenAllyPct=7.0;buffFx=[9375];
+卡牌被动,466,善射,PASS,解析=doubleStrike=true;doubleStrikeChance=0.5;
+卡牌被动,467,虎痴,PASS,解析=permDefDownPct=0.02;
+卡牌被动,468,奇谋,PASS,解析=moraleExtra=25;
+卡牌被动,469,儒风,PASS,解析=regenSelfPct=3.0;
+卡牌被动,470,王佐,PASS,"修复：王佐每回合全队+1%攻击/+5士气；解析=roundAllyAtkPct=1.0;roundAllyMorale=5;buffFx=[9404, 9405];；动态：荀彧队第1回合 atk×1.01 士气+5；第2回合 ×1.0201 士气+10"
+卡牌被动,471,固若金汤,PASS,"修复：固若金汤每回合全队+1%防御/+1%格挡；解析=roundAllyDefPct=1.0;roundAllyBlockPct=1.0;buffFx=[9540, 9541];；动态：张莺莺队第1回合 dmgTaken×0.99 格挡+1%；第2回合 0.9801/+2%"
+卡牌被动,473,青囊,PASS,解析=regenSelfPct=15.0;buffFx=[9545];
+卡牌被动,474,鬼谋,PASS,解析=moraleRoundAll=5;moraleStartAll=20;buffFx=[9543];
+卡牌被动,475,善射,PASS,解析=doubleStrike=true;doubleStrikeChance=0.7;doubleStrikeScale=0.35;
+卡牌被动,476,医圣,PASS,解析=regenAllPct=7.0;buffFx=[9542];
+卡牌被动,477,古之恶来,PASS,修复：每回合攻击+2.8%时同时叠加防御+2.8%；解析=roundAtkPct=2.8;roundDefPct=2.8;buffFx=[9565];
+卡牌被动,481,美周郎,PASS,解析=moraleRoundSelf=15;buffFx=[9623];
+卡牌被动,483,老当益壮,PASS,解析=critChance=0.25;buffFx=[9621];
+卡牌被动,486,古之召虎,PASS,解析=moraleDrainProcChance=0.25;moraleDrainProc=5;
+卡牌被动,489,拨矢啖睛,PASS,解析=counterChance=0.3;buffFx=[9622];
+卡牌被动,495,幻舞,PASS,"解析=critChance=0.2;hitChance=0.15;buffFx=[9625, 9252];"
+卡牌被动,496,人王传承,PASS,实现：任何攻击50%概率下回合无视75%防御；解析=ignoreDefProcChance=0.5;ignoreDefProcPct=75.0;
+卡牌被动,498,儒风,PASS,解析=regenSelfPct=5.0;
+卡牌被动,561,天水麒麟,PASS,修复：天水麒麟10%降25士气/回25士气生效，移除误挂的0%回血；解析=moraleDrainProcChance=0.1;moraleDrainProc=25;selfMoraleProc=25;
+可学习/通用被动,8001,初级闪躲,PASS,解析=dodgeChance=0.01;buffFx=[9037];
+可学习/通用被动,8002,初级闪躲,PASS,解析=dodgeChance=0.02;buffFx=[9037];
+可学习/通用被动,8003,初级闪躲,PASS,解析=dodgeChance=0.03;buffFx=[9037];
+可学习/通用被动,8004,初级闪躲,PASS,解析=dodgeChance=0.04;buffFx=[9037];
+可学习/通用被动,8005,初级闪躲,PASS,解析=dodgeChance=0.05;buffFx=[9037];
+可学习/通用被动,8006,中级闪躲,PASS,解析=dodgeChance=0.05;buffFx=[9037];
+可学习/通用被动,8007,中级闪躲,PASS,解析=dodgeChance=0.06;buffFx=[9037];
+可学习/通用被动,8008,中级闪躲,PASS,解析=dodgeChance=0.07;buffFx=[9037];
+可学习/通用被动,8009,中级闪躲,PASS,解析=dodgeChance=0.09;buffFx=[9037];
+可学习/通用被动,8010,高级闪躲,PASS,解析=dodgeChance=0.1;buffFx=[9037];
+可学习/通用被动,8011,高级闪躲,PASS,解析=dodgeChance=0.11;buffFx=[9037];
+可学习/通用被动,8012,高级闪躲,PASS,解析=dodgeChance=0.12;buffFx=[9037];
+可学习/通用被动,8013,高级闪躲,PASS,解析=dodgeChance=0.13;buffFx=[9037];
+可学习/通用被动,8014,高级闪躲,PASS,解析=dodgeChance=0.15;buffFx=[9037];
+可学习/通用被动,8015,高级闪躲,PASS,解析=dodgeChance=0.16;buffFx=[9037];
+可学习/通用被动,8016,大师级闪躲,PASS,解析=dodgeChance=0.16;buffFx=[9037];
+可学习/通用被动,8017,大师级闪躲,PASS,解析=dodgeChance=0.17;buffFx=[9037];
+可学习/通用被动,8018,大师级闪躲,PASS,解析=dodgeChance=0.18;buffFx=[9037];
+可学习/通用被动,8019,大师级闪躲,PASS,解析=dodgeChance=0.19;buffFx=[9037];
+可学习/通用被动,8020,大师级闪躲,PASS,解析=dodgeChance=0.2;buffFx=[9037];
+可学习/通用被动,8021,大师级闪躲,PASS,解析=dodgeChance=0.22;buffFx=[9037];
+可学习/通用被动,8022,大师级闪躲,PASS,解析=dodgeChance=0.23;buffFx=[9037];
+可学习/通用被动,8023,大师级闪躲,PASS,解析=dodgeChance=0.24;buffFx=[9037];
+可学习/通用被动,8024,大师级闪躲,PASS,解析=dodgeChance=0.25;buffFx=[9037];
+可学习/通用被动,8025,初级命中,PASS,解析=hitChance=0.01;buffFx=[9252];
+可学习/通用被动,8026,初级命中,PASS,解析=hitChance=0.02;buffFx=[9252];
+可学习/通用被动,8027,初级命中,PASS,解析=hitChance=0.03;buffFx=[9252];
+可学习/通用被动,8028,初级命中,PASS,解析=hitChance=0.04;buffFx=[9252];
+可学习/通用被动,8029,初级命中,PASS,解析=hitChance=0.05;buffFx=[9252];
+可学习/通用被动,8030,中级命中,PASS,解析=hitChance=0.05;buffFx=[9252];
+可学习/通用被动,8031,中级命中,PASS,解析=hitChance=0.06;buffFx=[9252];
+可学习/通用被动,8032,中级命中,PASS,解析=hitChance=0.07;buffFx=[9252];
+可学习/通用被动,8033,中级命中,PASS,解析=hitChance=0.08;buffFx=[9252];
+可学习/通用被动,8034,中级命中,PASS,解析=hitChance=0.09;buffFx=[9252];
+可学习/通用被动,8035,中级命中,PASS,解析=hitChance=0.1;buffFx=[9252];
+可学习/通用被动,8036,高级命中,PASS,解析=hitChance=0.1;buffFx=[9252];
+可学习/通用被动,8037,高级命中,PASS,解析=hitChance=0.11;buffFx=[9252];
+可学习/通用被动,8038,高级命中,PASS,解析=hitChance=0.12;buffFx=[9252];
+可学习/通用被动,8039,高级命中,PASS,解析=hitChance=0.13;buffFx=[9252];
+可学习/通用被动,8040,高级命中,PASS,解析=hitChance=0.14;buffFx=[9252];
+可学习/通用被动,8041,高级命中,PASS,解析=hitChance=0.15;buffFx=[9252];
+可学习/通用被动,8042,高级命中,PASS,解析=hitChance=0.16;buffFx=[9252];
+可学习/通用被动,8043,大师级命中,PASS,解析=hitChance=0.16;buffFx=[9252];
+可学习/通用被动,8044,大师级命中,PASS,解析=hitChance=0.17;buffFx=[9252];
+可学习/通用被动,8045,大师级命中,PASS,解析=hitChance=0.18;buffFx=[9252];
+可学习/通用被动,8046,大师级命中,PASS,解析=hitChance=0.19;buffFx=[9252];
+可学习/通用被动,8047,大师级命中,PASS,解析=hitChance=0.2;buffFx=[9252];
+可学习/通用被动,8048,大师级命中,PASS,解析=hitChance=0.21;buffFx=[9252];
+可学习/通用被动,8049,大师级命中,PASS,解析=hitChance=0.22;buffFx=[9252];
+可学习/通用被动,8050,大师级命中,PASS,解析=hitChance=0.23;buffFx=[9252];
+可学习/通用被动,8051,大师级命中,PASS,解析=hitChance=0.24;buffFx=[9252];
+可学习/通用被动,8052,大师级命中,PASS,解析=hitChance=0.25;buffFx=[9252];
+可学习/通用被动,8053,初级暴击,PASS,解析=critChance=0.01;buffFx=[9044];
+可学习/通用被动,8054,初级暴击,PASS,解析=critChance=0.02;buffFx=[9044];
+可学习/通用被动,8055,初级暴击,PASS,解析=critChance=0.03;buffFx=[9044];
+可学习/通用被动,8056,初级暴击,PASS,解析=critChance=0.04;buffFx=[9044];
+可学习/通用被动,8057,初级暴击,PASS,解析=critChance=0.05;buffFx=[9044];
+可学习/通用被动,8058,中级暴击,PASS,解析=critChance=0.05;buffFx=[9044];
+可学习/通用被动,8059,中级暴击,PASS,解析=critChance=0.06;buffFx=[9044];
+可学习/通用被动,8060,中级暴击,PASS,解析=critChance=0.07;buffFx=[9044];
+可学习/通用被动,8061,中级暴击,PASS,解析=critChance=0.09;buffFx=[9044];
+可学习/通用被动,8062,高级暴击,PASS,解析=critChance=0.1;buffFx=[9044];
+可学习/通用被动,8063,高级暴击,PASS,解析=critChance=0.11;buffFx=[9044];
+可学习/通用被动,8064,高级暴击,PASS,解析=critChance=0.12;buffFx=[9044];
+可学习/通用被动,8065,高级暴击,PASS,解析=critChance=0.13;buffFx=[9044];
+可学习/通用被动,8066,高级暴击,PASS,解析=critChance=0.15;buffFx=[9044];
+可学习/通用被动,8067,高级暴击,PASS,解析=critChance=0.16;buffFx=[9044];
+可学习/通用被动,8068,大师级暴击,PASS,解析=critChance=0.16;buffFx=[9044];
+可学习/通用被动,8069,大师级暴击,PASS,解析=critChance=0.17;buffFx=[9044];
+可学习/通用被动,8070,大师级暴击,PASS,解析=critChance=0.18;buffFx=[9044];
+可学习/通用被动,8071,大师级暴击,PASS,解析=critChance=0.19;buffFx=[9044];
+可学习/通用被动,8072,大师级暴击,PASS,解析=critChance=0.2;buffFx=[9044];
+可学习/通用被动,8073,大师级暴击,PASS,解析=critChance=0.22;buffFx=[9044];
+可学习/通用被动,8074,大师级暴击,PASS,解析=critChance=0.23;buffFx=[9044];
+可学习/通用被动,8075,大师级暴击,PASS,解析=critChance=0.24;buffFx=[9044];
+可学习/通用被动,8076,大师级暴击,PASS,解析=critChance=0.25;buffFx=[9044];
+可学习/通用被动,8077,初级格挡,PASS,解析=blockChance=0.01;buffFx=[282];
+可学习/通用被动,8078,初级格挡,PASS,解析=blockChance=0.02;buffFx=[282];
+可学习/通用被动,8079,初级格挡,PASS,解析=blockChance=0.03;buffFx=[282];
+可学习/通用被动,8080,初级格挡,PASS,解析=blockChance=0.04;buffFx=[282];
+可学习/通用被动,8081,初级格挡,PASS,解析=blockChance=0.05;buffFx=[282];
+可学习/通用被动,8082,中级格挡,PASS,解析=blockChance=0.05;buffFx=[282];
+可学习/通用被动,8083,中级格挡,PASS,解析=blockChance=0.06;buffFx=[282];
+可学习/通用被动,8084,中级格挡,PASS,解析=blockChance=0.07;buffFx=[282];
+可学习/通用被动,8085,中级格挡,PASS,解析=blockChance=0.09;buffFx=[282];
+可学习/通用被动,8086,高级格挡,PASS,解析=blockChance=0.1;buffFx=[282];
+可学习/通用被动,8087,高级格挡,PASS,解析=blockChance=0.11;buffFx=[282];
+可学习/通用被动,8088,高级格挡,PASS,解析=blockChance=0.12;buffFx=[282];
+可学习/通用被动,8089,高级格挡,PASS,解析=blockChance=0.13;buffFx=[282];
+可学习/通用被动,8090,高级格挡,PASS,解析=blockChance=0.15;buffFx=[282];
+可学习/通用被动,8091,高级格挡,PASS,解析=blockChance=0.16;buffFx=[282];
+可学习/通用被动,8092,大师级格挡,PASS,解析=blockChance=0.16;buffFx=[282];
+可学习/通用被动,8093,大师级格挡,PASS,解析=blockChance=0.17;buffFx=[282];
+可学习/通用被动,8094,大师级格挡,PASS,解析=blockChance=0.18;buffFx=[282];
+可学习/通用被动,8095,大师级格挡,PASS,解析=blockChance=0.19;buffFx=[282];
+可学习/通用被动,8096,大师级格挡,PASS,解析=blockChance=0.2;buffFx=[282];
+可学习/通用被动,8097,大师级格挡,PASS,解析=blockChance=0.22;buffFx=[282];
+可学习/通用被动,8098,大师级格挡,PASS,解析=blockChance=0.23;buffFx=[282];
+可学习/通用被动,8099,大师级格挡,PASS,解析=blockChance=0.24;buffFx=[282];
+可学习/通用被动,8100,大师级格挡,PASS,解析=blockChance=0.25;buffFx=[282];
+可学习/通用被动,8101,初级反击,PASS,解析=counterChance=0.01;buffFx=[9014];
+可学习/通用被动,8102,初级反击,PASS,解析=counterChance=0.02;buffFx=[9014];
+可学习/通用被动,8103,初级反击,PASS,解析=counterChance=0.03;buffFx=[9014];
+可学习/通用被动,8104,初级反击,PASS,解析=counterChance=0.04;buffFx=[9014];
+可学习/通用被动,8105,初级反击,PASS,解析=counterChance=0.05;buffFx=[9014];
+可学习/通用被动,8106,中级反击,PASS,解析=counterChance=0.05;buffFx=[9014];
+可学习/通用被动,8107,中级反击,PASS,解析=counterChance=0.06;buffFx=[9014];
+可学习/通用被动,8108,中级反击,PASS,解析=counterChance=0.07;buffFx=[9014];
+可学习/通用被动,8109,中级反击,PASS,解析=counterChance=0.09;buffFx=[9014];
+可学习/通用被动,8110,高级反击,PASS,解析=counterChance=0.1;buffFx=[9014];
+可学习/通用被动,8111,高级反击,PASS,解析=counterChance=0.11;buffFx=[9014];
+可学习/通用被动,8112,高级反击,PASS,解析=counterChance=0.12;buffFx=[9014];
+可学习/通用被动,8113,高级反击,PASS,解析=counterChance=0.13;buffFx=[9014];
+可学习/通用被动,8114,高级反击,PASS,解析=counterChance=0.15;buffFx=[9014];
+可学习/通用被动,8115,高级反击,PASS,解析=counterChance=0.16;buffFx=[9014];
+可学习/通用被动,8116,大师级反击,PASS,解析=counterChance=0.16;buffFx=[9014];
+可学习/通用被动,8117,大师级反击,PASS,解析=counterChance=0.17;buffFx=[9014];
+可学习/通用被动,8118,大师级反击,PASS,解析=counterChance=0.18;buffFx=[9014];
+可学习/通用被动,8119,大师级反击,PASS,解析=counterChance=0.19;buffFx=[9014];
+可学习/通用被动,8120,大师级反击,PASS,解析=counterChance=0.2;buffFx=[9014];
+可学习/通用被动,8121,大师级反击,PASS,解析=counterChance=0.22;buffFx=[9014];
+可学习/通用被动,8122,大师级反击,PASS,解析=counterChance=0.23;buffFx=[9014];
+可学习/通用被动,8123,大师级反击,PASS,解析=counterChance=0.24;buffFx=[9014];
+可学习/通用被动,8124,大师级反击,PASS,解析=counterChance=0.25;buffFx=[9014];
+可学习/通用被动,8125,初级生命,PASS,解析=maxhp=10200;hp=10200;buffFx=[255];
+可学习/通用被动,8126,初级生命,PASS,解析=maxhp=10400;hp=10400;buffFx=[255];
+可学习/通用被动,8127,初级生命,PASS,解析=maxhp=10600;hp=10600;buffFx=[255];
+可学习/通用被动,8128,初级生命,PASS,解析=maxhp=10800;hp=10800;buffFx=[255];
+可学习/通用被动,8129,初级生命,PASS,解析=maxhp=11000;hp=11000;buffFx=[255];
+可学习/通用被动,8130,中级生命,PASS,解析=maxhp=11000;hp=11000;buffFx=[255];
+可学习/通用被动,8131,中级生命,PASS,解析=maxhp=11200;hp=11200;buffFx=[255];
+可学习/通用被动,8132,中级生命,PASS,解析=maxhp=11400;hp=11400;buffFx=[255];
+可学习/通用被动,8133,中级生命,PASS,解析=maxhp=11800;hp=11800;buffFx=[255];
+可学习/通用被动,8134,高级生命,PASS,解析=maxhp=12000;hp=12000;buffFx=[255];
+可学习/通用被动,8135,高级生命,PASS,解析=maxhp=12100;hp=12100;buffFx=[255];
+可学习/通用被动,8136,高级生命,PASS,解析=maxhp=12200;hp=12200;buffFx=[255];
+可学习/通用被动,8137,高级生命,PASS,解析=maxhp=12300;hp=12300;buffFx=[255];
+可学习/通用被动,8138,高级生命,PASS,解析=maxhp=12800;hp=12800;buffFx=[255];
+可学习/通用被动,8139,高级生命,PASS,解析=maxhp=13000;hp=13000;buffFx=[255];
+可学习/通用被动,8140,大师级生命,PASS,解析=maxhp=13000;hp=13000;buffFx=[255];
+可学习/通用被动,8141,大师级生命,PASS,解析=maxhp=13100;hp=13100;buffFx=[255];
+可学习/通用被动,8142,大师级生命,PASS,解析=maxhp=13200;hp=13200;buffFx=[255];
+可学习/通用被动,8143,大师级生命,PASS,解析=maxhp=13300;hp=13300;buffFx=[255];
+可学习/通用被动,8144,大师级生命,PASS,解析=maxhp=13400;hp=13400;buffFx=[255];
+可学习/通用被动,8145,大师级生命,PASS,解析=maxhp=13600;hp=13600;buffFx=[255];
+可学习/通用被动,8146,大师级生命,PASS,解析=maxhp=13700;hp=13700;buffFx=[255];
+可学习/通用被动,8147,大师级生命,PASS,解析=maxhp=13800;hp=13800;buffFx=[255];
+可学习/通用被动,8148,大师级生命,PASS,解析=maxhp=14000;hp=14000;buffFx=[255];
+可学习/通用被动,8149,初级攻击,PASS,解析=atkMul=1.02;buffFx=[9043];
+可学习/通用被动,8150,初级攻击,PASS,解析=atkMul=1.04;buffFx=[9043];
+可学习/通用被动,8151,初级攻击,PASS,解析=atkMul=1.06;buffFx=[9043];
+可学习/通用被动,8152,初级攻击,PASS,解析=atkMul=1.08;buffFx=[9043];
+可学习/通用被动,8153,初级攻击,PASS,解析=atkMul=1.1;buffFx=[9043];
+可学习/通用被动,8154,中级攻击,PASS,解析=atkMul=1.1;buffFx=[9043];
+可学习/通用被动,8155,中级攻击,PASS,解析=atkMul=1.12;buffFx=[9043];
+可学习/通用被动,8156,中级攻击,PASS,解析=atkMul=1.1400000000000001;buffFx=[9043];
+可学习/通用被动,8157,中级攻击,PASS,解析=atkMul=1.18;buffFx=[9043];
+可学习/通用被动,8158,高级攻击,PASS,解析=atkMul=1.2;buffFx=[9043];
+可学习/通用被动,8159,高级攻击,PASS,解析=atkMul=1.21;buffFx=[9043];
+可学习/通用被动,8160,高级攻击,PASS,解析=atkMul=1.22;buffFx=[9043];
+可学习/通用被动,8161,高级攻击,PASS,解析=atkMul=1.23;buffFx=[9043];
+可学习/通用被动,8162,高级攻击,PASS,解析=atkMul=1.28;buffFx=[9043];
+可学习/通用被动,8163,高级攻击,PASS,解析=atkMul=1.3;buffFx=[9043];
+可学习/通用被动,8164,大师级攻击,PASS,解析=atkMul=1.3;buffFx=[9043];
+可学习/通用被动,8165,大师级攻击,PASS,解析=atkMul=1.31;buffFx=[9043];
+可学习/通用被动,8166,大师级攻击,PASS,解析=atkMul=1.32;buffFx=[9043];
+可学习/通用被动,8167,大师级攻击,PASS,解析=atkMul=1.33;buffFx=[9043];
+可学习/通用被动,8168,大师级攻击,PASS,解析=atkMul=1.34;buffFx=[9043];
+可学习/通用被动,8169,大师级攻击,PASS,解析=atkMul=1.3599999999999999;buffFx=[9043];
+可学习/通用被动,8170,大师级攻击,PASS,解析=atkMul=1.37;buffFx=[9043];
+可学习/通用被动,8171,大师级攻击,PASS,解析=atkMul=1.38;buffFx=[9043];
+可学习/通用被动,8172,大师级攻击,PASS,解析=atkMul=1.4;buffFx=[9043];
+可学习/通用被动,8173,初级防御,PASS,解析=dmgTakenMul=0.98;buffFx=[140];
+可学习/通用被动,8174,初级防御,PASS,解析=dmgTakenMul=0.96;buffFx=[140];
+可学习/通用被动,8175,初级防御,PASS,解析=dmgTakenMul=0.94;buffFx=[140];
+可学习/通用被动,8176,初级防御,PASS,解析=dmgTakenMul=0.92;buffFx=[140];
+可学习/通用被动,8177,初级防御,PASS,解析=dmgTakenMul=0.9;buffFx=[140];
+可学习/通用被动,8178,中级防御,PASS,解析=dmgTakenMul=0.9;buffFx=[140];
+可学习/通用被动,8179,中级防御,PASS,解析=dmgTakenMul=0.88;buffFx=[140];
+可学习/通用被动,8180,中级防御,PASS,解析=dmgTakenMul=0.86;buffFx=[140];
+可学习/通用被动,8181,中级防御,PASS,解析=dmgTakenMul=0.8200000000000001;buffFx=[140];
+可学习/通用被动,8182,高级防御,PASS,解析=dmgTakenMul=0.8;buffFx=[140];
+可学习/通用被动,8183,高级防御,PASS,解析=dmgTakenMul=0.79;buffFx=[140];
+可学习/通用被动,8184,高级防御,PASS,解析=dmgTakenMul=0.78;buffFx=[140];
+可学习/通用被动,8185,高级防御,PASS,解析=dmgTakenMul=0.77;buffFx=[140];
+可学习/通用被动,8186,高级防御,PASS,解析=dmgTakenMul=0.72;buffFx=[140];
+可学习/通用被动,8187,高级防御,PASS,解析=dmgTakenMul=0.7;buffFx=[140];
+可学习/通用被动,8188,大师级防御,PASS,解析=dmgTakenMul=0.7;buffFx=[140];
+可学习/通用被动,8189,大师级防御,PASS,解析=dmgTakenMul=0.69;buffFx=[140];
+可学习/通用被动,8190,大师级防御,PASS,解析=dmgTakenMul=0.6799999999999999;buffFx=[140];
+可学习/通用被动,8191,大师级防御,PASS,解析=dmgTakenMul=0.6699999999999999;buffFx=[140];
+可学习/通用被动,8192,大师级防御,PASS,解析=dmgTakenMul=0.6599999999999999;buffFx=[140];
+可学习/通用被动,8193,大师级防御,PASS,解析=dmgTakenMul=0.64;buffFx=[140];
+可学习/通用被动,8194,大师级防御,PASS,解析=dmgTakenMul=0.63;buffFx=[140];
+可学习/通用被动,8195,大师级防御,PASS,解析=dmgTakenMul=0.62;buffFx=[140];
+可学习/通用被动,8196,大师级防御,PASS,解析=dmgTakenMul=0.6;buffFx=[140];
+可学习/通用被动,8197,初级强身,PASS,解析=maxhp=11250;hp=11250;buffFx=[255];
+可学习/通用被动,8198,初级强身,PASS,解析=maxhp=11305;hp=11305;buffFx=[255];
+可学习/通用被动,8199,初级强身,PASS,解析=maxhp=11360;hp=11360;buffFx=[255];
+可学习/通用被动,8200,初级强身,PASS,解析=maxhp=11415;hp=11415;buffFx=[255];
+可学习/通用被动,8201,初级强身,PASS,解析=maxhp=11470;hp=11470;buffFx=[255];
+可学习/通用被动,8202,初级强身,PASS,解析=maxhp=11525;hp=11525;buffFx=[255];
+可学习/通用被动,8203,初级强身,PASS,解析=maxhp=11580;hp=11580;buffFx=[255];
+可学习/通用被动,8204,初级强身,PASS,解析=maxhp=11635;hp=11635;buffFx=[255];
+可学习/通用被动,8205,初级强身,PASS,解析=maxhp=11690;hp=11690;buffFx=[255];
+可学习/通用被动,8206,初级强身,PASS,解析=maxhp=11745;hp=11745;buffFx=[255];
+可学习/通用被动,8207,初级强身,PASS,解析=maxhp=11800;hp=11800;buffFx=[255];
+可学习/通用被动,8208,中级强身,PASS,解析=maxhp=12850;hp=12850;buffFx=[255];
+可学习/通用被动,8209,中级强身,PASS,解析=maxhp=12965;hp=12965;buffFx=[255];
+可学习/通用被动,8210,中级强身,PASS,解析=maxhp=13080;hp=13080;buffFx=[255];
+可学习/通用被动,8211,中级强身,PASS,解析=maxhp=13195;hp=13195;buffFx=[255];
+可学习/通用被动,8212,中级强身,PASS,解析=maxhp=13310;hp=13310;buffFx=[255];
+可学习/通用被动,8213,中级强身,PASS,解析=maxhp=13425;hp=13425;buffFx=[255];
+可学习/通用被动,8214,中级强身,PASS,解析=maxhp=13540;hp=13540;buffFx=[255];
+可学习/通用被动,8215,中级强身,PASS,解析=maxhp=13655;hp=13655;buffFx=[255];
+可学习/通用被动,8216,中级强身,PASS,解析=maxhp=13770;hp=13770;buffFx=[255];
+可学习/通用被动,8217,中级强身,PASS,解析=maxhp=13885;hp=13885;buffFx=[255];
+可学习/通用被动,8218,中级强身,PASS,解析=maxhp=14000;hp=14000;buffFx=[255];
+可学习/通用被动,8219,高级强身,PASS,解析=maxhp=15200;hp=15200;buffFx=[255];
+可学习/通用被动,8220,高级强身,PASS,解析=maxhp=15410;hp=15410;buffFx=[255];
+可学习/通用被动,8221,高级强身,PASS,解析=maxhp=15620;hp=15620;buffFx=[255];
+可学习/通用被动,8222,高级强身,PASS,解析=maxhp=15830;hp=15830;buffFx=[255];
+可学习/通用被动,8223,高级强身,PASS,解析=maxhp=16040;hp=16040;buffFx=[255];
+可学习/通用被动,8224,高级强身,PASS,解析=maxhp=16250;hp=16250;buffFx=[255];
+可学习/通用被动,8225,高级强身,PASS,解析=maxhp=16460;hp=16460;buffFx=[255];
+可学习/通用被动,8226,高级强身,PASS,解析=maxhp=16670;hp=16670;buffFx=[255];
+可学习/通用被动,8227,高级强身,PASS,解析=maxhp=16880;hp=16880;buffFx=[255];
+可学习/通用被动,8228,高级强身,PASS,解析=maxhp=17090;hp=17090;buffFx=[255];
+可学习/通用被动,8229,高级强身,PASS,解析=maxhp=17300;hp=17300;buffFx=[255];
+可学习/通用被动,8230,初级进攻,PASS,解析=flatAtk=800.0;buffFx=[9043];
+可学习/通用被动,8231,初级进攻,PASS,解析=flatAtk=830.0;buffFx=[9043];
+可学习/通用被动,8232,初级进攻,PASS,解析=flatAtk=860.0;buffFx=[9043];
+可学习/通用被动,8233,初级进攻,PASS,解析=flatAtk=890.0;buffFx=[9043];
+可学习/通用被动,8234,初级进攻,PASS,解析=flatAtk=920.0;buffFx=[9043];
+可学习/通用被动,8235,初级进攻,PASS,解析=flatAtk=950.0;buffFx=[9043];
+可学习/通用被动,8236,初级进攻,PASS,解析=flatAtk=980.0;buffFx=[9043];
+可学习/通用被动,8237,初级进攻,PASS,解析=flatAtk=1010.0;buffFx=[9043];
+可学习/通用被动,8238,初级进攻,PASS,解析=flatAtk=1040.0;buffFx=[9043];
+可学习/通用被动,8239,初级进攻,PASS,解析=flatAtk=1070.0;buffFx=[9043];
+可学习/通用被动,8240,初级进攻,PASS,解析=flatAtk=1100.0;buffFx=[9043];
+可学习/通用被动,8241,中级进攻,PASS,解析=flatAtk=1500.0;buffFx=[9043];
+可学习/通用被动,8242,中级进攻,PASS,解析=flatAtk=1560.0;buffFx=[9043];
+可学习/通用被动,8243,中级进攻,PASS,解析=flatAtk=1620.0;buffFx=[9043];
+可学习/通用被动,8244,中级进攻,PASS,解析=flatAtk=1680.0;buffFx=[9043];
+可学习/通用被动,8245,中级进攻,PASS,解析=flatAtk=1740.0;buffFx=[9043];
+可学习/通用被动,8246,中级进攻,PASS,解析=flatAtk=1800.0;buffFx=[9043];
+可学习/通用被动,8247,中级进攻,PASS,解析=flatAtk=1860.0;buffFx=[9043];
+可学习/通用被动,8248,中级进攻,PASS,解析=flatAtk=1920.0;buffFx=[9043];
+可学习/通用被动,8249,中级进攻,PASS,解析=flatAtk=1980.0;buffFx=[9043];
+可学习/通用被动,8250,中级进攻,PASS,解析=flatAtk=2040.0;buffFx=[9043];
+可学习/通用被动,8251,中级进攻,PASS,解析=flatAtk=2100.0;buffFx=[9043];
+可学习/通用被动,8252,高级进攻,PASS,解析=flatAtk=2450.0;buffFx=[9043];
+可学习/通用被动,8253,高级进攻,PASS,解析=flatAtk=2555.0;buffFx=[9043];
+可学习/通用被动,8254,高级进攻,PASS,解析=flatAtk=2660.0;buffFx=[9043];
+可学习/通用被动,8255,高级进攻,PASS,解析=flatAtk=2765.0;buffFx=[9043];
+可学习/通用被动,8256,高级进攻,PASS,解析=flatAtk=2870.0;buffFx=[9043];
+可学习/通用被动,8257,高级进攻,PASS,解析=flatAtk=2975.0;buffFx=[9043];
+可学习/通用被动,8258,高级进攻,PASS,解析=flatAtk=3080.0;buffFx=[9043];
+可学习/通用被动,8259,高级进攻,PASS,解析=flatAtk=3185.0;buffFx=[9043];
+可学习/通用被动,8260,高级进攻,PASS,解析=flatAtk=3290.0;buffFx=[9043];
+可学习/通用被动,8261,高级进攻,PASS,解析=flatAtk=3395.0;buffFx=[9043];
+可学习/通用被动,8262,高级进攻,PASS,解析=flatAtk=3500.0;buffFx=[9043];
+可学习/通用被动,8263,初级防守,PASS,解析=dmgTakenMul=0.9523809523809523;buffFx=[140];
+可学习/通用被动,8264,初级防守,PASS,解析=dmgTakenMul=0.9501187648456058;buffFx=[140];
+可学习/通用被动,8265,初级防守,PASS,解析=dmgTakenMul=0.9478672985781991;buffFx=[140];
+可学习/通用被动,8266,初级防守,PASS,解析=dmgTakenMul=0.9456264775413712;buffFx=[140];
+可学习/通用被动,8267,初级防守,PASS,解析=dmgTakenMul=0.9433962264150944;buffFx=[140];
+可学习/通用被动,8268,初级防守,PASS,解析=dmgTakenMul=0.9411764705882353;buffFx=[140];
+可学习/通用被动,8269,初级防守,PASS,解析=dmgTakenMul=0.9389671361502347;buffFx=[140];
+可学习/通用被动,8270,初级防守,PASS,解析=dmgTakenMul=0.936768149882904;buffFx=[140];
+可学习/通用被动,8271,初级防守,PASS,解析=dmgTakenMul=0.9345794392523364;buffFx=[140];
+可学习/通用被动,8272,初级防守,PASS,解析=dmgTakenMul=0.9324009324009324;buffFx=[140];
+可学习/通用被动,8273,初级防守,PASS,解析=dmgTakenMul=0.9302325581395349;buffFx=[140];
+可学习/通用被动,8274,中级防守,PASS,解析=dmgTakenMul=0.903954802259887;buffFx=[140];
+可学习/通用被动,8275,中级防守,PASS,解析=dmgTakenMul=0.9003939223410242;buffFx=[140];
+可学习/通用被动,8276,中级防守,PASS,解析=dmgTakenMul=0.8968609865470852;buffFx=[140];
+可学习/通用被动,8277,中级防守,PASS,解析=dmgTakenMul=0.8933556672250139;buffFx=[140];
+可学习/通用被动,8278,中级防守,PASS,解析=dmgTakenMul=0.8898776418242491;buffFx=[140];
+可学习/通用被动,8279,中级防守,PASS,解析=dmgTakenMul=0.8864265927977839;buffFx=[140];
+可学习/通用被动,8280,中级防守,PASS,解析=dmgTakenMul=0.8830022075055187;buffFx=[140];
+可学习/通用被动,8281,中级防守,PASS,解析=dmgTakenMul=0.879604178119846;buffFx=[140];
+可学习/通用被动,8282,中级防守,PASS,解析=dmgTakenMul=0.8762322015334063;buffFx=[140];
+可学习/通用被动,8283,中级防守,PASS,解析=dmgTakenMul=0.8728859792689581;buffFx=[140];
+可学习/通用被动,8284,中级防守,PASS,解析=dmgTakenMul=0.8695652173913043;buffFx=[140];
+可学习/通用被动,8285,高级防守,PASS,解析=dmgTakenMul=0.837696335078534;buffFx=[140];
+可学习/通用被动,8286,高级防守,PASS,解析=dmgTakenMul=0.8320332813312532;buffFx=[140];
+可学习/通用被动,8287,高级防守,PASS,解析=dmgTakenMul=0.8264462809917356;buffFx=[140];
+可学习/通用被动,8288,高级防守,PASS,解析=dmgTakenMul=0.8209338122113905;buffFx=[140];
+可学习/通用被动,8289,高级防守,PASS,解析=dmgTakenMul=0.8154943934760448;buffFx=[140];
+可学习/通用被动,8290,高级防守,PASS,解析=dmgTakenMul=0.810126582278481;buffFx=[140];
+可学习/通用被动,8291,高级防守,PASS,解析=dmgTakenMul=0.8048289738430583;buffFx=[140];
+可学习/通用被动,8292,高级防守,PASS,解析=dmgTakenMul=0.7996001999000499;buffFx=[140];
+可学习/通用被动,8293,高级防守,PASS,解析=dmgTakenMul=0.7944389275074479;buffFx=[140];
+可学习/通用被动,8294,高级防守,PASS,解析=dmgTakenMul=0.7893438579181056;buffFx=[140];
+可学习/通用被动,8295,高级防守,PASS,解析=dmgTakenMul=0.7843137254901961;buffFx=[140];
+可学习/通用被动,8296,初级隐匿,PASS,解析=hideChance=0.01;
+可学习/通用被动,8297,初级隐匿,PASS,解析=hideChance=0.02;
+可学习/通用被动,8298,初级隐匿,PASS,解析=hideChance=0.03;
+可学习/通用被动,8299,初级隐匿,PASS,解析=hideChance=0.04;
+可学习/通用被动,8300,初级隐匿,PASS,解析=hideChance=0.05;
+可学习/通用被动,8301,中级隐匿,PASS,解析=hideChance=0.05;
+可学习/通用被动,8302,中级隐匿,PASS,解析=hideChance=0.06;
+可学习/通用被动,8303,中级隐匿,PASS,解析=hideChance=0.07;
+可学习/通用被动,8304,中级隐匿,PASS,解析=hideChance=0.08;
+可学习/通用被动,8305,中级隐匿,PASS,解析=hideChance=0.09;
+可学习/通用被动,8306,中级隐匿,PASS,解析=hideChance=0.1;
+可学习/通用被动,8307,高级隐匿,PASS,解析=hideChance=0.1;
+可学习/通用被动,8308,高级隐匿,PASS,解析=hideChance=0.11;
+可学习/通用被动,8309,高级隐匿,PASS,解析=hideChance=0.12;
+可学习/通用被动,8310,高级隐匿,PASS,解析=hideChance=0.13;
+可学习/通用被动,8311,高级隐匿,PASS,解析=hideChance=0.14;
+可学习/通用被动,8312,高级隐匿,PASS,解析=hideChance=0.15;
+可学习/通用被动,8313,高级隐匿,PASS,解析=hideChance=0.16;
+可学习/通用被动,8314,大师级隐匿,PASS,解析=hideChance=0.16;
+可学习/通用被动,8315,大师级隐匿,PASS,解析=hideChance=0.17;
+可学习/通用被动,8316,大师级隐匿,PASS,解析=hideChance=0.18;
+可学习/通用被动,8317,大师级隐匿,PASS,解析=hideChance=0.19;
+可学习/通用被动,8318,大师级隐匿,PASS,解析=hideChance=0.2;
+可学习/通用被动,8319,大师级隐匿,PASS,解析=hideChance=0.21;
+可学习/通用被动,8320,大师级隐匿,PASS,解析=hideChance=0.22;
+可学习/通用被动,8321,大师级隐匿,PASS,解析=hideChance=0.23;
+可学习/通用被动,8322,大师级隐匿,PASS,解析=hideChance=0.24;
+可学习/通用被动,8323,大师级隐匿,PASS,解析=hideChance=0.25;
+可学习/通用被动,8324,初级破击,PASS,解析=breakChance=0.01;
+可学习/通用被动,8325,初级破击,PASS,解析=breakChance=0.02;
+可学习/通用被动,8326,初级破击,PASS,解析=breakChance=0.03;
+可学习/通用被动,8327,初级破击,PASS,解析=breakChance=0.04;
+可学习/通用被动,8328,初级破击,PASS,解析=breakChance=0.05;
+可学习/通用被动,8329,中级破击,PASS,解析=breakChance=0.05;
+可学习/通用被动,8330,中级破击,PASS,解析=breakChance=0.06;
+可学习/通用被动,8331,中级破击,PASS,解析=breakChance=0.07;
+可学习/通用被动,8332,中级破击,PASS,解析=breakChance=0.08;
+可学习/通用被动,8333,中级破击,PASS,解析=breakChance=0.09;
+可学习/通用被动,8334,中级破击,PASS,解析=breakChance=0.1;
+可学习/通用被动,8335,高级破击,PASS,解析=breakChance=0.1;
+可学习/通用被动,8336,高级破击,PASS,解析=breakChance=0.11;
+可学习/通用被动,8337,高级破击,PASS,解析=breakChance=0.12;
+可学习/通用被动,8338,高级破击,PASS,解析=breakChance=0.13;
+可学习/通用被动,8339,高级破击,PASS,解析=breakChance=0.14;
+可学习/通用被动,8340,高级破击,PASS,解析=breakChance=0.15;
+可学习/通用被动,8341,高级破击,PASS,解析=breakChance=0.16;
+可学习/通用被动,8342,大师级破击,PASS,解析=breakChance=0.16;
+可学习/通用被动,8343,大师级破击,PASS,解析=breakChance=0.17;
+可学习/通用被动,8344,大师级破击,PASS,解析=breakChance=0.18;
+可学习/通用被动,8345,大师级破击,PASS,解析=breakChance=0.19;
+可学习/通用被动,8346,大师级破击,PASS,解析=breakChance=0.2;
+可学习/通用被动,8347,大师级破击,PASS,解析=breakChance=0.21;
+可学习/通用被动,8348,大师级破击,PASS,解析=breakChance=0.22;
+可学习/通用被动,8349,大师级破击,PASS,解析=breakChance=0.23;
+可学习/通用被动,8350,大师级破击,PASS,解析=breakChance=0.24;
+可学习/通用被动,8351,大师级破击,PASS,解析=breakChance=0.25;
+可学习/通用被动,8352,初级韧性,PASS,解析=critResist=0.01;
+可学习/通用被动,8353,初级韧性,PASS,解析=critResist=0.02;
+可学习/通用被动,8354,初级韧性,PASS,解析=critResist=0.03;
+可学习/通用被动,8355,初级韧性,PASS,解析=critResist=0.04;
+可学习/通用被动,8356,初级韧性,PASS,解析=critResist=0.05;
+可学习/通用被动,8357,中级韧性,PASS,解析=critResist=0.05;
+可学习/通用被动,8358,中级韧性,PASS,解析=critResist=0.06;
+可学习/通用被动,8359,中级韧性,PASS,解析=critResist=0.07;
+可学习/通用被动,8360,中级韧性,PASS,解析=critResist=0.08;
+可学习/通用被动,8361,中级韧性,PASS,解析=critResist=0.09;
+可学习/通用被动,8362,中级韧性,PASS,解析=critResist=0.1;
+可学习/通用被动,8363,高级韧性,PASS,解析=critResist=0.1;
+可学习/通用被动,8364,高级韧性,PASS,解析=critResist=0.11;
+可学习/通用被动,8365,高级韧性,PASS,解析=critResist=0.12;
+可学习/通用被动,8366,高级韧性,PASS,解析=critResist=0.13;
+可学习/通用被动,8367,高级韧性,PASS,解析=critResist=0.14;
+可学习/通用被动,8368,高级韧性,PASS,解析=critResist=0.15;
+可学习/通用被动,8369,高级韧性,PASS,解析=critResist=0.16;
+可学习/通用被动,8370,大师级韧性,PASS,解析=critResist=0.16;
+可学习/通用被动,8371,大师级韧性,PASS,解析=critResist=0.17;
+可学习/通用被动,8372,大师级韧性,PASS,解析=critResist=0.18;
+可学习/通用被动,8373,大师级韧性,PASS,解析=critResist=0.19;
+可学习/通用被动,8374,大师级韧性,PASS,解析=critResist=0.2;
+可学习/通用被动,8375,大师级韧性,PASS,解析=critResist=0.21;
+可学习/通用被动,8376,大师级韧性,PASS,解析=critResist=0.22;
+可学习/通用被动,8377,大师级韧性,PASS,解析=critResist=0.23;
+可学习/通用被动,8378,大师级韧性,PASS,解析=critResist=0.24;
+可学习/通用被动,8379,大师级韧性,PASS,解析=critResist=0.25;
+组合技验证,combo#0,天下王者,PASS,"hero=1 need=[2,3] skill=191；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=12000;a1:hp=12000;|a2:maxhp=12000;a2:hp=12000;|a3:maxhp=12000;a3:hp=12000;"
+组合技验证,combo#1,三曹,PASS,"hero=1 need=[97,53] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;|a3:dmgTakenMul=0.85;"
+组合技验证,combo#2,桃园结义,PASS,"hero=2 need=[85,94] skill=191；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=12000;a1:hp=12000;|a2:maxhp=12000;a2:hp=12000;|a3:maxhp=12000;a3:hp=12000;"
+组合技验证,combo#3,三顾茅庐,PASS,hero=2 need=[45] skill=198；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;a1:dmgTakenMul=0.85;|a2:maxhp=11500;a2:hp=11500;a2:dmgTakenMul=0.85;
+组合技验证,combo#4,联姻,PASS,hero=2 need=[68] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#5,三世江东,PASS,"hero=3 need=[91,19] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;|a3:maxhp=11500;a3:hp=11500;"
+组合技验证,combo#6,华盖之功,PASS,hero=3 need=[10] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;
+组合技验证,combo#7,内外重臣,PASS,"hero=3 need=[133,44] skill=195；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=12000;a1:hp=12000;a1:atkMul=1.2;|a2:maxhp=12000;a2:hp=12000;a2:atkMul=1.2;|a3:maxhp=12000;a3:hp=12000;a3:atkMul=1.2;"
+组合技验证,combo#8,异姓父子,PASS,hero=4 need=[86] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#9,红颜祸水,PASS,hero=4 need=[125] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;
+组合技验证,combo#10,鬼才,PASS,hero=42 need=[1] skill=195；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.2;|a2:atkMul=1.2;
+组合技验证,combo#11,曹魏重臣,PASS,"hero=43 need=[1,97] skill=191；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=12000;a1:hp=12000;|a2:maxhp=12000;a2:hp=12000;|a3:maxhp=12000;a3:hp=12000;"
+组合技验证,combo#12,宿敌,PASS,hero=43 need=[45] skill=195；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.2;|a2:atkMul=1.2;
+组合技验证,combo#13,连襟,PASS,hero=44 need=[91] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;
+组合技验证,combo#14,内外重臣,PASS,"hero=44 need=[3,133] skill=191；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=12000;a1:hp=12000;a1:atkMul=1.2;|a2:maxhp=12000;a2:hp=12000;a2:atkMul=1.2;|a3:maxhp=12000;a3:hp=12000;a3:atkMul=1.2;"
+组合技验证,combo#15,天生一对,PASS,hero=44 need=[126] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#16,火烧藤甲,PASS,hero=45 need=[12] skill=195；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.38;|a2:atkMul=1.38;
+组合技验证,combo#17,贴身保镖,PASS,hero=45 need=[96] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;
+组合技验证,combo#18,三顾茅庐,PASS,hero=45 need=[2] skill=190；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;a1:dmgTakenMul=0.85;|a2:maxhp=11500;a2:hp=11500;a2:dmgTakenMul=0.85;
+组合技验证,combo#19,五虎上将,PASS,"hero=65 need=[85,94,96,90] skill=196；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.25;|a2:atkMul=1.25;|a3:atkMul=1.25;|a4:atkMul=1.25;|a5:atkMul=1.25;"
+组合技验证,combo#20,五虎上将,PASS,"hero=85 need=[65,94,96,90] skill=196；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.25;|a2:atkMul=1.25;|a3:atkMul=1.25;|a4:atkMul=1.25;|a5:atkMul=1.25;"
+组合技验证,combo#21,桃园结义,PASS,"hero=85 need=[2,94] skill=191；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=12000;a1:hp=12000;|a2:maxhp=12000;a2:hp=12000;|a3:maxhp=12000;a3:hp=12000;"
+组合技验证,combo#22,义释孟德,PASS,hero=85 need=[1] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;
+组合技验证,combo#23,三英战吕布,PASS,"hero=86 need=[2,85,94] skill=196；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.25;|a2:maxhp=12000;a2:hp=12000;a2:atkMul=1.25;|a3:maxhp=12000;a3:hp=12000;a3:atkMul=1.25;|a4:maxhp=12000;a4:hp=12000;a4:atkMul=1.25;"
+组合技验证,combo#24,冲冠一怒,PASS,hero=86 need=[125] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#25,白衣渡江,PASS,hero=87 need=[85] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#26,吴下阿蒙,PASS,hero=87 need=[3] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#27,独眼将军,PASS,hero=88 need=[1] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#28,同族兄弟,PASS,hero=88 need=[69] skill=189；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11000;a1:hp=11000;|a2:maxhp=11000;a2:hp=11000;
+组合技验证,combo#29,刮骨疗伤,PASS,hero=122 need=[85] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#30,悔杀,PASS,hero=122 need=[1] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#31,同族兄弟,PASS,hero=5 need=[89] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#32,跟老大,PASS,hero=5 need=[1] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#33,古之恶来,PASS,hero=6 need=[1] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#34,虎贲双雄,PASS,hero=6 need=[8] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#35,三世老臣,PASS,"hero=7 need=[3,19,91] skill=191；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=12000;a1:hp=12000;|a2:maxhp=13800;a2:hp=13800;|a3:maxhp=13800;a3:hp=13800;|a4:maxhp=13800;a4:hp=13800;"
+组合技验证,combo#36,苦肉计,PASS,hero=7 need=[44] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#37,裸衣守卫,PASS,hero=8 need=[1] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#38,虎贲双雄,PASS,hero=8 need=[6] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#39,五子良将,PASS,"hero=9 need=[70,93,95,134] skill=196；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.25;a1:dmgTakenMul=0.9;|a2:atkMul=1.25;|a3:atkMul=1.25;|a4:atkMul=1.25;|a5:atkMul=1.25;a5:dmgTakenMul=0.9;"
+组合技验证,combo#40,行伍出身,PASS,hero=9 need=[134] skill=197；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.9;|a2:dmgTakenMul=0.9;
+组合技验证,combo#41,守护主子,PASS,hero=10 need=[3] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;
+组合技验证,combo#42,信服,PASS,hero=10 need=[46] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#43,上阵父女兵,PASS,hero=11 need=[86] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#44,七纵七擒,PASS,hero=12 need=[45] skill=194；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.38;|a2:atkMul=1.38;
+组合技验证,combo#45,天生一对,PASS,hero=12 need=[64] skill=189；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11000;a1:hp=11000;|a2:maxhp=11000;a2:hp=11000;
+组合技验证,combo#46,神君,PASS,hero=46 need=[3] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#47,火烧连营,PASS,hero=46 need=[2] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#48,乱武,PASS,hero=47 need=[1] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#49,传承,PASS,hero=48 need=[45] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#50,诈降,PASS,hero=48 need=[98] skill=189；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11000;a1:hp=11000;a1:dmgTakenMul=0.85;|a2:maxhp=11000;a2:hp=11000;a2:dmgTakenMul=0.85;
+组合技验证,combo#51,竖子,PASS,hero=49 need=[21] skill=197；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.9;|a2:dmgTakenMul=0.9;
+组合技验证,combo#52,父子同朝,PASS,hero=50 need=[43] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#53,天生一对,PASS,hero=50 need=[129] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#54,天公将军,PASS,"hero=51 need=[56,23] skill=195；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.38;|a2:atkMul=1.38;|a3:atkMul=1.38;"
+组合技验证,combo#55,乱世之始,PASS,"hero=51 need=[1,2,3] skill=192；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=12500;a1:hp=12500;|a2:maxhp=15000;a2:hp=15000;|a3:maxhp=15000;a3:hp=15000;|a4:maxhp=15000;a4:hp=15000;"
+组合技验证,combo#56,卧龙凤雏,PASS,hero=52 need=[45] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#57,天生一对,PASS,hero=64 need=[12] skill=189；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11000;a1:hp=11000;|a2:maxhp=11000;a2:hp=11000;
+组合技验证,combo#58,堪比张辽,PASS,hero=66 need=[70] skill=193；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.1;|a2:atkMul=1.1;
+组合技验证,combo#59,升堂拜母,PASS,hero=66 need=[87] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#60,天生一对,PASS,hero=67 need=[45] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#61,联姻,PASS,hero=68 need=[2] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#62,神速,PASS,hero=69 need=[1] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#63,同族兄弟,PASS,hero=69 need=[88] skill=189；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11000;a1:hp=11000;|a2:maxhp=11000;a2:hp=11000;
+组合技验证,combo#64,五子良将,PASS,"hero=70 need=[9,93,95,134] skill=196；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.25;|a2:atkMul=1.25;a2:dmgTakenMul=0.9;|a3:atkMul=1.25;|a4:atkMul=1.25;|a5:atkMul=1.25;a5:dmgTakenMul=0.9;"
+组合技验证,combo#65,愚忠之尽,PASS,hero=70 need=[86] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#66,同族兄弟,PASS,hero=89 need=[5] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#67,跟老大,PASS,hero=89 need=[1] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#68,五虎上将,PASS,"hero=90 need=[85,94,96,65] skill=196；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.25;|a2:atkMul=1.25;|a3:atkMul=1.25;|a4:atkMul=1.25;|a5:atkMul=1.25;"
+组合技验证,combo#69,战许诸,PASS,hero=90 need=[8] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#70,三世江东,PASS,"hero=91 need=[3,19] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;|a3:maxhp=11500;a3:hp=11500;"
+组合技验证,combo#71,天生一对,PASS,hero=91 need=[124] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#72,子午谷奇谋,PASS,hero=92 need=[45] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#73,周亚夫之风,PASS,hero=93 need=[1] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#74,五子良将,PASS,"hero=93 need=[70,9,95,134] skill=196；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.25;|a2:atkMul=1.25;|a3:atkMul=1.25;a3:dmgTakenMul=0.9;|a4:atkMul=1.25;|a5:atkMul=1.25;a5:dmgTakenMul=0.9;"
+组合技验证,combo#75,桃园结义,PASS,"hero=94 need=[85,2] skill=191；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=12000;a1:hp=12000;|a2:maxhp=12000;a2:hp=12000;|a3:maxhp=12000;a3:hp=12000;"
+组合技验证,combo#76,五虎上将,PASS,"hero=94 need=[85,65,96,90] skill=196；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.25;|a2:atkMul=1.25;|a3:atkMul=1.25;|a4:atkMul=1.25;|a5:atkMul=1.25;"
+组合技验证,combo#77,五子良将,PASS,"hero=95 need=[70,93,9,134] skill=196；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.25;|a2:atkMul=1.25;|a3:atkMul=1.25;|a4:atkMul=1.25;a4:dmgTakenMul=0.9;|a5:atkMul=1.25;a5:dmgTakenMul=0.9;"
+组合技验证,combo#78,巧变,PASS,hero=95 need=[1] skill=191；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=12000;a1:hp=12000;|a2:maxhp=12000;a2:hp=12000;
+组合技验证,combo#79,接班人,PASS,hero=95 need=[69] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;
+组合技验证,combo#80,常胜将军,PASS,"hero=96 need=[2,85,94] skill=191；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=12000;a1:hp=12000;|a2:maxhp=14400;a2:hp=14400;|a3:maxhp=14400;a3:hp=14400;|a4:maxhp=14400;a4:hp=14400;"
+组合技验证,combo#81,五虎上将,PASS,"hero=96 need=[85,94,65,90] skill=196；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.25;|a2:atkMul=1.25;|a3:atkMul=1.25;|a4:atkMul=1.25;|a5:atkMul=1.25;"
+组合技验证,combo#82,文姬归汉,PASS,hero=123 need=[1] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;
+组合技验证,combo#83,避讳改字,PASS,hero=123 need=[50] skill=189；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11000;a1:hp=11000;|a2:maxhp=11000;a2:hp=11000;
+组合技验证,combo#84,天生一对,PASS,hero=124 need=[91] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#85,江东双乔,PASS,hero=124 need=[126] skill=197；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.9;|a2:dmgTakenMul=0.9;
+组合技验证,combo#86,为红颜,PASS,hero=125 need=[86] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#87,天生一对,PASS,hero=126 need=[44] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#88,江东双乔,PASS,hero=126 need=[124] skill=197；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.9;|a2:dmgTakenMul=0.9;
+组合技验证,combo#89,天生一对,PASS,hero=127 need=[97] skill=197；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.9;|a2:dmgTakenMul=0.9;
+组合技验证,combo#90,洛神赋,PASS,hero=127 need=[53] skill=189；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11000;a1:hp=11000;|a2:maxhp=11000;a2:hp=11000;
+组合技验证,combo#91,不服单挑,PASS,hero=13 need=[8] skill=193；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.1;|a2:atkMul=1.1;
+组合技验证,combo#92,大祸临头,PASS,hero=14 need=[43] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#93,跟老大,PASS,hero=15 need=[24] skill=189；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11000;a1:hp=11000;|a2:maxhp=11000;a2:hp=11000;
+组合技验证,combo#94,挥泪被斩,PASS,hero=16 need=[45] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;
+组合技验证,combo#95,三世江东,PASS,"hero=19 need=[91,3] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;|a3:maxhp=11500;a3:hp=11500;"
+组合技验证,combo#96,四世三公,PASS,hero=21 need=[22] skill=189；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11000;a1:hp=11000;|a2:maxhp=11000;a2:hp=11000;
+组合技验证,combo#97,四世三公,PASS,hero=22 need=[21] skill=189；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11000;a1:hp=11000;|a2:maxhp=11000;a2:hp=11000;
+组合技验证,combo#98,人公将军,PASS,"hero=23 need=[51,56] skill=194；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.38;|a2:atkMul=1.38;|a3:atkMul=1.38;"
+组合技验证,combo#99,投降,PASS,hero=24 need=[1] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#100,守卫武圣,PASS,hero=25 need=[85] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;
+组合技验证,combo#101,温酒之间,PASS,hero=27 need=[85] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#102,上阵父子兵,PASS,"hero=28 need=[85,29,108] skill=195；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.2;|a2:atkMul=1.2;|a3:atkMul=1.2;|a4:atkMul=1.2;"
+组合技验证,combo#103,青梅竹马,PASS,hero=28 need=[76] skill=189；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11000;a1:hp=11000;|a2:maxhp=11000;a2:hp=11000;
+组合技验证,combo#104,上阵父子兵,PASS,"hero=29 need=[85,28,108] skill=195；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.2;|a2:atkMul=1.2;|a3:atkMul=1.2;|a4:atkMul=1.2;"
+组合技验证,combo#105,洛神赋,PASS,hero=53 need=[127] skill=189；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11000;a1:hp=11000;|a2:maxhp=11000;a2:hp=11000;
+组合技验证,combo#106,三曹,PASS,"hero=53 need=[97,1] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;|a3:dmgTakenMul=0.85;"
+组合技验证,combo#107,岳父大人,PASS,hero=54 need=[4] skill=189；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11000;a1:hp=11000;|a2:maxhp=11000;a2:hp=11000;
+组合技验证,combo#108,三让徐州,PASS,hero=55 need=[2] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#109,地公将军,PASS,"hero=56 need=[51,23] skill=194；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.38;|a2:atkMul=1.38;|a3:atkMul=1.38;"
+组合技验证,combo#110,人在曹营,PASS,hero=57 need=[1] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;
+组合技验证,combo#111,心在汉,PASS,hero=57 need=[2] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#112,第一谋士,PASS,hero=58 need=[2] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#113,论治法,PASS,hero=58 need=[45] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;
+组合技验证,combo#114,冲锋陷阵,PASS,hero=71 need=[86] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#115,宁死不降,PASS,hero=71 need=[1] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;
+组合技验证,combo#116,陨命白马,PASS,hero=73 need=[85] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#117,跟老大,PASS,hero=73 need=[21] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;
+组合技验证,combo#118,自焚升天,PASS,hero=75 need=[21] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#119,虎女,PASS,hero=76 need=[94] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#120,青梅竹马,PASS,hero=76 need=[28] skill=189；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11000;a1:hp=11000;|a2:maxhp=11000;a2:hp=11000;
+组合技验证,combo#121,虎女,PASS,hero=77 need=[85] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#122,不嫁犬子,PASS,hero=77 need=[3] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;
+组合技验证,combo#123,欺吾太甚,PASS,hero=78 need=[43] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;
+组合技验证,combo#124,三曹,PASS,"hero=97 need=[1,53] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;|a3:dmgTakenMul=0.85;"
+组合技验证,combo#125,天生一对,PASS,hero=97 need=[127] skill=197；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.9;|a2:dmgTakenMul=0.9;
+组合技验证,combo#126,幸遇伯乐,PASS,hero=98 need=[43] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#127,料汝必回,PASS,hero=98 need=[48] skill=198；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11000;a1:hp=11000;a1:dmgTakenMul=0.85;|a2:maxhp=11000;a2:hp=11000;a2:dmgTakenMul=0.85;
+组合技验证,combo#128,跟老大,PASS,hero=102 need=[21] skill=189；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11000;a1:hp=11000;|a2:maxhp=11000;a2:hp=11000;
+组合技验证,combo#129,上阵父子兵,PASS,"hero=108 need=[85,29,28] skill=195；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.2;|a2:atkMul=1.2;|a3:atkMul=1.2;|a4:atkMul=1.2;"
+组合技验证,combo#130,上阵父子兵,PASS,hero=109 need=[94] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#131,爷爷,PASS,hero=128 need=[1] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#132,决战凤鸣山,PASS,hero=128 need=[96] skill=197；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.9;|a2:dmgTakenMul=0.9;
+组合技验证,combo#133,天生一对,PASS,hero=129 need=[50] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#134,吴国皇后,PASS,hero=130 need=[3] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#135,小老婆,PASS,hero=131 need=[2] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#136,牺牲小我,PASS,hero=131 need=[96] skill=197；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.9;|a2:dmgTakenMul=0.9;
+组合技验证,combo#137,情同姐妹,PASS,hero=131 need=[132] skill=193；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.1;|a2:atkMul=1.1;
+组合技验证,combo#138,大老婆,PASS,hero=132 need=[2] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#139,情同姐妹,PASS,hero=132 need=[131] skill=193；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.1;|a2:atkMul=1.1;
+组合技验证,combo#140,内外重臣,PASS,"hero=133 need=[3,44] skill=195；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=12000;a1:hp=12000;a1:atkMul=1.2;|a2:maxhp=12000;a2:hp=12000;a2:atkMul=1.2;|a3:maxhp=12000;a3:hp=12000;a3:atkMul=1.2;"
+组合技验证,combo#141,五子良将,PASS,"hero=134 need=[70,93,9,95] skill=196；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.25;a1:dmgTakenMul=0.9;|a2:atkMul=1.25;|a3:atkMul=1.25;|a4:atkMul=1.25;a4:dmgTakenMul=0.9;|a5:atkMul=1.25;"
+组合技验证,combo#142,行伍出身,PASS,hero=134 need=[9] skill=197；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.9;|a2:dmgTakenMul=0.9;
+组合技验证,combo#143,父女情深,PASS,hero=138 need=[65] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#144,绝色双娇,PASS,hero=138 need=[139] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#145,巾帼不让须眉,PASS,hero=139 need=[86] skill=191；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=12000;a1:hp=12000;|a2:maxhp=12000;a2:hp=12000;
+组合技验证,combo#146,小妈,PASS,hero=139 need=[125] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;
+组合技验证,combo#147,绝色双娇,PASS,hero=139 need=[138] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#148,献美人计,PASS,hero=140 need=[68] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#149,智勇双将,PASS,hero=140 need=[141] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;
+组合技验证,combo#150,东吴砥柱,PASS,hero=140 need=[3] skill=191；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=12000;a1:hp=12000;|a2:maxhp=12000;a2:hp=12000;
+组合技验证,combo#151,得力干将,PASS,hero=141 need=[44] skill=195；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.2;|a2:atkMul=1.2;
+组合技验证,combo#152,同朝为官,PASS,hero=141 need=[87] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;
+组合技验证,combo#153,得遇明主,PASS,hero=141 need=[91] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#154,善谋之士,PASS,hero=142 need=[143] skill=194；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;a1:dmgTakenMul=0.8;|a2:atkMul=1.15;a2:dmgTakenMul=0.8;
+组合技验证,combo#155,合肥之役,PASS,hero=142 need=[70] skill=198；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:dmgTakenMul=0.85;|a2:dmgTakenMul=0.85;
+组合技验证,combo#156,魏国良将,PASS,hero=142 need=[69] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#157,举荐奇才,PASS,hero=143 need=[42] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
+组合技验证,combo#158,尊重博学,PASS,hero=143 need=[142] skill=199；实际触发2条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;a1:dmgTakenMul=0.8;|a2:atkMul=1.15;a2:dmgTakenMul=0.8;
+组合技验证,combo#159,不善谋身,PASS,hero=143 need=[47] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#160,鹣鲽情深,PASS,hero=144 need=[96] skill=190；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:maxhp=11500;a1:hp=11500;|a2:maxhp=11500;a2:hp=11500;
+组合技验证,combo#161,棠棣之花,PASS,hero=144 need=[90] skill=194；实际触发1条（含同队其他组合），去重后自身组合生效1次；属性=a1:atkMul=1.15;|a2:atkMul=1.15;
