@@ -109,7 +109,8 @@ function WaitingUIPanel_OnTimeoutConfirm()
         return
     end
     WaitingUIPanel_Hide()
-    if WaitingUIPanel_recoverDone then
+    if WaitingUIPanel_recoverDone or WaitingUIPanel_fallbackUsed then
+        -- 已同步成功或本地兜底已重建过界面：不再重复发送同步请求，避免再次卡在同步提示
         if Main_freshUserInfo then
             pcall(Main_freshUserInfo)
         end

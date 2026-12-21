@@ -257,7 +257,9 @@ end
 --已攻击次数+1
 function DataManager.increaseFightTimes(forcesId,times)
     if not forcesId then return end
-    if forcesId == _forcesIdMax then --如果当前攻打已开放的最后一个关卡得胜，则置标识位为，最大关卡已打赢了
+    if not _forces_user_dic[forcesId] then
+        -- 活动副本等不在普通/精英部队列表里的 force，首次挑战时补建记录，避免结算回调报错
+        _forces_user_dic[forcesId] = {forcesId = forcesId, times = 0}
     end
     _forces_user_dic[forcesId].times = _forces_user_dic[forcesId].times + (times or 1)
 end
@@ -509,7 +511,8 @@ end
 
 --根据部队ID 获取相应的战斗次数
 function DataManager.getForcesFightTimesById(forcesId)
-    return _forces_user_dic[forcesId].times
+    local force = _forces_user_dic[forcesId]
+    return force and force.times or 0
 end
 
 --获取已向用户开放的场景列表

@@ -21,6 +21,31 @@ public class TaskTest {
         return o;
     }
 
+    static JSONObject battleRsp(LocalServer.Client c, int id, String pa, JSONArray hls) throws Exception {
+        JSONObject r = req("tp", 1, "bc", 0, "pa", pa);
+        for (int i = 0; i < 6 && hls != null && i < hls.length(); i++) {
+            JSONObject h = hls.optJSONObject(i);
+            if (h != null) r.put("p" + (i + 1), String.valueOf(h.opt("uhid")));
+        }
+        c.payloads.clear();
+        c.events.clear();
+        LocalServerExt.handle(c, "Battle.fight", id, r);
+        for (int i = 0; i < c.payloads.size(); i++) {
+            JSONObject p = c.payloads.get(i);
+            if (p != null && "Battle.fightRq".equals(p.optString("act"))) return p;
+        }
+        return null;
+    }
+
+    static JSONObject towerFightReq(String fl, String mid, String pos, String fid, JSONArray hls) throws Exception {
+        JSONObject r = req("fl", fl, "pos", pos, "fid", fid, "mid", mid, "bc", 0, "ts", "1");
+        for (int i = 0; i < 6 && hls != null && i < hls.length(); i++) {
+            JSONObject h = hls.optJSONObject(i);
+            if (h != null) r.put("p" + (i + 1), String.valueOf(h.opt("uhid")));
+        }
+        return r;
+    }
+
     static JSONObject send(LocalServer.Client c, String act, JSONObject req) {
         c.events.clear();
         c.payloads.clear();
@@ -1021,6 +1046,367 @@ public class TaskTest {
                         && reLoginDt != null && reLoginDt.optJSONObject("uinfo") != null
                         && reLoginDt.optJSONArray("hls") != null && reLoginDt.optJSONArray("tls") != null,
                 "User.reLogin returns full state for timeout recovery");
+
+        // 31. 活动副本按原版 forcesDropTool 掉落表发奖
+        LocalServer.state = new JSONObject();
+        LocalServer.Client c5 = new LocalServer.Client();
+        JSONObject create5 = new JSONObject();
+        create5.put("act", "User.create");
+        create5.put("reqId", 1);
+        create5.put("dt", req("rn", "活动奖励测试", "sh", 2));
+        LocalServerExt.beforeHandle(c5, create5);
+        JSONObject st5 = LocalServer.state;
+        JSONObject u5 = st5.getJSONObject("uinfo");
+        JSONArray hls5 = st5.getJSONArray("hls");
+        JSONObject strong5 = hls5.getJSONObject(0);
+        strong5.put("lv", 160);
+        strong5.put("hp", 9999999);
+        strong5.put("pha", 9999999);
+        strong5.put("phd", 9999999);
+
+        int hls5Before = hls5.length();
+        JSONObject r301 = battleRsp(c5, 3101, "30101", hls5);
+        JSONObject dt301 = r301 == null ? null : r301.optJSONObject("dt");
+        JSONObject dr301 = dt301 == null ? null : dt301.optJSONObject("dr");
+        JSONObject h301 = dr301 == null || dr301.optJSONArray("hls") == null
+                ? null : dr301.optJSONArray("hls").optJSONObject(0);
+        check(r301 != null && r301.optInt("rc", -1) == 1000 && dt301 != null && dt301.optInt("rf", 0) == 1,
+                "activity 30101 battle wins");
+        check(h301 != null && h301.optInt("shid", 0) == 873,
+                "activity 30101 rewards hero 873 per forcesDropTool");
+        check(hls5.length() == hls5Before + 1, "activity hero reward persisted to server hero list");
+        boolean taskDelta = false, fullPush = false;
+        for (int i = 0; i < c5.payloads.size(); i++) {
+            JSONObject p = c5.payloads.get(i);
+            if (p == null) continue;
+            if ("Task.pushTask".equals(p.optString("act")) && p.optJSONObject("dt") != null
+                    && p.optJSONObject("dt").optJSONObject("tk") != null) taskDelta = true;
+            if ("User.pushUserData".equals(p.optString("act"))) fullPush = true;
+        }
+        check(taskDelta, "activity battle pushes changed task via Task.pushTask");
+        check(!fullPush, "activity battle does not push full save state");
+
+        JSONObject r302 = battleRsp(c5, 3102, "30201", hls5);
+        JSONObject dr302 = r302 == null || r302.optJSONObject("dt") == null ? null : r302.optJSONObject("dt").optJSONObject("dr");
+        JSONObject h302 = dr302 == null || dr302.optJSONArray("hls") == null ? null : dr302.optJSONArray("hls").optJSONObject(0);
+        check(r302 != null && r302.optInt("rc", -1) == 1000 && r302.optJSONObject("dt").optInt("rf", 0) == 1
+                        && h302 != null && h302.optInt("shid", 0) == 681,
+                "activity 30201 rewards hero 681 per forcesDropTool");
+
+        JSONObject r303 = battleRsp(c5, 3103, "30301", hls5);
+        JSONObject dr303 = r303 == null || r303.optJSONObject("dt") == null ? null : r303.optJSONObject("dt").optJSONObject("dr");
+        JSONObject h303 = dr303 == null || dr303.optJSONArray("hls") == null ? null : dr303.optJSONArray("hls").optJSONObject(0);
+        check(r303 != null && r303.optInt("rc", -1) == 1000 && r303.optJSONObject("dt").optInt("rf", 0) == 1
+                        && h303 != null && h303.optInt("shid", 0) == 881,
+                "activity 30301 rewards hero 881 per forcesDropTool");
+
+        JSONObject rBH = battleRsp(c5, 3104, "310051", hls5);
+        JSONObject drBH = rBH == null || rBH.optJSONObject("dt") == null ? null : rBH.optJSONObject("dt").optJSONObject("dr");
+        JSONArray tlsBH = drBH == null ? null : drBH.optJSONArray("tls");
+        int bhTid = tlsBH != null && tlsBH.length() == 1 ? tlsBH.optJSONObject(0).optInt("tid", 0) : 0;
+        boolean bhTidOk = bhTid == 40022 || bhTid == 40023 || bhTid == 40024 || bhTid == 40028
+                || bhTid == 20000 || bhTid == 30002;
+        check(rBH != null && rBH.optInt("rc", -1) == 1000 && rBH.optJSONObject("dt").optInt("rf", 0) == 1
+                        && bhTidOk && drBH.optJSONArray("hls").length() == 0,
+                "activity 310051 rewards one configured festival item (got " + bhTid + ")");
+
+        java.lang.reflect.Method mGrantDrop = LocalServerExt.class.getDeclaredMethod("grantDropRow",
+                JSONObject.class, int.class, int.class, org.json.JSONObject.class,
+                JSONArray.class, JSONArray.class, JSONArray.class, int.class);
+        mGrantDrop.setAccessible(true);
+        long co5Before = u5.optLong("co", 0), exp5Before = u5.optLong("exp", 0), gd5Before = u5.optLong("gd", 0);
+        mGrantDrop.invoke(null, st5, 2, 0, u5, new JSONArray(), new JSONArray(), new JSONArray(), 10);
+        mGrantDrop.invoke(null, st5, 5, 0, u5, new JSONArray(), new JSONArray(), new JSONArray(), 10);
+        mGrantDrop.invoke(null, st5, 1, 0, u5, new JSONArray(), new JSONArray(), new JSONArray(), 10);
+        check(u5.optLong("co", 0) == co5Before + 1100 && u5.optLong("exp", 0) == exp5Before + 180
+                        && u5.optLong("gd", 0) == gd5Before + 1,
+                "grantDropRow maps drop types 2/5/1 to silver/exp/gold rewards");
+
+        JSONObject fsRsp = send(c5, "Scene.loadForces", req());
+        JSONArray fsArr = fsRsp == null || fsRsp.optJSONObject("dt") == null ? null : fsRsp.optJSONObject("dt").optJSONArray("fs");
+        boolean actFs = false, actFsTs = false;
+        if (fsArr != null) {
+            for (int i = 0; i < fsArr.length(); i++) {
+                JSONObject o = fsArr.optJSONObject(i);
+                if (o != null && o.optInt("fid", 0) == 30101) {
+                    actFs = true;
+                    if (o.optInt("ts", -1) == 1) actFsTs = true;
+                }
+            }
+        }
+        check(actFs && actFsTs, "Scene.loadForces fs includes activity force used times");
+        for (int k = 0; k < 6; k++) battleRsp(c5, 3200 + k, "30101", hls5);
+        JSONObject r301Limit = battleRsp(c5, 3210, "30101", hls5);
+        check(r301Limit != null && r301Limit.optInt("rc", -1) == 2004,
+                "activity 30101 daily limit enforced after 7 wins (2004)");
+
+        // 32. 转生塔：列表/地图/幽火/宝箱/战斗/每日次数/重置
+        LocalServer.state = new JSONObject();
+        LocalServer.Client c6 = new LocalServer.Client();
+        JSONObject create6 = new JSONObject();
+        create6.put("act", "User.create");
+        create6.put("reqId", 1);
+        create6.put("dt", req("rn", "转生塔测试", "sh", 2));
+        LocalServerExt.beforeHandle(c6, create6);
+        JSONObject st6 = LocalServer.state;
+        JSONObject u6 = st6.getJSONObject("uinfo");
+        JSONArray hls6 = st6.getJSONArray("hls");
+        JSONObject strong6 = hls6.getJSONObject(0);
+        strong6.put("lv", 160);
+        strong6.put("hp", 9999999);
+        strong6.put("pha", 9999999);
+        strong6.put("phd", 9999999);
+
+        JSONObject mall6 = send(c6, "Mall.getMallList", req("tp", 1));
+        JSONArray ml6 = mall6 == null || mall6.optJSONObject("dt") == null ? null : mall6.optJSONObject("dt").optJSONArray("ml");
+        boolean fireOffer = false;
+        if (ml6 != null) {
+            for (int i = 0; i < ml6.length(); i++) {
+                JSONObject o = ml6.optJSONObject(i);
+                if (o != null && o.optInt("mid", 0) == 1127 && o.optInt("tid", 0) == 12002 && o.optInt("am", 0) == 10) {
+                    fireOffer = true;
+                }
+            }
+        }
+        long gd6Before = u6.optLong("gd", 0);
+        JSONObject buyFire = send(c6, "Mall.buy", req("mid", 1127, "nm", 1, "dc", 100));
+        check(fireOffer && buyFire != null && buyFire.optInt("rc", -1) == 1000
+                        && u6.optLong("gd", 0) == gd6Before - 10 && toolCount(st6, 12002) == 1,
+                "mall sells 引路幽火 (12002) for 10 gold");
+
+        JSONObject tEnter = send(c6, "Tower.enter", req());
+        JSONObject tEnterDt = tEnter == null ? null : tEnter.optJSONObject("dt");
+        JSONArray tFls = tEnterDt == null ? null : tEnterDt.optJSONArray("fls");
+        check(tEnter != null && tEnter.optInt("rc", -1) == 1000 && tFls != null && tFls.length() == 100
+                        && tFls.optJSONObject(0).optInt("fl", 0) == 1 && tFls.optJSONObject(0).optInt("st", -1) == 0
+                        && tFls.optJSONObject(1).optInt("st", 0) == -1,
+                "Tower.enter returns 100 floor list with floor 1 current");
+        check(toolCount(st6, 12002) == 21, "first tower entry of day grants 20 引路幽火 (1+20)");
+        boolean firePush = false, enterFullPush = false;
+        for (int i = 0; i < c6.payloads.size(); i++) {
+            JSONObject p = c6.payloads.get(i);
+            if (p == null) continue;
+            if ("Hero.pushTools".equals(p.optString("act")) && p.optJSONObject("dt") != null
+                    && p.optJSONObject("dt").optJSONArray("tls") != null
+                    && p.optJSONObject("dt").optJSONArray("tls").optJSONObject(0).optInt("tid", 0) == 12002) firePush = true;
+            if ("User.pushUserData".equals(p.optString("act"))) enterFullPush = true;
+        }
+        check(firePush && !enterFullPush, "tower entry pushes fire delta without full state");
+        JSONObject tEnter2 = send(c6, "Tower.enter", req());
+        check(tEnter2 != null && tEnter2.optInt("rc", -1) == 1000 && toolCount(st6, 12002) == 21,
+                "repeated Tower.enter same day does not grant fire again");
+        check(send(c6, "Tower.enterFloor", req("fl", 2)).optInt("rc", -1) == 2002, "locked floor 2 rejected with 2002");
+
+        JSONObject rFl1 = send(c6, "Tower.enterFloor", req("fl", 1));
+        JSONObject fl1Dt = rFl1 == null ? null : rFl1.optJSONObject("dt");
+        JSONArray md1 = fl1Dt == null ? null : fl1Dt.optJSONArray("md");
+        check(rFl1 != null && rFl1.optInt("rc", -1) == 1000 && md1 != null && md1.length() == 6,
+                "Tower.enterFloor 1 returns 6 objects (boss + 3 guards + 2 boxes)");
+        JSONObject bossObj = null, guardObj = null, boxObj = null;
+        int monsterCnt = 0, boxCnt = 0;
+        boolean posOk = md1 != null;
+        java.util.Set<Integer> usedPos = new java.util.HashSet<Integer>();
+        if (md1 != null) {
+            for (int i = 0; i < md1.length(); i++) {
+                JSONObject o = md1.optJSONObject(i);
+                if (o == null || o.optInt("mid", 0) != 1 || o.optInt("fl", 0) != 1) { posOk = false; continue; }
+                if (o.optInt("pos", 0) < 1 || o.optInt("pos", 0) > 42 || !usedPos.add(Integer.valueOf(o.optInt("pos", 0)))) posOk = false;
+                if (o.optInt("obt", -1) == 0) {
+                    monsterCnt++;
+                    int obid = o.optInt("obid", 0);
+                    if (obid == 40011) bossObj = o;
+                    else if (obid >= 40012 && obid <= 40014) {
+                        if (guardObj == null) guardObj = o;
+                    } else posOk = false;
+                } else if (o.optInt("obt", -1) == 1) {
+                    boxCnt++;
+                    if (boxObj == null) boxObj = o;
+                } else posOk = false;
+            }
+        }
+        check(posOk && monsterCnt == 4 && boxCnt == 2, "tower floor objects use valid unique cells and force ids 40011~40014");
+        check(bossObj != null && bossObj.optInt("pos", 0) == 23 && bossObj.optInt("obid", 0) == 40011,
+                "tower boss is placed on map end cell 23 with force 40011");
+        check(guardObj != null && boxObj != null, "tower guard and box objects present");
+
+        int freePos = 0;
+        for (int p = 1; p <= 42; p++) {
+            if (p == 42 || p == 23 || usedPos.contains(Integer.valueOf(p))) continue;
+            freePos = p;
+            break;
+        }
+        int fireBeforeUse = toolCount(st6, 12002);
+        JSONObject use1 = send(c6, "Tower.useTool", req("fl", 1, "mid", 1, "pos", freePos));
+        check(use1 != null && use1.optInt("rc", -1) == 1000 && toolCount(st6, 12002) == fireBeforeUse - 1,
+                "Tower.useTool on new cell consumes 1 fire");
+        JSONObject use2 = send(c6, "Tower.useTool", req("fl", 1, "mid", 1, "pos", freePos));
+        check(use2 != null && use2.optInt("rc", -1) == 1000 && toolCount(st6, 12002) == fireBeforeUse - 1,
+                "revisiting same cell does not consume fire again");
+
+        int boxPos = boxObj.optInt("pos", 0), boxTid = boxObj.optInt("obid", 0);
+        int boxTidBefore = toolCount(st6, boxTid);
+        int fireBeforeBox = toolCount(st6, 12002);
+        JSONObject open1 = send(c6, "Tower.openBox", req("fl", 1, "mid", 1, "pos", boxPos, "tid", boxTid));
+        check(open1 != null && open1.optInt("rc", -1) == 1000 && open1.optJSONObject("dt").optInt("tid", 0) == boxTid
+                        && toolCount(st6, boxTid) == boxTidBefore + 1 && toolCount(st6, 12002) == fireBeforeBox - 1,
+                "Tower.openBox grants configured tool and consumes fire");
+        JSONObject open2 = send(c6, "Tower.openBox", req("fl", 1, "mid", 1, "pos", boxPos, "tid", boxTid));
+        check(open2 != null && open2.optInt("rc", -1) == 2001 && toolCount(st6, boxTid) == boxTidBefore + 1,
+                "reopening same box rejected with 2001");
+
+        JSONObject fireRow6 = find(st6.optJSONArray("tls"), 12002);
+        if (fireRow6 != null) fireRow6.put("cnt", 0);
+        int guardPos6 = guardObj.optInt("pos", 0), guardFid6 = guardObj.optInt("obid", 0);
+        JSONObject noFireFight = send(c6, "Tower.fight",
+                towerFightReq("1", "1", String.valueOf(guardPos6), String.valueOf(guardFid6), hls6));
+        check(noFireFight != null && noFireFight.optInt("rc", -1) == 2004, "Tower.fight without fire rejected with 2004");
+        if (fireRow6 == null) {
+            fireRow6 = new JSONObject();
+            fireRow6.put("tid", 12002);
+            st6.optJSONArray("tls").put(fireRow6);
+        }
+        fireRow6.put("cnt", 5);
+        JSONObject guardWin = send(c6, "Tower.fight",
+                towerFightReq("1", "1", String.valueOf(guardPos6), String.valueOf(guardFid6), hls6));
+        JSONObject guardWinDt = guardWin == null ? null : guardWin.optJSONObject("dt");
+        check(guardWin != null && guardWin.optInt("rc", -1) == 1000 && guardWinDt != null
+                        && guardWinDt.optInt("rf", 0) == 1 && guardWinDt.optInt("tp", 0) == 3
+                        && guardWinDt.optInt("fid", 0) == guardFid6 && guardWinDt.optInt("bgid", 0) == 2
+                        && guardWinDt.optJSONObject("dr") != null && toolCount(st6, 12002) == 4,
+                "tower guard fight wins, returns tp=3 tower result with drops and consumes 1 fire");
+        Object guardPsdObj = null;
+        JSONObject tw6 = st6.optJSONObject("tw");
+        JSONObject fl1State = tw6 == null || tw6.optJSONObject("floors") == null ? null
+                : tw6.optJSONObject("floors").optJSONObject("1");
+        if (fl1State != null && fl1State.optJSONArray("objects") != null) {
+            for (int i = 0; i < fl1State.optJSONArray("objects").length(); i++) {
+                JSONObject o = fl1State.optJSONArray("objects").optJSONObject(i);
+                if (o != null && o.optInt("pos", -1) == guardPos6) guardPsdObj = o.opt("psd");
+            }
+        }
+        check("1".equals(String.valueOf(guardPsdObj)), "defeated guard marked passed in floor state");
+        JSONObject guardAgain = send(c6, "Tower.fight",
+                towerFightReq("1", "1", String.valueOf(guardPos6), String.valueOf(guardFid6), hls6));
+        check(guardAgain != null && guardAgain.optInt("rc", -1) == 2004 && toolCount(st6, 12002) == 4,
+                "defeated guard cannot be farmed again (2004, no extra fire)");
+
+        int fireBeforeBoss = toolCount(st6, 12002);
+        JSONObject bossWin = send(c6, "Tower.fight", towerFightReq("1", "1", "23", "40011", hls6));
+        JSONObject bossWinDt = bossWin == null ? null : bossWin.optJSONObject("dt");
+        check(bossWin != null && bossWin.optInt("rc", -1) == 1000 && bossWinDt != null
+                        && bossWinDt.optInt("rf", 0) == 1 && bossWinDt.optInt("fid", 0) == 40011
+                        && bossWinDt.optJSONObject("dr").optLong("co", 0) > 0
+                        && bossWinDt.optJSONObject("dr").optLong("exp", 0) > 0
+                        && toolCount(st6, 12002) == fireBeforeBoss - 1,
+                "tower boss win returns base rewards and consumes 1 fire");
+        tw6 = st6.optJSONObject("tw");
+        check(tw6 != null && tw6.optInt("passed", 0) == 1 && tw6.optInt("cur", 0) == 2
+                        && tw6.optJSONObject("cleared").optInt("1", 0) == 1,
+                "boss win advances tower passed=1 cur=2 cleared[1]=1");
+
+        JSONObject tEnter3 = send(c6, "Tower.enter", req());
+        JSONArray tFls3 = tEnter3 == null || tEnter3.optJSONObject("dt") == null ? null : tEnter3.optJSONObject("dt").optJSONArray("fls");
+        check(tFls3 != null && tFls3.optJSONObject(0).optInt("st", -1) == 1 && tFls3.optJSONObject(0).optInt("ts", -1) == 1
+                        && tFls3.optJSONObject(1).optInt("st", -1) == 0 && tFls3.optJSONObject(1).optInt("ts", -1) == 0
+                        && toolCount(st6, 12002) == fireBeforeBoss - 1,
+                "floor list marks floor 1 cleared today (st=1 ts=1) and floor 2 current");
+
+        JSONObject reenter1 = send(c6, "Tower.enterFloor", req("fl", 1));
+        JSONArray md1b = reenter1 == null || reenter1.optJSONObject("dt") == null ? null : reenter1.optJSONObject("dt").optJSONArray("md");
+        boolean bossPassed = false;
+        if (md1b != null) {
+            for (int i = 0; i < md1b.length(); i++) {
+                JSONObject o = md1b.optJSONObject(i);
+                if (o != null && o.optInt("pos", 0) == 23 && o.optInt("psd", 0) == 1) bossPassed = true;
+            }
+        }
+        check(reenter1 != null && reenter1.optInt("rc", -1) == 1000 && bossPassed,
+                "cleared floor can be re-entered for leftover boxes with boss already passed");
+        JSONObject towerBossAgain = send(c6, "Tower.fight", towerFightReq("1", "1", "23", "40011", hls6));
+        check(towerBossAgain != null && towerBossAgain.optInt("rc", -1) == 2004,
+                "cleared floor boss cannot be fought again today (2004)");
+
+        JSONObject rFl2 = send(c6, "Tower.enterFloor", req("fl", 2));
+        JSONArray md2 = rFl2 == null || rFl2.optJSONObject("dt") == null ? null : rFl2.optJSONObject("dt").optJSONArray("md");
+        JSONObject guard2Obj = null;
+        if (md2 != null) {
+            for (int i = 0; i < md2.length(); i++) {
+                JSONObject o = md2.optJSONObject(i);
+                if (o != null && o.optInt("obt", -1) == 0 && o.optInt("obid", 0) >= 40022 && o.optInt("obid", 0) <= 40024) {
+                    guard2Obj = o;
+                    break;
+                }
+            }
+        }
+        check(rFl2 != null && rFl2.optInt("rc", -1) == 1000 && md2 != null && md2.length() == 6
+                        && md2.optJSONObject(0).optInt("mid", 0) == 2 && guard2Obj != null,
+                "floor 2 unlocked after boss win and uses map 2");
+
+        int weakHp = strong6.optInt("hp", 0), weakPha = strong6.optInt("pha", 0), weakPhd = strong6.optInt("phd", 0);
+        strong6.put("hp", 1);
+        strong6.put("pha", 1);
+        strong6.put("phd", 0);
+        JSONArray solo6 = new JSONArray();
+        solo6.put(strong6);
+        int fireBeforeLoss = toolCount(st6, 12002);
+        JSONObject lossFight = send(c6, "Tower.fight",
+                towerFightReq("2", "2", String.valueOf(guard2Obj.optInt("pos", 0)), String.valueOf(guard2Obj.optInt("obid", 0)), solo6));
+        JSONObject lossDt = lossFight == null ? null : lossFight.optJSONObject("dt");
+        check(lossFight != null && lossFight.optInt("rc", -1) == 1000 && lossDt != null && lossDt.optInt("rf", 0) != 1
+                        && toolCount(st6, 12002) == fireBeforeLoss - 1,
+                "tower fight loss still consumes 1 fire");
+        strong6.put("hp", weakHp);
+        strong6.put("pha", weakPha);
+        strong6.put("phd", weakPhd);
+        JSONObject tw6b = st6.optJSONObject("tw");
+        JSONObject fl2State = tw6b.optJSONObject("floors").optJSONObject("2");
+        int guard2Psd = 0;
+        if (fl2State != null && fl2State.optJSONArray("objects") != null) {
+            for (int i = 0; i < fl2State.optJSONArray("objects").length(); i++) {
+                JSONObject o = fl2State.optJSONArray("objects").optJSONObject(i);
+                if (o != null && o.optInt("pos", -1) == guard2Obj.optInt("pos", 0)) guard2Psd = o.optInt("psd", 0);
+            }
+        }
+        check(guard2Psd == 0 && tw6b.optInt("passed", 0) == 1 && tw6b.optInt("cur", 0) == 2,
+                "lost fight leaves guard unpassed and tower progress unchanged");
+
+        tw6b.put("day", "2000-01-01");
+        tw6b.put("fire_day", "2000-01-01");
+        int fireBeforeDay = toolCount(st6, 12002);
+        JSONObject tEnterDay = send(c6, "Tower.enter", req());
+        JSONArray tFlsDay = tEnterDay == null || tEnterDay.optJSONObject("dt") == null ? null : tEnterDay.optJSONObject("dt").optJSONArray("fls");
+        check(toolCount(st6, 12002) == fireBeforeDay + 20, "daily reset grants 20 fire again");
+        check(tw6b.optInt("passed", 0) == 1 && tw6b.optInt("cur", 0) == 2
+                        && tw6b.optJSONObject("cleared").length() == 0 && tw6b.optJSONObject("floors").length() == 0,
+                "daily reset clears cleared/floors but keeps passed/cur");
+        check(tFlsDay != null && tFlsDay.optJSONObject(0).optInt("st", -1) == 1 && tFlsDay.optJSONObject(0).optInt("ts", -1) == 0,
+                "passed floor is replayable on a new day (ts=0)");
+        JSONObject reenterDay = send(c6, "Tower.enterFloor", req("fl", 1));
+        JSONArray mdDay = reenterDay == null || reenterDay.optJSONObject("dt") == null ? null : reenterDay.optJSONObject("dt").optJSONArray("md");
+        boolean freshBoss = false;
+        if (mdDay != null) {
+            for (int i = 0; i < mdDay.length(); i++) {
+                JSONObject o = mdDay.optJSONObject(i);
+                if (o != null && o.optInt("pos", -1) == 23 && o.optInt("psd", -1) == 0) freshBoss = true;
+            }
+        }
+        check(reenterDay != null && reenterDay.optInt("rc", -1) == 1000 && freshBoss,
+                "new day regenerates floor with boss available again");
+
+        u6.put("gd", 5000);
+        boolean resetAllOk = true;
+        for (int k = 0; k < 10; k++) {
+            JSONObject rr = send(c6, "Tower.reset", req());
+            if (rr == null || rr.optInt("rc", -1) != 1000) resetAllOk = false;
+        }
+        check(resetAllOk && u6.optLong("gd", 0) == 3000, "Tower.reset costs 200 gold per use and succeeds 10 times for VIP limit 10");
+        tw6b = st6.optJSONObject("tw");
+        check(tw6b.optInt("cur", 0) == 1 && tw6b.optInt("passed", -1) == 0
+                        && tw6b.optJSONObject("cleared").length() == 0 && tw6b.optJSONObject("floors").length() == 0,
+                "Tower.reset clears progress and floor states");
+        JSONObject reset11 = send(c6, "Tower.reset", req());
+        check(reset11 != null && reset11.optInt("rc", -1) == 2002 && u6.optLong("gd", 0) == 3000,
+                "11th tower reset rejected with 2002 and no gold deducted");
 
         System.out.println("RESULT pass=" + pass + " fail=" + fail);
         if (fail > 0) System.exit(1);

@@ -1,6 +1,6 @@
 # 神魔三国 · 单机增强版
 
-基于原始单机版 `神魔三国.apk.1.1` 制作的安卓单机增强版，当前版本 **1.4.3 (27)**。
+基于原始单机版 `神魔三国.apk.1.1` 制作的安卓单机增强版，当前版本 **1.4.4 (28)**。
 
 内置服务端 `com.single.gm.LocalServer`（监听 `127.0.0.1:10000`），通过扩展层 `com.single.gm.LocalServerExt` 补齐/修复原单机服务端缺失的协议，无需联网、无需模拟器。
 
@@ -14,6 +14,8 @@
 | `work/ext_src/src/com/single/gm/LocalServerExt.java` | 扩展服务端源码（主要改动） |
 | `work/ext_src/stub/com/single/gm/LocalServer.java` | 编译期 stub（不要打包进 APK） |
 | `work/ext_assets/ext_skills.json` | 扩展数据：技能组/技能书/主动技能/品质进阶/魔化/化神节点/组合技/被动技能 |
+| `work/ext_assets/ext_tower.json` | 扩展数据：转生塔 20 个关卡段位（`systemTowerStage`）与 100 张客户端原版地图（`tower_map/1~100`） |
+| `work/ext_assets/ext_drops.json` | 扩展数据：`forcesDropTool` 中活动副本/转生塔部队（`forcesId>=30000`）的原版潜在掉落表 |
 | `work/apktool_test/` | apktool 解码工程（Manifest、资源、assets；版本号在 `apktool.yml`） |
 | `work/smali_out/` | 原 `classes.dex` 反汇编（未纳入 Git；构建时若不存在会自动用 baksmali 从 `work/apktool_test/classes.dex` 生成） |
 | `work/patch_smali.py` | 给 `LocalServer` 注入扩展钩子，并把 `simulate` 替换为 `LocalServerExt.simulateBattle` |
@@ -52,7 +54,7 @@ work/ext_build/signed/shenmo_ext_unsigned-aligned-debugSigned.apk
 2. `dx` 生成 `classes2.dex`
 3. `patch_smali.py` 复制 `smali_out` → `smali_patched` 并注入钩子
 4. `smali` 汇编得到 `classes.dex`
-5. 拷贝 `ext_assets/ext_skills.json` 到 `apktool_test/assets/`
+5. 拷贝 `ext_assets/ext_skills.json`、`ext_assets/ext_tower.json`、`ext_assets/ext_drops.json` 到 `apktool_test/assets/`
 6. `apktool b apktool_test` 生成 `base_apktool.apk`
 7. `build_apk.py` 替换 `classes.dex` 并加入 `classes2.dex`
 8. `uber-apk-signer` 对齐并签名（v1+v2+v3）
@@ -73,11 +75,11 @@ adb install -r work/ext_build/signed/shenmo_ext_unsigned-aligned-debugSigned.apk
 
 ```yaml
 versionInfo:
-  versionCode: 26
-  versionName: 1.4.2
+  versionCode: 28
+  versionName: 1.4.4
 ```
 
-- `work/apktool_test/assets/version`：写入 `1.4.2`
+- `work/apktool_test/assets/version`：写入 `1.4.4`
 
 修改后重新执行 `cd work && zsh build.sh`。
 

@@ -96,6 +96,47 @@ public class LocalServerExt {
         mRefresh.invoke(null, c);
     }
 
+    private static void pushTaskOne(LocalServer.Client c, int tp, JSONObject tk) throws Exception {
+        if (c == null || tk == null) return;
+        JSONObject d = new JSONObject();
+        d.put("tp", tp);
+        d.put("tk", tk);
+        c.push("Task.pushTask", d, 1000);
+    }
+
+    /** 轻量刷新：只推送用户基础信息（uinfo）与发生变化的单个任务，避免每个操作都整档下发全量存档造成客户端排队超时。 */
+    private static void refreshLight(LocalServer.Client c) throws Exception {
+        JSONObject st = null;
+        JSONArray oldTasks = null;
+        boolean tasksChanged = false;
+        try {
+            st = state();
+            oldTasks = st == null ? null : st.optJSONArray("tks");
+            if (st != null && ensureTasks(st)) {
+                tasksChanged = true;
+                save();
+            }
+        } catch (Throwable ignore) {
+        }
+        if (st == null) return;
+        if (tasksChanged && c != null) {
+            JSONArray now = st.optJSONArray("tks");
+            if (now != null) {
+                for (int i = 0; i < now.length(); i++) {
+                    JSONObject nt = now.optJSONObject(i);
+                    if (nt == null) continue;
+                    JSONObject ot = findTask(oldTasks, nt.optInt("tid", 0));
+                    if (ot == null) {
+                        pushTaskOne(c, 1, nt);
+                    } else if (!ot.toString().equals(nt.toString())) {
+                        pushTaskOne(c, 0, nt);
+                    }
+                }
+            }
+        }
+        pushUinfo(c, st.optJSONObject("uinfo"));
+    }
+
     private static JSONObject dropRandomEquipExt() throws Exception {
         if (mDropRandomEquip == null) {
             mDropRandomEquip = LocalServer.class.getDeclaredMethod("dropRandomEquip");
@@ -2685,7 +2726,7 @@ public class LocalServerExt {
         JSONObject dt = new JSONObject();
         dt.put("dr", drop(co, 0, 0, tls));
         c.sendRsp(act, 1000, id, dt);
-        refresh(c);
+        refreshLight(c);
         return true;
     }
 
@@ -3707,7 +3748,7 @@ public class LocalServerExt {
         dt.put("hs", out);
         dt.put("ti", ti);
         c.sendRsp(act, 1000, id, dt);
-        refresh(c);
+        refreshLight(c);
         return true;
     }
 
@@ -3848,7 +3889,7 @@ public class LocalServerExt {
         dt.put("tid", tid);
         dt.put("dr", dr);
         c.sendRsp(act, 1000, id, dt);
-        refresh(c);
+        refreshLight(c);
         return true;
     }
 
@@ -4767,7 +4808,7 @@ public class LocalServerExt {
         dt.put("cp", 1);
         dt.put("dr", dr);
         c.sendRsp(act, 1000, id, dt);
-        refresh(c);
+        refreshLight(c);
         return true;
     }
 
@@ -4837,44 +4878,25 @@ public class LocalServerExt {
         String rp = sim.optJSONObject("rp") == null ? "{}" : sim.optJSONObject("rp").toString();
         JSONObject u = st.optJSONObject("uinfo");
         JSONArray tls = new JSONArray();
-        long co = 0, exp = 0;
+        JSONArray hlsOut = new JSONArray();
+        JSONArray eqsOut = new JSONArray();
+        long co = 0, exp = 0, gd = 0;
         if (rf == 1) {
-            int sid = f.optInt("sceneId", 0);
-            if (sid == 30001) {
-                co = 6000 + lv * 800;
-            } else if (sid == 30002) {
-                co = 2000 + lv * 300;
-                exp = 800 + lv * 80;
-                addTool(st, 12001, 1);
-                tls.put(toolDrop(12001, 1));
-            } else {
-                co = 3000 + lv * 400;
-                exp = 500 + lv * 50;
-                addTool(st, 11005, 1);
-                tls.put(toolDrop(11005, 1));
-            }
-            addTool(st, 40008, 2);
-            tls.put(toolDrop(40008, 2));
-            if (co > 0) addCopper(u, co);
-            if (exp > 0) gainUserExp(u, exp);
-            if (RND.nextInt(100) < 20) {
-                int boxTid = RND.nextBoolean() ? 40012 : 40013;
-                addTool(st, boxTid, 1);
-                tls.put(toolDrop(boxTid, 1));
-            }
-            if (RND.nextInt(100) < 12) {
-                addTool(st, 11051, 3);
-                tls.put(toolDrop(11051, 3));
-            }
-            if (RND.nextInt(100) < 4) {
-                addTool(st, 11050, 1);
-                tls.put(toolDrop(11050, 1));
+            // 按活动副本对应 force 的原版潜在掉落表发放奖励（大财主卡/校场教头/老军医材料卡/节日道具等）
+            int[] row = rollDropForForce(fid);
+            if (row != null) {
+                long[] extra = grantDropRow(st, row[0], row[1], u, hlsOut, eqsOut, tls, lv);
+                co += extra[0];
+                exp += extra[1];
+                gd += extra[2];
             }
             ft.put(String.valueOf(fid), used + 1);
             bumpTaskCounters(st, "stage", 1);
         }
         save();
-        JSONObject dr = drop(co, exp, 0, tls);
+        JSONObject dr = drop(co, exp, gd, tls);
+        dr.put("hls", hlsOut);
+        dr.put("eqs", eqsOut);
         JSONObject dt = new JSONObject();
         dt.put("tp", 1);
         dt.put("rf", rf);
@@ -4890,7 +4912,7 @@ public class LocalServerExt {
         dt.put("cp", 1);
         dt.put("dr", dr);
         c.sendRsp(act, 1000, id, dt);
-        refresh(c);
+        refreshLight(c);
         return true;
     }
 
@@ -4921,6 +4943,597 @@ public class LocalServerExt {
             client.sendRsp(act, 3000, reqId, new JSONObject());
         } catch (Throwable ignore) {
         }
+    }
+
+    // ---------------------------------------------------------------- tower / drop data
+
+    private static JSONObject sTowerDataCache;
+    private static JSONObject sDropsDataCache;
+    private static Map<Integer, List<int[]>> sDropsByForce;
+
+    private static String readExtAsset(String name) throws Exception {
+        if (fAppCtx == null) {
+            fAppCtx = LocalServer.class.getDeclaredField("appCtx");
+            fAppCtx.setAccessible(true);
+        }
+        if (mReadAsset == null) {
+            mReadAsset = LocalServer.class.getDeclaredMethod("readAsset", android.content.Context.class, String.class);
+            mReadAsset.setAccessible(true);
+        }
+        Object ctx = fAppCtx.get(null);
+        return (String) mReadAsset.invoke(null, ctx, name);
+    }
+
+    private static JSONObject towerData() throws Exception {
+        if (sTowerDataCache == null) sTowerDataCache = new JSONObject(readExtAsset("ext_tower.json"));
+        return sTowerDataCache;
+    }
+
+    private static JSONObject dropsData() throws Exception {
+        if (sDropsDataCache == null) sDropsDataCache = new JSONObject(readExtAsset("ext_drops.json"));
+        return sDropsDataCache;
+    }
+
+    private static List<int[]> dropsForForce(int fid) throws Exception {
+        if (sDropsByForce == null) {
+            sDropsByForce = new HashMap<Integer, List<int[]>>();
+            JSONObject d = dropsData();
+            JSONArray fids = d.optJSONArray("forcesId");
+            JSONArray types = d.optJSONArray("toolType");
+            JSONArray tids = d.optJSONArray("toolId");
+            if (fids != null && types != null && tids != null) {
+                int n = Math.min(fids.length(), Math.min(types.length(), tids.length()));
+                for (int i = 0; i < n; i++) {
+                    int ff = fids.optInt(i, 0);
+                    Integer key = Integer.valueOf(ff);
+                    List<int[]> list = sDropsByForce.get(key);
+                    if (list == null) {
+                        list = new ArrayList<int[]>();
+                        sDropsByForce.put(key, list);
+                    }
+                    list.add(new int[]{types.optInt(i, 0), tids.optInt(i, 0)});
+                }
+            }
+        }
+        return sDropsByForce.get(Integer.valueOf(fid));
+    }
+
+    private static int[] rollDropForForce(int fid) throws Exception {
+        List<int[]> list = dropsForForce(fid);
+        if (list == null || list.isEmpty()) return null;
+        return list.get(RND.nextInt(list.size()));
+    }
+
+    private static JSONObject towerStage(int floor) throws Exception {
+        JSONArray stages = towerData().optJSONArray("stages");
+        if (stages == null || stages.length() == 0) return null;
+        int idx = Math.max(0, Math.min(stages.length() - 1, (floor - 1) / 5));
+        return stages.optJSONObject(idx);
+    }
+
+    private static JSONObject towerMap(int mapId) throws Exception {
+        JSONObject maps = towerData().optJSONObject("maps");
+        return maps == null ? null : maps.optJSONObject(String.valueOf(mapId));
+    }
+
+    private static int[] towerCell(JSONObject map, int pos) {
+        if (map == null) return null;
+        JSONArray grid = map.optJSONArray("grid");
+        if (grid == null) return null;
+        for (int i = 0; i < grid.length(); i++) {
+            JSONArray row = grid.optJSONArray(i);
+            if (row != null && row.optInt(0, 0) == pos) {
+                return new int[]{row.optInt(1, 0), row.optInt(2, 0)};
+            }
+        }
+        return null;
+    }
+
+    private static JSONObject ensureTower(JSONObject st) throws Exception {
+        JSONObject tw = st.optJSONObject("tw");
+        if (tw == null) {
+            tw = new JSONObject();
+            tw.put("cur", 1);
+            tw.put("passed", 0);
+            st.put("tw", tw);
+        }
+        if (!tw.has("cur")) tw.put("cur", 1);
+        if (!tw.has("passed")) tw.put("passed", 0);
+        String td = today();
+        if (!td.equals(tw.optString("day", ""))) {
+            tw.put("day", td);
+            tw.put("cleared", new JSONObject());
+            tw.put("reset_used", 0);
+            tw.put("floors", new JSONObject());
+            tw.put("curfl", 0);
+        }
+        if (tw.optJSONObject("cleared") == null) tw.put("cleared", new JSONObject());
+        if (tw.optJSONObject("floors") == null) tw.put("floors", new JSONObject());
+        return tw;
+    }
+
+    private static JSONArray towerFloorList(JSONObject st) throws Exception {
+        JSONObject tw = ensureTower(st);
+        int passed = tw.optInt("passed", 0);
+        int cur = Math.max(1, tw.optInt("cur", 1));
+        JSONObject cleared = tw.optJSONObject("cleared");
+        JSONArray out = new JSONArray();
+        for (int i = 1; i <= 100; i++) {
+            JSONObject o = new JSONObject();
+            o.put("fl", i);
+            o.put("sg", (i + 4) / 5);
+            o.put("st", i <= passed ? 1 : (i == cur ? 0 : -1));
+            o.put("ts", cleared != null && cleared.optInt(String.valueOf(i), 0) > 0 ? 1 : 0);
+            out.put(o);
+        }
+        return out;
+    }
+
+    private static int towerForceId(int floor, int slot) {
+        return 40000 + floor * 10 + slot;
+    }
+
+    private static boolean containsPos(JSONArray arr, int pos) {
+        if (arr == null) return false;
+        for (int i = 0; i < arr.length(); i++) if (arr.optInt(i, -1) == pos) return true;
+        return false;
+    }
+
+    private static int towerBoxReward(JSONObject st, int floor) throws Exception {
+        List<Integer> pool = new ArrayList<Integer>();
+        JSONObject tools = staticData().optJSONObject("tools");
+        for (int slot = 1; slot <= 4; slot++) {
+            List<int[]> list = dropsForForce(towerForceId(floor, slot));
+            if (list == null) continue;
+            for (int i = 0; i < list.size(); i++) {
+                int type = list.get(i)[0];
+                int tid = list.get(i)[1];
+                if (type == 2 || type == 5 || type == 1 || type == 3001 || tid <= 0) continue;
+                if (tools != null && tools.optJSONObject(String.valueOf(tid)) == null) continue;
+                Integer tv = Integer.valueOf(tid);
+                if (!pool.contains(tv)) pool.add(tv);
+            }
+        }
+        if (pool.isEmpty()) return 11001;
+        return pool.get(RND.nextInt(pool.size())).intValue();
+    }
+
+    private static JSONObject findTowerObject(JSONArray objects, int pos) {
+        if (objects == null) return null;
+        for (int i = 0; i < objects.length(); i++) {
+            JSONObject o = objects.optJSONObject(i);
+            if (o != null && o.optInt("pos", -1) == pos) return o;
+        }
+        return null;
+    }
+
+    private static JSONObject newTowerFloorState(JSONObject st, int floor) throws Exception {
+        int mapId = ((floor - 1) % 200) + 1;
+        JSONObject map = towerMap(mapId);
+        if (map == null) return null;
+        int start = map.optInt("start", 1);
+        int end = map.optInt("end", 1);
+        List<Integer> cells = new ArrayList<Integer>();
+        JSONArray grid = map.optJSONArray("grid");
+        if (grid != null) {
+            for (int i = 0; i < grid.length(); i++) {
+                JSONArray row = grid.optJSONArray(i);
+                if (row == null) continue;
+                int p = row.optInt(0, 0);
+                int empty = row.optInt(1, 0);
+                int deck = row.optInt(2, 0);
+                if (empty == 1 && deck == 0 && p != start && p != end) cells.add(Integer.valueOf(p));
+            }
+        }
+        Collections.shuffle(cells, RND);
+        JSONArray objects = new JSONArray();
+        JSONObject boss = new JSONObject();
+        boss.put("mid", mapId);
+        boss.put("fl", floor);
+        boss.put("pos", end);
+        boss.put("obt", 0);
+        boss.put("psd", 0);
+        boss.put("obid", towerForceId(floor, 1));
+        objects.put(boss);
+        int idx = 0;
+        for (int slot = 2; slot <= 4 && idx < cells.size(); slot++) {
+            JSONObject g = new JSONObject();
+            g.put("mid", mapId);
+            g.put("fl", floor);
+            g.put("pos", cells.get(idx++).intValue());
+            g.put("obt", 0);
+            g.put("psd", 0);
+            g.put("obid", towerForceId(floor, slot));
+            objects.put(g);
+        }
+        for (int b = 0; b < 2 && idx < cells.size(); b++) {
+            JSONObject o = new JSONObject();
+            o.put("mid", mapId);
+            o.put("fl", floor);
+            o.put("pos", cells.get(idx++).intValue());
+            o.put("obt", 1);
+            o.put("psd", 0);
+            o.put("obid", towerBoxReward(st, floor));
+            objects.put(o);
+        }
+        JSONObject fs = new JSONObject();
+        fs.put("mid", mapId);
+        fs.put("start", start);
+        fs.put("end", end);
+        fs.put("objects", objects);
+        fs.put("reached", new JSONArray());
+        fs.put("pos", start);
+        return fs;
+    }
+
+    private static JSONObject towerEnsureFloorState(JSONObject tw, JSONObject st, int floor) throws Exception {
+        JSONObject floors = tw.getJSONObject("floors");
+        JSONObject fs = floors.optJSONObject(String.valueOf(floor));
+        if (fs != null) return fs;
+        fs = newTowerFloorState(st, floor);
+        if (fs != null) floors.put(String.valueOf(floor), fs);
+        return fs;
+    }
+
+    private static JSONObject towerCurrentFloor(JSONObject tw, int floor, int mid) throws Exception {
+        if (floor < 1 || floor > 100) return null;
+        if (tw.optInt("curfl", 0) != floor) return null;
+        JSONObject fs = tw.getJSONObject("floors").optJSONObject(String.valueOf(floor));
+        if (fs == null) return null;
+        if (mid > 0 && fs.optInt("mid", 0) != mid) return null;
+        return fs;
+    }
+
+    private static long[] grantDropRow(JSONObject st, int toolType, int toolId, JSONObject u,
+                                       JSONArray hls, JSONArray eqs, JSONArray tls, int lv) throws Exception {
+        long co = 0, exp = 0, gd = 0;
+        if (toolType == 2) {
+            co = 500L + Math.max(1, lv) * 60L;
+            if (u != null) addCopper(u, co);
+        } else if (toolType == 5) {
+            exp = 60L + Math.max(1, lv) * 12L;
+            if (u != null) gainUserExp(u, exp);
+        } else if (toolType == 1) {
+            gd = 1;
+            if (u != null) addGold(u, gd);
+        } else if (toolType == 3001) {
+            if (toolId > 0 && hls != null) hls.put(putHero(st, toolId));
+        } else if (toolId > 0) {
+            addTool(st, toolId, 1);
+            if (tls != null) tls.put(toolDrop(toolId, 1));
+        }
+        return new long[]{co, exp, gd};
+    }
+
+    private static List buildTowerDefenderUnits(int forceId, int floor, boolean isBoss, java.lang.reflect.Constructor unitCtor) throws Exception {
+        JSONObject stage = towerStage(floor);
+        int stageLv = stage == null ? Math.min(200, 20 + floor * 2) : Math.max(1, stage.optInt("level", 20));
+        String bossName = stage == null ? "宝塔守卫" : stage.optString("bossName", "宝塔守卫");
+        int color = Math.min(4, Math.max(0, (floor - 1) / 20));
+        int count = isBoss ? 3 : 2;
+        int[] iron = {943, 973, 981, 989, 997};
+        List def = new ArrayList();
+        for (int i = 0; i < count; i++) {
+            boolean leader = i == 0 && isBoss;
+            int shid;
+            int lv;
+            if (leader) {
+                shid = heroVariant(bossName, color);
+                if (shid <= 0) shid = pickPoolHero(color, forceId * 131 + floor * 17 + i * 37);
+                lv = stageLv;
+            } else {
+                shid = iron[Math.abs(forceId + floor + i * 3) % iron.length];
+                lv = Math.max(1, stageLv - 5);
+            }
+            JSONObject sh = staticHero(shid);
+            String nm = sh == null ? (leader ? bossName : "塔内守卫") : sh.optString("heroName", leader ? bossName : "塔内守卫");
+            int skill = sh == null ? 10000 : sh.optInt("plan", 10000);
+            int star = sh == null ? 1 : Math.max(1, sh.optInt("heroStar", 1));
+            int hc = sh == null ? 0 : sh.optInt("color", 0);
+            double hpMul = leader ? 2.1 : 1.0;
+            double atkMul = leader ? 1.3 : 1.0;
+            int hp = (int) ((900.0 + lv * 78.0 + star * 65.0 + hc * 75.0) * hpMul) + i * 35;
+            int pha = (int) ((42.0 + lv * 3.7 + star * 2.5 + hc * 3.0) * atkMul) + i * 2;
+            def.add(unitCtor.newInstance("d" + (i + 1), shid, nm, lv, Math.max(1, hp), Math.max(1, pha), skill));
+        }
+        return def;
+    }
+
+    private static boolean handleTowerExt(LocalServer.Client c, String act, Object id, JSONObject req, JSONObject st) throws Exception {
+        JSONObject u = st.optJSONObject("uinfo");
+        JSONObject tw = ensureTower(st);
+
+        if (act.equals("Tower.usePower")) {
+            if (u == null) {
+                c.sendRsp(act, 2001, id, new JSONObject());
+                return true;
+            }
+            u.put("fc", Math.max(0, u.optInt("fc", 0) - 10));
+            save();
+            JSONObject dt = new JSONObject();
+            dt.put("fc", u.optInt("fc", 0));
+            c.sendRsp(act, 1000, id, dt);
+            pushUinfo(c, u);
+            return true;
+        }
+
+        if (act.equals("Tower.enter")) {
+            String td = today();
+            boolean fireGranted = false;
+            if (!td.equals(tw.optString("fire_day", ""))) {
+                tw.put("fire_day", td);
+                addTool(st, 12002, 20);
+                fireGranted = true;
+            }
+            if (st.has("twmd")) st.remove("twmd");
+            save();
+            JSONObject dt = new JSONObject();
+            dt.put("fls", towerFloorList(st));
+            c.sendRsp(act, 1000, id, dt);
+            if (fireGranted) {
+                JSONArray fireTls = new JSONArray();
+                fireTls.put(toolDrop(12002, 20));
+                JSONObject fd = new JSONObject();
+                fd.put("tls", fireTls);
+                c.push("Hero.pushTools", fd, 1000);
+                refreshLight(c);
+            }
+            return true;
+        }
+
+        if (act.equals("Tower.enterFloor")) {
+            int floor = req.optInt("fl", tw.optInt("cur", 1));
+            int cur = Math.max(1, tw.optInt("cur", 1));
+            if (floor < 1 || floor > 100) {
+                c.sendRsp(act, 2001, id, new JSONObject());
+                return true;
+            }
+            if (floor > cur) {
+                c.sendRsp(act, 2002, id, new JSONObject());
+                return true;
+            }
+            // 当天已通关的楼层仍允许进入（例如从上层走楼梯下来、回来开剩余宝箱），但怪物/宝箱状态沿用当日进度
+            JSONObject fs = towerEnsureFloorState(tw, st, floor);
+            if (fs == null) {
+                c.sendRsp(act, 2001, id, new JSONObject());
+                return true;
+            }
+            tw.put("curfl", floor);
+            save();
+            JSONObject dt = new JSONObject();
+            dt.put("md", fs.optJSONArray("objects"));
+            c.sendRsp(act, 1000, id, dt);
+            return true;
+        }
+
+        if (act.equals("Tower.useTool")) {
+            int floor = req.optInt("fl", 0);
+            int mid = req.optInt("mid", 0);
+            int pos = req.optInt("pos", 0);
+            JSONObject fs = towerCurrentFloor(tw, floor, mid);
+            if (fs == null || towerCell(towerMap(mid), pos) == null) {
+                c.sendRsp(act, 2001, id, new JSONObject());
+                return true;
+            }
+            JSONArray reached = fs.optJSONArray("reached");
+            if (reached == null) {
+                reached = new JSONArray();
+                fs.put("reached", reached);
+            }
+            if (!containsPos(reached, pos)) {
+                if (findTowerObject(fs.optJSONArray("objects"), pos) != null || toolCount(st, 12002) < 1) {
+                    c.sendRsp(act, 2001, id, new JSONObject());
+                    return true;
+                }
+                addTool(st, 12002, -1);
+                reached.put(pos);
+                fs.put("pos", pos);
+                save();
+            }
+            c.sendRsp(act, 1000, id, new JSONObject());
+            return true;
+        }
+
+        if (act.equals("Tower.openBox")) {
+            int floor = req.optInt("fl", 0);
+            int mid = req.optInt("mid", 0);
+            int pos = req.optInt("pos", 0);
+            JSONObject fs = towerCurrentFloor(tw, floor, mid);
+            if (fs == null) {
+                c.sendRsp(act, 2001, id, new JSONObject());
+                return true;
+            }
+            JSONObject obj = findTowerObject(fs.optJSONArray("objects"), pos);
+            if (obj == null || obj.optInt("obt", -1) != 1 || obj.optInt("psd", 0) == 1) {
+                c.sendRsp(act, 2001, id, new JSONObject());
+                return true;
+            }
+            JSONArray reached = fs.optJSONArray("reached");
+            if (reached == null) {
+                reached = new JSONArray();
+                fs.put("reached", reached);
+            }
+            boolean newly = !containsPos(reached, pos);
+            if (newly && toolCount(st, 12002) < 1) {
+                c.sendRsp(act, 2004, id, new JSONObject());
+                return true;
+            }
+            int tid = obj.optInt("obid", 11001);
+            JSONObject tools = staticData().optJSONObject("tools");
+            if (tid <= 0 || (tools != null && tools.optJSONObject(String.valueOf(tid)) == null)) tid = 11001;
+            obj.put("psd", 1);
+            if (newly) {
+                addTool(st, 12002, -1);
+                reached.put(pos);
+                fs.put("pos", pos);
+            }
+            addTool(st, tid, 1);
+            save();
+            JSONObject dt = new JSONObject();
+            dt.put("tid", tid);
+            c.sendRsp(act, 1000, id, dt);
+            return true;
+        }
+
+        if (act.equals("Tower.fight")) {
+            int floor = req.optInt("fl", 0);
+            int mid = req.optInt("mid", 0);
+            int pos = req.optInt("pos", 0);
+            JSONObject fs = towerCurrentFloor(tw, floor, mid);
+            if (fs == null) {
+                c.sendRsp(act, 2001, id, new JSONObject());
+                return true;
+            }
+            JSONObject obj = findTowerObject(fs.optJSONArray("objects"), pos);
+            if (obj == null || obj.optInt("obt", -1) != 0) {
+                c.sendRsp(act, 2001, id, new JSONObject());
+                return true;
+            }
+            if (obj.optInt("psd", 0) == 1) {
+                c.sendRsp(act, 2004, id, new JSONObject());
+                return true;
+            }
+            int forceId = obj.optInt("obid", 0);
+            if (forceId < 40000 || forceId >= 42000) {
+                c.sendRsp(act, 2001, id, new JSONObject());
+                return true;
+            }
+            boolean isBoss = pos == fs.optInt("end", -1);
+            int clearedToday = tw.getJSONObject("cleared").optInt(String.valueOf(floor), 0);
+            if (isBoss && clearedToday > 0) {
+                c.sendRsp(act, 2004, id, new JSONObject());
+                return true;
+            }
+            JSONArray reached = fs.optJSONArray("reached");
+            if (reached == null) {
+                reached = new JSONArray();
+                fs.put("reached", reached);
+            }
+            boolean newly = !containsPos(reached, pos);
+            if (newly && toolCount(st, 12002) < 1) {
+                c.sendRsp(act, 2004, id, new JSONObject());
+                return true;
+            }
+            java.lang.reflect.Constructor unitCtor = newUnitCtor();
+            List atk = new ArrayList();
+            Map<String, List<Integer>> learned = new HashMap<String, List<Integer>>();
+            for (int i = 1; i <= 6; i++) {
+                long uhid = req.optLong("p" + i, 0);
+                if (uhid <= 0) continue;
+                JSONObject h = findHero(st, uhid);
+                if (h == null) continue;
+                int shid = h.optInt("shid", 1);
+                JSONObject sh = staticHero(shid);
+                String name = sh == null ? "武将" : sh.optString("heroName", "武将");
+                int skill = sh == null ? 10000 : sh.optInt("plan", 10000);
+                String p = "a" + i;
+                atk.add(unitCtor.newInstance(p, shid, name, h.optInt("lv", 1),
+                        Math.max(1, h.optInt("hp", 1000) + soulAttrBonus(st, uhid, 3)),
+                        Math.max(1, h.optInt("pha", 100) + soulAttrBonus(st, uhid, 1)), skill));
+                learned.put(p, learnedSkids(st, uhid));
+            }
+            if (atk.isEmpty()) {
+                c.sendRsp(act, 2103, id, new JSONObject());
+                return true;
+            }
+            List def = buildTowerDefenderUnits(forceId, floor, isBoss, unitCtor);
+            battleLearned = learned;
+            JSONObject sim;
+            try {
+                sim = simulateBattle(atk, def);
+            } finally {
+                battleLearned = null;
+            }
+            int rf = sim.optInt("rf", 3);
+            String rp = sim.optJSONObject("rp") == null ? "{}" : sim.optJSONObject("rp").toString();
+            JSONArray hlsOut = new JSONArray();
+            JSONArray eqsOut = new JSONArray();
+            JSONArray tlsOut = new JSONArray();
+            long co = 0, exp = 0, gd = 0;
+            JSONObject stage = towerStage(floor);
+            String dun = isBoss ? (stage == null ? "宝塔守卫" : stage.optString("bossName", "宝塔守卫")) : "塔内守卫";
+            // 走到新的怪物格无论胜负都消耗 1 个引路幽火并记录已到达（与客户端结算一致）
+            if (newly) {
+                addTool(st, 12002, -1);
+                reached.put(pos);
+            }
+            fs.put("pos", pos);
+            if (rf == 1) {
+                co += 40L * floor + 400L;
+                exp += 15L * floor + 60L;
+                if (u != null) {
+                    addCopper(u, co);
+                    gainUserExp(u, exp);
+                }
+                int[] row = rollDropForForce(forceId);
+                if (row != null) {
+                    long[] extra = grantDropRow(st, row[0], row[1], u, hlsOut, eqsOut, tlsOut,
+                            stage == null ? floor : stage.optInt("level", floor));
+                    co += extra[0];
+                    exp += extra[1];
+                    gd += extra[2];
+                }
+                obj.put("psd", 1);
+                if (isBoss) {
+                    JSONObject cleared = tw.getJSONObject("cleared");
+                    cleared.put(String.valueOf(floor), 1);
+                    if (floor >= tw.optInt("passed", 0)) tw.put("passed", floor);
+                    if (floor >= tw.optInt("cur", 1)) tw.put("cur", Math.min(100, floor + 1));
+                }
+                bumpTaskCounters(st, "tower", 1);
+            }
+            save();
+            JSONObject dr = drop(co, exp, gd, tlsOut);
+            dr.put("hls", hlsOut);
+            dr.put("eqs", eqsOut);
+            JSONObject dt = new JSONObject();
+            dt.put("tp", 3);
+            dt.put("rf", rf);
+            dt.put("rp", rp);
+            dt.put("fid", forceId);
+            dt.put("mfid", 0);
+            dt.put("mefid", 0);
+            dt.put("adf", 0);
+            dt.put("eadf", 0);
+            dt.put("bgid", 2);
+            dt.put("dun", dun);
+            dt.put("pkt", 0);
+            dt.put("cp", 1);
+            dt.put("dr", dr);
+            c.sendRsp(act, 1000, id, dt);
+            if (rf == 1) refreshLight(c);
+            return true;
+        }
+
+        if (act.equals("Tower.reset")) {
+            int vl = u == null ? 0 : u.optInt("vl", 0);
+            JSONObject vlc = staticData().optJSONObject("vipLevels");
+            JSONObject vrow = vlc == null ? null : vlc.optJSONObject(String.valueOf(vl));
+            int limit = vrow == null ? 0 : vrow.optInt("resetTowerTimesLimit", 0);
+            int used = tw.optInt("reset_used", 0);
+            if (used >= limit) {
+                c.sendRsp(act, 2002, id, new JSONObject());
+                return true;
+            }
+            if (u == null || u.optLong("gd", 0) < 200) {
+                c.sendRsp(act, 2001, id, new JSONObject());
+                return true;
+            }
+            addGold(u, -200);
+            tw.put("reset_used", used + 1);
+            tw.put("cur", 1);
+            tw.put("passed", 0);
+            tw.put("cleared", new JSONObject());
+            tw.put("floors", new JSONObject());
+            tw.put("curfl", 0);
+            save();
+            JSONObject dt = new JSONObject();
+            dt.put("fls", towerFloorList(st));
+            c.sendRsp(act, 1000, id, dt);
+            pushUinfo(c, u);
+            return true;
+        }
+        return false;
     }
 
     // ---------------------------------------------------------------- dispatch
@@ -5038,20 +5651,8 @@ public class LocalServerExt {
         }
 
         // ---- tower / chat / email / war misc
-        if (act.equals("Tower.usePower")) {
-            JSONObject u = st.optJSONObject("uinfo");
-            int fc = u.optInt("fc", 0);
-            u.put("fc", Math.max(0, fc - 10));
-            save();
-            JSONObject dt = new JSONObject();
-            dt.put("fc", u.optInt("fc", 0));
-            c.sendRsp(act, 1000, id, dt);
-            pushUinfo(c, u);
-            return true;
-        }
-        if (act.equals("Tower.useTool")) {
-            c.sendRsp(act, 1000, id, new JSONObject());
-            return true;
+        if (act.startsWith("Tower.")) {
+            return handleTowerExt(c, act, id, req, st);
         }
         if (act.equals("Chat.sendMessage")) {
             c.sendRsp(act, 1000, id, new JSONObject());
@@ -5688,7 +6289,7 @@ public class LocalServerExt {
             dt.put("fid", fid);
             dt.put("ts", ts);
             c.sendRsp(act, 1000, id, dt);
-            refresh(c);
+            refreshLight(c);
             return true;
         }
         return false;
@@ -6185,7 +6786,7 @@ public class LocalServerExt {
         dt.put("co", u.optLong("co", 0));
         dt.put("uhids", soldIds);
         c.sendRsp(act, 1000, id, dt);
-        refresh(c);
+        refreshLight(c);
         return true;
     }
 
@@ -6278,7 +6879,7 @@ public class LocalServerExt {
                 taskRewards(taskItem(11003, 3), taskItem(40009, 1), taskSilver(50000))));
         // 每日任务（跨天自动重置）
         arr.put(taskDef(1001, "每日出征", "今日完成 3 次出征战斗", 3, 4, 101, 1, "daily:stage",
-                taskRewards(taskItem(40008, 1), taskSilver(30000))));
+                taskRewards(taskItem(40008, 1), taskItem(12002, 5), taskSilver(30000))));
         arr.put(taskDef(1002, "每日招募", "今日在酒馆招募 1 次", 1, 15, 102, 1, "daily:recruit",
                 taskRewards(taskItem(11001, 10), taskSilver(15000))));
         arr.put(taskDef(1003, "每日培养", "今日进行 1 次武将吞噬升级或品质进阶", 1, 17, 103, 1, "daily:hero_upg",
@@ -6689,7 +7290,7 @@ public class LocalServerExt {
         dt.put("hero", preview);
         dt.put("uhids", outIds);
         c.sendRsp(act, 1000, id, dt);
-        refresh(c);
+        refreshLight(c);
         return true;
     }
 
@@ -6927,7 +7528,7 @@ public class LocalServerExt {
         JSONObject dt = new JSONObject();
         dt.put("hero", hero);
         c.sendRsp(act, 1000, id, dt);
-        refresh(c);
+        refreshLight(c);
         return true;
     }
 
@@ -6993,7 +7594,7 @@ public class LocalServerExt {
         dt.put("uhid", String.valueOf(uhid));
         dt.put("cnt", cnt);
         c.sendRsp(act, 1000, id, dt);
-        refresh(c);
+        refreshLight(c);
         return true;
     }
 
@@ -7072,7 +7673,7 @@ public class LocalServerExt {
             JSONObject dt = new JSONObject(bci.toString());
             dt.put("co", nco);
             c.sendRsp(act, 1000, id, dt);
-            refresh(c);
+            refreshLight(c);
             return true;
         }
         if (act.equals("User.buyVip")) {
@@ -7087,7 +7688,7 @@ public class LocalServerExt {
             dt.put("ep", u.optLong("ve", 0));
             dt.put("lv", u.optInt("vl", 0));
             c.sendRsp(act, 1000, id, dt);
-            refresh(c);
+            refreshLight(c);
             return true;
         }
         return false;
@@ -7157,7 +7758,7 @@ public class LocalServerExt {
             JSONObject dt = new JSONObject();
             dt.put("hskls", heroSkills(st, uhid));
             c.sendRsp(act, 1000, id, dt);
-            refresh(c);
+            refreshLight(c);
             return true;
         }
 
@@ -7241,7 +7842,7 @@ public class LocalServerExt {
             JSONObject dt = new JSONObject();
             dt.put("hskls", heroSkills(st, uhid));
             c.sendRsp(act, 1000, id, dt);
-            refresh(c);
+            refreshLight(c);
             return true;
         }
 
@@ -7267,7 +7868,7 @@ public class LocalServerExt {
             JSONObject dt = new JSONObject();
             dt.put("hskls", heroSkills(st, uhid));
             c.sendRsp(act, 1000, id, dt);
-            refresh(c);
+            refreshLight(c);
             return true;
         }
 
@@ -7308,7 +7909,7 @@ public class LocalServerExt {
             JSONObject dt = new JSONObject();
             dt.put("hskls", heroSkills(st, uhid));
             c.sendRsp(act, 1000, id, dt);
-            refresh(c);
+            refreshLight(c);
             return true;
         }
         return false;
@@ -7632,7 +8233,7 @@ public class LocalServerExt {
         dt.put("hero", hero);
         dt.put("uhids", outIds);
         c.sendRsp(act, 1000, id, dt);
-        refresh(c);
+        refreshLight(c);
         return true;
     }
 
@@ -7707,7 +8308,7 @@ public class LocalServerExt {
             JSONObject dt = new JSONObject();
             dt.put("hero", hero);
             c.sendRsp(act, 1000, id, dt);
-            refresh(c);
+            refreshLight(c);
             return true;
         }
         // Hero.heroTransform (same-hero material)
@@ -7744,7 +8345,7 @@ public class LocalServerExt {
         dt.put("hero", hero);
         dt.put("uhids", outIds);
         c.sendRsp(act, 1000, id, dt);
-        refresh(c);
+        refreshLight(c);
         return true;
     }
 
@@ -8134,6 +8735,27 @@ public class LocalServerExt {
                 out.put(o);
             }
         }
+        // 活动副本部队的次数也要随 fs 下发，否则重登/重建首页后客户端活动列表会显示成 0/上限
+        JSONObject forces = staticData().optJSONObject("forces");
+        if (forces != null) {
+            List<Integer> actIds = new ArrayList<Integer>();
+            Iterator<String> it = forces.keys();
+            while (it.hasNext()) {
+                JSONObject f = forces.optJSONObject(it.next());
+                if (f == null) continue;
+                int sid = f.optInt("sceneId", 0);
+                int fid = f.optInt("forcesId", 0);
+                if (fid > 0 && sid >= 30000 && sid < 40000) actIds.add(Integer.valueOf(fid));
+            }
+            Collections.sort(actIds);
+            for (int i = 0; i < actIds.size(); i++) {
+                int fid = actIds.get(i).intValue();
+                JSONObject o = new JSONObject();
+                o.put("fid", fid);
+                o.put("ts", ft == null ? 0 : ft.optInt(String.valueOf(fid), 0));
+                out.put(o);
+            }
+        }
         return out;
     }
 
@@ -8433,12 +9055,13 @@ public class LocalServerExt {
             {1123, 12000, 1, 1, 10, 2},   // 火急令
             {1124, 12001, 1, 1, 20, 2},   // 突击令
             {1125, 11050, 1, 1, 800, 2},  // 鬼之合约
-            {1126, 11051, 1, 1, 20, 2}    // 转生丹
+            {1126, 11051, 1, 1, 20, 2},   // 转生丹
+            {1127, 12002, 1, 1, 10, 2}    // 引路幽火（探索转生塔）
     };
     private static final int[] VIP_PACK_PRICES = {100, 200, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000};
     private static final int[] MALL_CATALOG_IDS = {
             30004, 30005, 30006, 30007, 30008, 30009, 30012, 40025, 40026, 40027, 40050, 40051,
-            90005, 90006, 11053, 11065, 11066, 11067, 11069, 11070, 11071, 11101, 12000, 12001, 11050, 11051
+            90005, 90006, 11053, 11065, 11066, 11067, 11069, 11070, 11071, 11101, 12000, 12001, 12002, 11050, 11051
     };
 
     private static JSONObject mallGoodJsonExt(int mid, int tid, int tn, int mt, int am, int tag, int rd, int trd, int nvl, int svl) throws Exception {
@@ -8594,7 +9217,7 @@ public class LocalServerExt {
         JSONObject dt = new JSONObject();
         dt.put("dr", drop(0, 0, 0, tlsOut));
         c.sendRsp(act, 1000, id, dt);
-        refresh(c);
+        refreshLight(c);
         return true;
     }
 
@@ -8655,7 +9278,7 @@ public class LocalServerExt {
         dt.put("tid", tid);
         dt.put("dr", dr);
         c.sendRsp(act, 1000, id, dt);
-        refresh(c);
+        refreshLight(c);
         return true;
     }
 
@@ -8750,7 +9373,7 @@ public class LocalServerExt {
             JSONObject dt = new JSONObject();
             dt.put("mid", 4);
             c.sendRsp(act, 1000, id, dt);
-            refresh(c);
+            refreshLight(c);
             return true;
         }
         if (act.equals("Soul.autoRefine")) {
@@ -8797,7 +9420,7 @@ public class LocalServerExt {
             dt.put("sls", out);
             dt.put("mids", mids);
             c.sendRsp(act, 1000, id, dt);
-            refresh(c);
+            refreshLight(c);
             return true;
         }
         if (act.equals("Soul.pickup")) {
@@ -8851,7 +9474,7 @@ public class LocalServerExt {
             dt.put("pls", removed);
             dt.put("sls", moved);
             c.sendRsp(act, 1000, id, dt);
-            refresh(c);
+            refreshLight(c);
             return true;
         }
         if (act.equals("Soul.sell")) {
@@ -8892,7 +9515,7 @@ public class LocalServerExt {
             JSONObject dt = new JSONObject();
             dt.put("exp", se);
             c.sendRsp(act, 1000, id, dt);
-            refresh(c);
+            refreshLight(c);
             return true;
         }
         if (act.equals("Soul.dress")) {
@@ -8945,7 +9568,7 @@ public class LocalServerExt {
             dt.put("pos", pos);
             if (oldUsid > 0) dt.put("uusid", oldUsid);
             c.sendRsp(act, 1000, id, dt);
-            refresh(c);
+            refreshLight(c);
             return true;
         }
         if (act.equals("Soul.unload")) {
@@ -8971,7 +9594,7 @@ public class LocalServerExt {
             dt.put("hl", hl);
             dt.put("usid", usid);
             c.sendRsp(act, 1000, id, dt);
-            refresh(c);
+            refreshLight(c);
             return true;
         }
         if (act.equals("Soul.upgrad")) {
@@ -9029,7 +9652,7 @@ public class LocalServerExt {
             if (hero != null) hl.put(hero);
             dt.put("hl", hl);
             c.sendRsp(act, 1000, id, dt);
-            refresh(c);
+            refreshLight(c);
             return true;
         }
         c.sendRsp(act, 2001, id, new JSONObject());
