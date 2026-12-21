@@ -4,6 +4,7 @@
 require("DataManager")
 require("VirtualServer")
 require("FightPer")
+require("DialogPanel")
 
  local Callback = {}
 
@@ -478,15 +479,38 @@ function Callback.User_reLoginRq(msgObj)
     --隐藏等待提示
     WaitingUIPanel_Hide()
     local rc = msgObj.rc
+    local usedFallback = false
+    if WaitingUIPanel_OnRecoverReply then
+        usedFallback = WaitingUIPanel_OnRecoverReply(rc)
+    end
 	if rc == 2001 then
 		Main_CreateUserName()
     elseif rc == 3000 then
-        NetEventHandler.onErrorMsg("重新登录失败,rc=3000")
+        cclog("User.reLogin failed rc=3000")
+        if WaitingUIPanel_RestoreUI then
+            WaitingUIPanel_RestoreUI("relogin-rc3000")
+        end
+        DialogPanel.ShowMsg("同步进度失败，请点击确定重试", 1, function()
+            if WaitingUIPanel_RequestResync then
+                WaitingUIPanel_RequestResync()
+            end
+        end)
     elseif rc == 1000 then
         --重连成功，刷新用户数据
-        saveAllUserData(msgObj.dt)
-        --刷新当前panel
-        LayerManager.refreshCurrentPanel()
+        local ok, err = pcall(saveAllUserData, msgObj.dt)
+        if not ok then
+            cclog("User.reLogin saveAllUserData error: "..tostring(err))
+        end
+        if usedFallback then
+            --本地兜底已重建过页面，这里只刷新顶部资源栏，避免连续重建页面
+            if Main_freshUserInfo then
+                pcall(Main_freshUserInfo)
+            end
+        elseif WaitingUIPanel_RestoreUI then
+            WaitingUIPanel_RestoreUI("relogin-ok")
+        else
+            LayerManager.refreshCurrentPanel(true)
+        end
 	end
 end
 

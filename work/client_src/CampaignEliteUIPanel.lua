@@ -157,7 +157,7 @@ function CampaignEliteUIPanel:Create(para)
     local mapList = DataManager.getEliteMapList()
     
 	--根据参数，定位到指定地图
-	if para.currentMapIdToShow then
+	if para and para.currentMapIdToShow then
 		currentMapId = para.currentMapIdToShow
 	end
     

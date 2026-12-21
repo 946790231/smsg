@@ -76,7 +76,10 @@ public class LocalServer {
         }
     }
 
+    public static int saveCount = 0;
+
     public static void saveState() {
+        saveCount++;
     }
 
     public static void refresh(Client c) {

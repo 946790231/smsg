@@ -568,9 +568,52 @@ function LayerManager.back(sourcePanelName,targetPanelName,para)
     StarterGuide.enter(mMainScene,mActivePanelName,mActivePanel,mActivePanelControl)
 end
 
+local function createPanelSafely(name, para)
+    if not name or name == "" then
+        return nil, nil, "empty panel name"
+    end
+    if type(para) ~= "table" then
+        para = {from = "HomePanel"}
+    end
+    local okReq, errReq = pcall(require, name)
+    if not okReq then
+        return nil, nil, errReq
+    end
+    local okNew, control = pcall(function()
+        local loader = loadstring("return "..name..":New()")
+        if not loader then error("New() not found: "..name) end
+        return loader()
+    end)
+    if not okNew or not control then
+        return nil, nil, okNew and ("New() returned nil: "..name) or control
+    end
+    local okCreate, panel = pcall(function()
+        return control:Create(para)
+    end)
+    if not okCreate then
+        pcall(function() control:Release() end)
+        return nil, nil, panel
+    end
+    if not panel or not panel.layer then
+        pcall(function() control:Release() end)
+        return nil, nil, "Create() returned nil layer: "..name
+    end
+    return control, panel, nil
+end
+
+local function destroyActivePanel()
+    if mActivePanelControl then
+        pcall(function() mActivePanelControl:Hide() end)
+        pcall(function() mActivePanelControl:Release() end)
+        mActivePanelControl = nil
+        mActivePanel = nil
+    end
+end
+
 --刷新当前页面
-function LayerManager.refreshCurrentPanel()
-    cclog("\n\n\nLayerManager.refreshCurrentPanel()")
+--forceRecover: 超时/重新同步后的强制恢复；战斗页也会离开并回到首页
+function LayerManager.refreshCurrentPanel(forceRecover)
+    cclog("\n\n\nLayerManager.refreshCurrentPanel() force="..tostring(forceRecover))
     
     --更新音乐状态,主要是为了处理ios锁屏导致网络中断，然后重连成功，音乐被恢复的问题
     if isNotPlaySound() then
@@ -579,38 +622,60 @@ function LayerManager.refreshCurrentPanel()
     
     --例外情况
     --1.当前页面是战斗页，不刷新
-    if LayerManager.IsLayerActive("FightPanel") then
-        return
+    if not forceRecover and LayerManager.IsLayerActive("FightPanel") then
+        return false
     end
     -- 2.当前页面是Boss战斗页，不刷新
-    if LayerManager.IsLayerActive("DevilFightPanel") then
-        return
-    end 
+    if not forceRecover and LayerManager.IsLayerActive("DevilFightPanel") then
+        return false
+    end
+    if not mMainScene then
+        cclog("refreshCurrentPanel: main scene not ready")
+        return false
+    end
 
-	if mActivePanelControl then
-        cclog("puger --------------------------"..mActivePanelName)
-		mActivePanelControl:Hide()
-		mActivePanelControl:Release()
-		mActivePanelControl = nil
-		mActivePanel = nil
-	end
-    cclog("puger -------++++++++++++++-----"..mActivePanelName)
-    
-    
-    require(mActivePanelName)
-    mActivePanelControl = loadstring("return "..mActivePanelName..":New()")()
-    if not mActivePanelControl then cclog(mActivePanelName.." New() Failed") return end
-    mActivePanel = mActivePanelControl:Create(mPara)
-    if not mActivePanel.layer then cclog(mActivePanelName.." Create() return a nil layer") return end
-    
+    local targetName = mActivePanelName
+    local targetPara = mPara
+    if forceRecover and (targetName == "FightPanel" or targetName == "DevilFightPanel" or not targetName) then
+        targetName = "HomePanel"
+        targetPara = {from = "HomePanel"}
+    end
+
+    -- 先创建新页面，成功后再释放旧页面，避免创建失败时留下空白界面
+    local newControl, newPanel, err = createPanelSafely(targetName, targetPara)
+    if not newControl and targetName ~= "HomePanel" then
+        cclog("refreshCurrentPanel failed for "..tostring(targetName)..": "..tostring(err)..", fallback HomePanel")
+        targetName = "HomePanel"
+        targetPara = {from = "HomePanel"}
+        newControl, newPanel, err = createPanelSafely(targetName, targetPara)
+    end
+    if not newControl then
+        cclog("refreshCurrentPanel failed: "..tostring(err))
+        -- 保留旧页面，不把界面清空
+        return false
+    end
+
+    destroyActivePanel()
+    mActivePanelControl = newControl
+    mActivePanel = newPanel
+    mActivePanelName = targetName
+    mPara = targetPara
     mActivePanelControl:Show()
-	
-	mMainScene:addChild(mActivePanel.layer)
-    
-    --判断是否要显示新手引导，如有需要，则显示
-    UserGuideManager.showUserGuide(mMainScene,mActivePanelName,mActivePanel,mActivePanelControl,DeepCopy(para))
-    StarterGuide.enter(mMainScene,mActivePanelName,mActivePanel,mActivePanelControl)
+    mMainScene:addChild(mActivePanel.layer)
 
+    --主面板已重建，清除旧的二级详情页标记，避免旧回调误触发
+    if DataManager and DataManager.savePanelName then
+        pcall(DataManager.savePanelName, "")
+    end
+
+    --判断是否要显示新手引导，如有需要，则显示
+    pcall(function()
+        UserGuideManager.showUserGuide(mMainScene,mActivePanelName,mActivePanel,mActivePanelControl,DeepCopy(mPara))
+    end)
+    pcall(function()
+        StarterGuide.enter(mMainScene,mActivePanelName,mActivePanel,mActivePanelControl)
+    end)
+    return true
 end
 
 local function jumpToEdit()

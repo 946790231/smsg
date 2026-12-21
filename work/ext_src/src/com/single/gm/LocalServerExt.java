@@ -2397,8 +2397,8 @@ public class LocalServerExt {
                 changed = true;
             }
             if (fat < n + fai) {
+                // 满体力时只滚动下次恢复时间，不触发每请求整档写盘，避免慢设备上请求超时
                 u.put("fat", n + fai);
-                changed = true;
             }
             return changed;
         }
@@ -2881,7 +2881,9 @@ public class LocalServerExt {
             }
         }
 
-        if (st.optBoolean("created", false) && (st.optInt("vl", 0) < 11 || st.optInt("vip_once", 0) != 1)) {
+        JSONObject vipUser = st.optJSONObject("uinfo");
+        int vipLevelNow = vipUser == null ? 0 : vipUser.optInt("vl", 0);
+        if (st.optBoolean("created", false) && (vipLevelNow < 11 || st.optInt("vip_once", 0) != 1)) {
             applyVipDefault(st);
             changed = true;
         }
@@ -2971,6 +2973,7 @@ public class LocalServerExt {
     public static boolean beforeHandle(LocalServer.Client client, JSONObject msg) {
         if (msg == null) return false;
         try {
+            synchronized (stateLock()) {
             JSONObject st = state();
             if (st == null) return false;
 
@@ -3116,6 +3119,7 @@ public class LocalServerExt {
                         + " hls=" + hcount + "@" + lastShid
                         + " swp=" + (swp == null ? "-" : (swp.optInt("sta", -9) + "/" + swp.optInt("ts", 0))));
             } catch (Throwable ignore) {
+            }
             }
         } catch (Throwable t) {
             Log.e(TAG, "beforeHandle error", t);

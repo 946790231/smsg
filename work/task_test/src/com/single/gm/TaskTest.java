@@ -1007,6 +1007,21 @@ public class TaskTest {
                         && openRedPack.optJSONObject("dt").optJSONObject("dr").optJSONArray("tls").length() > 0,
                 "new year red pack opens into experience/contract/5-star rewards");
 
+        // 30. 超时恢复：User.reLogin 返回完整状态；满体力时普通请求不重复整档写盘
+        u4.put("fc", 999999);
+        before(c4, "System.getTime");
+        int saveBeforeFullPower = LocalServer.saveCount;
+        before(c4, "System.getTime");
+        check(LocalServer.saveCount == saveBeforeFullPower,
+                "full stamina requests do not rewrite the whole save every time");
+        JSONObject reLoginRsp = before(c4, "User.reLogin");
+        JSONObject reLoginDt = reLoginRsp == null ? null : reLoginRsp.optJSONObject("dt");
+        check(reLoginRsp != null && reLoginRsp.optInt("rc", -1) == 1000
+                        && "User.reLoginRq".equals(reLoginRsp.optString("act", ""))
+                        && reLoginDt != null && reLoginDt.optJSONObject("uinfo") != null
+                        && reLoginDt.optJSONArray("hls") != null && reLoginDt.optJSONArray("tls") != null,
+                "User.reLogin returns full state for timeout recovery");
+
         System.out.println("RESULT pass=" + pass + " fail=" + fail);
         if (fail > 0) System.exit(1);
     }
