@@ -387,6 +387,10 @@ public class LocalServerExt {
         int atkDownTurns = 0;
         int suppressEvadeTurns = 0;
         int lastActionKills = 0;
+        // 每回合被动对应的飘字特效 id（战斗报告中每回合展示一次）
+        int fxCleanse = 0, fxRoundAtk = 0, fxRoundDef = 0, fxRoundCrit = 0, fxRoundBlock = 0;
+        int fxMoraleRound = 0, fxRegenSelf = 0, fxRegenAlly = 0, fxRegenAll = 0, fxRegenLowest = 0;
+        int fxRoundAllyAtk = 0, fxRoundAllyDef = 0, fxRoundAllyBlock = 0, fxRoundAllyMorale = 0;
         List<Integer> buffFx = new ArrayList<Integer>();
     }
 
@@ -464,6 +468,23 @@ public class LocalServerExt {
         if ("反击".equals(kw)) return 9014;
         if ("格挡".equals(kw)) return 282;
         if ("士气".equals(kw)) return 382;
+        return fallback;
+    }
+
+    private static int firstFxId(JSONObject meta, String kw, int fallback) {
+        int id = passiveFxId(meta, kw, 0);
+        if (id > 0) return id;
+        if (meta != null) {
+            JSONArray fx = meta.optJSONArray("fx");
+            if (fx != null) {
+                for (int i = 0; i < fx.length(); i++) {
+                    JSONObject e = fx.optJSONObject(i);
+                    if (e == null) continue;
+                    int show = e.optInt("show", 0);
+                    if ((show == 1 || show == 3) && e.optInt("id", 0) > 0) return e.optInt("id", 0);
+                }
+            }
+        }
         return fallback;
     }
 
@@ -743,10 +764,11 @@ public class LocalServerExt {
                         "(?:恢复|回复)(?:自身)?(?:周围友军|周围|全军|友军)?(\\d+(?:\\.\\d+)?)%",
                         "(?:恢复|回复)[^\\d]{0,12}(?:友军|全军)(\\d+(?:\\.\\d+)?)%");
                 if (he > 0) {
-                    if (r.contains("生命值最低") || r.contains("血量最低")) u.regenLowestAllyPct = Math.max(u.regenLowestAllyPct, he);
-                    else if (r.contains("全军")) u.regenAllPct = Math.max(u.regenAllPct, he);
-                    else if (r.contains("周围") || r.contains("友军")) u.regenAllyPct = Math.max(u.regenAllyPct, he);
-                    else u.regenSelfPct = Math.max(u.regenSelfPct, he);
+                    int hfx = firstFxId(meta, "生命", 255);
+                    if (r.contains("生命值最低") || r.contains("血量最低")) { u.regenLowestAllyPct = Math.max(u.regenLowestAllyPct, he); if (u.fxRegenLowest <= 0) u.fxRegenLowest = hfx; }
+                    else if (r.contains("全军")) { u.regenAllPct = Math.max(u.regenAllPct, he); if (u.fxRegenAll <= 0) u.fxRegenAll = hfx; }
+                    else if (r.contains("周围") || r.contains("友军")) { u.regenAllyPct = Math.max(u.regenAllyPct, he); if (u.fxRegenAlly <= 0) u.fxRegenAlly = hfx; }
+                    else { u.regenSelfPct = Math.max(u.regenSelfPct, he); if (u.fxRegenSelf <= 0) u.fxRegenSelf = hfx; }
                 }
             }
             if (isRound && (r.contains("增加") || r.contains("提升") || r.contains("提高"))) {
@@ -754,37 +776,39 @@ public class LocalServerExt {
                     double v = pct(r, "(?:增加|提升|提高)(?:自身及周围友军|自身周围友军|周围友军|自身)?(\\d+(?:\\.\\d+)?)%",
                             "(\\d+(?:\\.\\d+)?)%");
                     if (v > 0) {
-                        if (r.contains("攻击")) { u.roundAllyAtkPct = Math.max(u.roundAllyAtkPct, v); addFx(u, 9404); }
-                        if (r.contains("防御")) { u.roundAllyDefPct = Math.max(u.roundAllyDefPct, v); addFx(u, 9540); }
-                        if (r.contains("格挡")) { u.roundAllyBlockPct = Math.max(u.roundAllyBlockPct, v); addFx(u, 9541); }
+                        if (r.contains("攻击")) { u.roundAllyAtkPct = Math.max(u.roundAllyAtkPct, v); if (u.fxRoundAllyAtk <= 0) u.fxRoundAllyAtk = passiveFxId(meta, "攻击", 9404); addFx(u, 9404); }
+                        if (r.contains("防御")) { u.roundAllyDefPct = Math.max(u.roundAllyDefPct, v); if (u.fxRoundAllyDef <= 0) u.fxRoundAllyDef = passiveFxId(meta, "防御", 9540); addFx(u, 9540); }
+                        if (r.contains("格挡")) { u.roundAllyBlockPct = Math.max(u.roundAllyBlockPct, v); if (u.fxRoundAllyBlock <= 0) u.fxRoundAllyBlock = passiveFxId(meta, "格挡", 9541); addFx(u, 9541); }
                     }
                     double mv = pct(r, "(\\d+)点士气");
-                    if (mv > 0 && r.contains("士气")) { u.roundAllyMorale = Math.max(u.roundAllyMorale, (int) mv); addFx(u, 9405); }
+                    if (mv > 0 && r.contains("士气")) { u.roundAllyMorale = Math.max(u.roundAllyMorale, (int) mv); if (u.fxRoundAllyMorale <= 0) u.fxRoundAllyMorale = passiveFxId(meta, "士气", 9405); addFx(u, 9405); }
                 } else {
                     if (r.contains("攻击")) {
                         double v = pct(r, "攻击力?(?:提升|增加|提高)?\\s*(\\d+(?:\\.\\d+)?)%", "(\\d+(?:\\.\\d+)?)%\\s*攻击力?",
                                 "(?:提升|增加|提高)(?:自身)?(\\d+(?:\\.\\d+)?)%(?:的)?攻击", "增加自身攻击力?(\\d+(?:\\.\\d+)?)%");
                         if (v > 0) {
                             u.roundAtkPct = Math.max(u.roundAtkPct, v);
+                            if (u.fxRoundAtk <= 0) u.fxRoundAtk = passiveFxId(meta, "攻击", 9003);
                             if (r.contains("防御") && (r.contains("与防御") || r.contains("及防御") || r.contains("和防御"))) {
                                 u.roundDefPct = Math.max(u.roundDefPct, v);
+                                if (u.fxRoundDef <= 0) u.fxRoundDef = passiveFxId(meta, "防御", 9006);
                             }
                         }
                     }
                     if (r.contains("防御")) {
                         double v = pct(r, "防御力?(?:提升|增加|提高)?\\s*(\\d+(?:\\.\\d+)?)%", "(\\d+(?:\\.\\d+)?)%\\s*防御力?",
                                 "(?:提升|增加|提高)(?:自身)?(\\d+(?:\\.\\d+)?)%(?:的)?防御");
-                        if (v > 0) u.roundDefPct = Math.max(u.roundDefPct, v);
+                        if (v > 0) { u.roundDefPct = Math.max(u.roundDefPct, v); if (u.fxRoundDef <= 0) u.fxRoundDef = passiveFxId(meta, "防御", 9006); }
                     }
                     if (r.contains("暴击")) {
                         double v = pct(r, "暴击(?:概率|几率)?(?:提升|增加|提高)?\\s*(\\d+(?:\\.\\d+)?)%",
                                 "(\\d+(?:\\.\\d+)?)%\\s*暴击", "增加(\\d+(?:\\.\\d+)?)%暴击");
-                        if (v > 0) u.roundCritPct = Math.max(u.roundCritPct, v);
+                        if (v > 0) { u.roundCritPct = Math.max(u.roundCritPct, v); if (u.fxRoundCrit <= 0) u.fxRoundCrit = passiveFxId(meta, "暴击", 9027); }
                     }
                     if (r.contains("格挡")) {
                         double v = pct(r, "格挡(?:提升|增加|提高)?\\s*(\\d+(?:\\.\\d+)?)%",
                                 "(\\d+(?:\\.\\d+)?)%\\s*格挡", "增加(\\d+(?:\\.\\d+)?)%格挡");
-                        if (v > 0) u.roundBlockPct = Math.max(u.roundBlockPct, v);
+                        if (v > 0) { u.roundBlockPct = Math.max(u.roundBlockPct, v); if (u.fxRoundBlock <= 0) u.fxRoundBlock = passiveFxId(meta, "格挡", 9059); }
                     }
                 }
             }
@@ -801,13 +825,17 @@ public class LocalServerExt {
                 if (v > 0) {
                     if (r.contains("全军") || r.contains("所有友军")) u.moraleRoundAll = Math.max(u.moraleRoundAll, (int) v);
                     else u.moraleRoundSelf = Math.max(u.moraleRoundSelf, (int) v);
+                    if (u.fxMoraleRound <= 0) u.fxMoraleRound = passiveFxId(meta, "士气", 9018);
                 }
             }
             if (r.contains("额外获得") || r.contains("额外恢复")) {
                 double v = pct(r, "(\\d+)点士气", "(\\d+)点");
                 if (v > 0) u.moraleExtra = Math.max(u.moraleExtra, (int) v);
             }
-            if (r.contains("自动清除自身负面")) u.cleanseRound = true;
+            if (r.contains("自动清除自身负面")) {
+                u.cleanseRound = true;
+                if (u.fxCleanse <= 0) u.fxCleanse = firstFxId(meta, "清除", 418);
+            }
 
             // ---- 死亡触发 ----
             if (r.contains("死亡时发动") || r.contains("死亡后")) {
@@ -1016,6 +1044,11 @@ public class LocalServerExt {
         roundBuffs.put(new JSONArray().put(t.pos).put(actual).put(fxId).put(-2).put(t.hp));
     }
 
+    private static void emitOneTimeBuff(JSONArray out, BUnit u, int val, int fx) throws Exception {
+        if (out == null || u == null || fx <= 0) return;
+        out.put(new JSONArray().put(u.pos).put(val).put(fx).put(-1).put(u.hp));
+    }
+
     private static JSONArray applyRoundStartEffects(List<BUnit> atk, List<BUnit> def, int round) throws Exception {
         JSONArray out = new JSONArray();
         applySideRoundEffects(atk, round, out);
@@ -1049,6 +1082,8 @@ public class LocalServerExt {
             BUnit u = allies.get(i);
             if (u.hp <= 0) continue;
             if (u.cleanseRound) {
+                boolean hadDebuff = u.dotTurns > 0 || u.defDownTurns > 0 || u.stunTurns > 0
+                        || u.atkDownTurns > 0 || u.suppressEvadeTurns > 0;
                 u.dotTurns = 0;
                 u.dotPct = 0.0;
                 u.defDownPct = 0.0;
@@ -1057,6 +1092,7 @@ public class LocalServerExt {
                 u.atkDownPct = 0.0;
                 u.atkDownTurns = 0;
                 u.suppressEvadeTurns = 0;
+                if (hadDebuff) emitOneTimeBuff(out, u, 0, u.fxCleanse > 0 ? u.fxCleanse : 418);
             }
             if (u.atkBuffTurns > 0) {
                 u.atkBuffTurns--;
@@ -1132,24 +1168,51 @@ public class LocalServerExt {
                     BUnit a = allies.get(j);
                     if (a.hp > 0) a.morale = Math.min(100, a.morale + u.moraleRoundAll);
                 }
+                emitOneTimeBuff(out, u, u.moraleRoundAll, u.fxMoraleRound > 0 ? u.fxMoraleRound : 382);
             }
-            if (u.moraleRoundSelf > 0) u.morale = Math.min(100, u.morale + u.moraleRoundSelf);
-            if (u.roundAtkPct > 0) u.atkMul *= (1.0 + u.roundAtkPct / 100.0);
-            if (u.roundDefPct > 0) u.dmgTakenMul *= (1.0 - Math.min(60.0, u.roundDefPct) / 100.0);
-            if (u.roundCritPct > 0) u.critChance = Math.min(0.8, u.critChance + u.roundCritPct / 100.0);
-            if (u.roundBlockPct > 0) u.blockChance = Math.min(0.8, u.blockChance + u.roundBlockPct / 100.0);
+            if (u.moraleRoundSelf > 0) {
+                u.morale = Math.min(100, u.morale + u.moraleRoundSelf);
+                emitOneTimeBuff(out, u, u.moraleRoundSelf, u.fxMoraleRound > 0 ? u.fxMoraleRound : 382);
+            }
+            if (u.roundAtkPct > 0) {
+                u.atkMul *= (1.0 + u.roundAtkPct / 100.0);
+                emitOneTimeBuff(out, u, 0, u.fxRoundAtk > 0 ? u.fxRoundAtk : 9003);
+            }
+            if (u.roundDefPct > 0) {
+                u.dmgTakenMul *= (1.0 - Math.min(60.0, u.roundDefPct) / 100.0);
+                emitOneTimeBuff(out, u, 0, u.fxRoundDef > 0 ? u.fxRoundDef : 140);
+            }
+            if (u.roundCritPct > 0) {
+                u.critChance = Math.min(0.8, u.critChance + u.roundCritPct / 100.0);
+                emitOneTimeBuff(out, u, 0, u.fxRoundCrit > 0 ? u.fxRoundCrit : 9044);
+            }
+            if (u.roundBlockPct > 0) {
+                u.blockChance = Math.min(0.8, u.blockChance + u.roundBlockPct / 100.0);
+                emitOneTimeBuff(out, u, 0, u.fxRoundBlock > 0 ? u.fxRoundBlock : 282);
+            }
             if (u.regenSelfPct > 0) {
-                healUnit(u, (int) (u.maxhp * u.regenSelfPct / 100.0), out, 1);
+                int fx = u.fxRegenSelf > 0 ? u.fxRegenSelf : 255;
+                int before = u.hp;
+                healUnit(u, (int) (u.maxhp * u.regenSelfPct / 100.0), out, fx);
+                if (u.hp == before) emitOneTimeBuff(out, u, 0, fx);
             }
             if (u.regenAllyPct > 0 || u.regenAllPct > 0) {
                 double pctV = Math.max(u.regenAllyPct, u.regenAllPct);
+                int fx = (u.regenAllPct >= u.regenAllyPct && u.fxRegenAll > 0) ? u.fxRegenAll
+                        : (u.fxRegenAlly > 0 ? u.fxRegenAlly : 255);
+                boolean healed = false;
                 for (int j = 0; j < allies.size(); j++) {
                     BUnit a = allies.get(j);
-                    if (a.hp > 0) healUnit(a, (int) (a.maxhp * pctV / 100.0), out, 1);
+                    if (a.hp <= 0) continue;
+                    int before = a.hp;
+                    healUnit(a, (int) (a.maxhp * pctV / 100.0), out, fx);
+                    if (a.hp > before) healed = true;
                 }
+                if (!healed) emitOneTimeBuff(out, u, 0, fx);
             }
             // 国色：每回合只恢复生命值最低的友军
             if (u.regenLowestAllyPct > 0) {
+                int fx = u.fxRegenLowest > 0 ? u.fxRegenLowest : 9057;
                 BUnit low = null;
                 double best = 2.0;
                 for (int j = 0; j < allies.size(); j++) {
@@ -1158,10 +1221,18 @@ public class LocalServerExt {
                     double p = a.maxhp <= 0 ? 0.0 : (double) a.hp / (double) a.maxhp;
                     if (low == null || p < best) { low = a; best = p; }
                 }
-                if (low != null) healUnit(low, (int) (low.maxhp * u.regenLowestAllyPct / 100.0), out, 9057);
+                if (low != null) {
+                    int before = low.hp;
+                    healUnit(low, (int) (low.maxhp * u.regenLowestAllyPct / 100.0), out, fx);
+                    if (low.hp == before) emitOneTimeBuff(out, u, 0, fx);
+                }
             }
             // 王佐/固若金汤：每回合为自身及周围友军叠加攻/防/格挡/士气
             if (u.roundAllyAtkPct > 0 || u.roundAllyDefPct > 0 || u.roundAllyBlockPct > 0 || u.roundAllyMorale > 0) {
+                if (u.roundAllyAtkPct > 0) emitOneTimeBuff(out, u, 0, u.fxRoundAllyAtk > 0 ? u.fxRoundAllyAtk : 9404);
+                if (u.roundAllyDefPct > 0) emitOneTimeBuff(out, u, 0, u.fxRoundAllyDef > 0 ? u.fxRoundAllyDef : 9540);
+                if (u.roundAllyBlockPct > 0) emitOneTimeBuff(out, u, 0, u.fxRoundAllyBlock > 0 ? u.fxRoundAllyBlock : 9541);
+                if (u.roundAllyMorale > 0) emitOneTimeBuff(out, u, u.roundAllyMorale, u.fxRoundAllyMorale > 0 ? u.fxRoundAllyMorale : 9405);
                 for (int j = 0; j < allies.size(); j++) {
                     BUnit a = allies.get(j);
                     if (a.hp <= 0) continue;
@@ -2782,13 +2853,38 @@ public class LocalServerExt {
         if (normalizeUhidInArray(st.optJSONArray("hls"))) changed = true;
         if (normalizeUhidInArray(st.optJSONArray("eqs"))) changed = true;
         if (normalizeUhidInArray(st.optJSONArray("hskls"))) changed = true;
+        JSONArray hlsMigr = st.optJSONArray("hls");
+        if (hlsMigr != null) {
+            for (int i = 0; i < hlsMigr.length(); i++) {
+                JSONObject hm = hlsMigr.optJSONObject(i);
+                if (hm == null || hm.optLong("price", 0L) > 0L) continue;
+                int shid = hm.optInt("shid", 0);
+                JSONObject sh = staticHero(shid);
+                int color = sh == null ? 0 : sh.optInt("color", 0);
+                int star = sh == null ? 1 : sh.optInt("heroStar", 1);
+                hm.put("price", baseHeroPrice(shid, color, star));
+                changed = true;
+            }
+        }
 
         JSONArray tis = st.optJSONArray("tis");
-        if (tis == null || tis.length() < 3) {
+        JSONObject tisRow1 = null, tisRow2 = null;
+        if (tis != null) {
+            for (int i = 0; i < tis.length(); i++) {
+                JSONObject o = tis.optJSONObject(i);
+                if (o == null) continue;
+                int tp = o.optInt("tp", -1);
+                if (tp == 1 && tisRow1 == null) tisRow1 = o;
+                else if (tp == 2 && tisRow2 == null) tisRow2 = o;
+            }
+        }
+        // 客户端 _taverndata[1]=广交豪杰(tp=1)、[2]=大摆筵席(tp=2)；多出的 tp=0 会让冷却索引错位导致广交豪杰永远免费
+        if (tis == null || tis.length() != 2 || tisRow1 == null || tisRow2 == null) {
+            if (tisRow1 == null) tisRow1 = tavern(1);
+            if (tisRow2 == null) tisRow2 = tavern(2);
             JSONArray arr = new JSONArray();
-            arr.put(tavern(0));
-            arr.put(tavern(1));
-            arr.put(tavern(2));
+            arr.put(tisRow1);
+            arr.put(tisRow2);
             st.put("tis", arr);
             changed = true;
         }
@@ -3275,7 +3371,6 @@ public class LocalServerExt {
 
     private static JSONArray taverns() throws Exception {
         JSONArray arr = new JSONArray();
-        arr.put(tavern(0));
         arr.put(tavern(1));
         arr.put(tavern(2));
         return arr;
@@ -3504,7 +3599,7 @@ public class LocalServerExt {
         h.put("dk", 80);
         h.put("cri", 60);
         h.put("pry", 40);
-        h.put("price", 0);
+        h.put("price", baseHeroPrice(shid, color, star));
         h.put("ol", 0);
         h.put("stage", 0);
         h.put("bssid", 0);
@@ -3515,6 +3610,14 @@ public class LocalServerExt {
         h.put("sdfid", 0);
         h.put("iw", 0);
         return h;
+    }
+
+    private static long baseHeroPrice(int shid, int color, int star) {
+        if (shid == 873 || shid == 892 || shid == 893 || shid == 1445 || shid == 1446) {
+            return 10000L * (Math.max(0, color) + 1);
+        }
+        if (shid == 880 || shid == 881 || shid == 882 || shid == 883 || shid == 884 || shid == 885) return 2000L;
+        return 500L + Math.max(0, color) * 250L + Math.max(1, star) * 100L;
     }
 
     private static long nextUhid(JSONObject st) {
@@ -3659,6 +3762,7 @@ public class LocalServerExt {
     // ---------------------------------------------------------------- authentic tavern draw
 
     private static JSONObject tavernRow(JSONObject st, int tp) throws Exception {
+        if (tp == 0) return tavern(0); // 市井偶遇（银币抽）不参与免费冷却列表
         JSONArray tis = st.optJSONArray("tis");
         if (tis == null) {
             tis = taverns();
@@ -3811,12 +3915,12 @@ public class LocalServerExt {
             case 40028: gd = 10; break;
             case 40029: gd = 20; break;
             case 40030: gd = 50; break;
-            case 40020: heroShid = 681; for (int i = 0; i < 4; i++) hlsOut.put(putHero(st, 681)); break;
-            case 40007: heroShid = 894; hlsOut.put(putHero(st, 894)); break;
-            case 40010: heroShid = 894; for (int i = 0; i < 4; i++) hlsOut.put(putHero(st, 894)); break;
-            case 30004: case 40004: heroShid = 895; for (int i = 0; i < 4; i++) hlsOut.put(putHero(st, 895)); break;
-            case 30005: case 40005: heroShid = 1447; for (int i = 0; i < 4; i++) hlsOut.put(putHero(st, 1447)); break;
-            case 30012: heroShid = 1448; for (int i = 0; i < 4; i++) hlsOut.put(putHero(st, 1448)); break;
+            case 40020: heroShid = 880; for (int i = 0; i < 4; i++) hlsOut.put(putHero(st, 880)); break; // 白色素材卡包 -> 白老军医x4
+            case 40007: heroShid = 881; hlsOut.put(putHero(st, 881)); break; // 绿色素材卡包 -> 老军医x1
+            case 40010: heroShid = 881; for (int i = 0; i < 4; i++) hlsOut.put(putHero(st, 881)); break; // 绿色素材卡包 -> 老军医x4
+            case 30004: case 40004: heroShid = 882; for (int i = 0; i < 4; i++) hlsOut.put(putHero(st, 882)); break; // 蓝色素材卡包 -> 老军医x4
+            case 30005: case 40005: heroShid = 883; for (int i = 0; i < 4; i++) hlsOut.put(putHero(st, 883)); break; // 紫色素材卡包 -> 老军医x4
+            case 30012: heroShid = 884; for (int i = 0; i < 4; i++) hlsOut.put(putHero(st, 884)); break; // 橙色素材卡包 -> 老军医x4
             case 40008: heroShid = 1447; hlsOut.put(putHero(st, 1447)); break;
             case 40009: heroShid = 1450; hlsOut.put(putHero(st, 1450)); break;
             case 40025: heroShid = 681; for (int i = 0; i < 10; i++) hlsOut.put(putHero(st, 681)); break;
@@ -4240,6 +4344,115 @@ public class LocalServerExt {
         return 11021;
     }
 
+    private static class DefDraft {
+        int shid, lv, hp, atk, skill, career, color;
+        String name;
+        boolean boss;
+    }
+
+    private static boolean isFrontCareer(int career) {
+        return career == 0 || career == 1; // 0 禁卫/近卫, 1 铁骑/战士
+    }
+
+    private static boolean isRolePoolExcluded(int shid, JSONObject h) {
+        if (shid == 681 || shid == 873 || shid == 892 || shid == 893 || shid == 894 || shid == 895) return true;
+        if (shid >= 880 && shid <= 885) return true;
+        if (shid >= 1445 && shid <= 1451) return true;
+        if (shid == 943 || shid == 973 || shid == 981 || shid == 989 || shid == 997) return true;
+        String nm = h == null ? "" : h.optString("heroName", "");
+        return nm.contains("草人") || nm.contains("木头人") || nm.contains("程序猿") || nm.contains("设计狮") || nm.contains("宝塔");
+    }
+
+    private static int pickRoleHero(int wantColor, boolean front, int seed, Set<Integer> exclude) throws Exception {
+        JSONObject heroes = staticData().optJSONObject("heroes");
+        if (heroes == null) return 0;
+        for (int pass = 0; pass < 2; pass++) {
+            List<Integer> best = new ArrayList<Integer>();
+            int bestDiff = 99;
+            Iterator<String> it = heroes.keys();
+            while (it.hasNext()) {
+                JSONObject h = heroes.optJSONObject(it.next());
+                if (h == null) continue;
+                int shid = h.optInt("systemHeroId", 0);
+                if (shid <= 0 || shid >= 9900) continue;
+                if (exclude != null && exclude.contains(Integer.valueOf(shid))) continue;
+                if (isRolePoolExcluded(shid, h)) continue;
+                int career = h.optInt("career", 0);
+                if (isFrontCareer(career) != front) continue;
+                if (pass == 0 && h.optInt("heroStar", 1) < 2) continue;
+                int color = h.optInt("color", 0);
+                if (color > 5) continue;
+                int diff = Math.abs(color - wantColor);
+                if (diff < bestDiff) { bestDiff = diff; best.clear(); }
+                if (diff == bestDiff) best.add(Integer.valueOf(shid));
+            }
+            if (!best.isEmpty()) {
+                Collections.sort(best);
+                return best.get(Math.abs(seed) % best.size()).intValue();
+            }
+        }
+        return 0;
+    }
+
+    private static int lastNonBossIndex(List<DefDraft> list) {
+        for (int i = list.size() - 1; i >= 0; i--) if (!list.get(i).boss) return i;
+        return -1;
+    }
+
+    private static void sortBossFirst(List<DefDraft> list) {
+        for (int i = 1; i < list.size(); i++) {
+            if (list.get(i).boss) {
+                DefDraft b = list.remove(i);
+                list.add(0, b);
+                return;
+            }
+        }
+    }
+
+    private static int nextFreeSlot(boolean[] used, int start) {
+        for (int i = start; i < used.length; i++) if (!used[i]) return i;
+        for (int i = 0; i < start; i++) if (!used[i]) return i;
+        return -1;
+    }
+
+    private static DefDraft makeRoleDraft(int shid, DefDraft old, int fid, int lv, boolean elite,
+                                          boolean bossStage, int chapter, int stageIdx, int idx) throws Exception {
+        JSONObject sh = staticHero(shid);
+        DefDraft d = new DefDraft();
+        d.shid = shid;
+        d.name = sh == null ? "敌军" : sh.optString("heroName", "敌军");
+        d.lv = lv;
+        d.skill = sh == null ? 10000 : sh.optInt("plan", 10000);
+        d.career = sh == null ? 0 : sh.optInt("career", 0);
+        d.color = sh == null ? old.color : sh.optInt("color", old.color);
+        d.boss = false;
+        int star = sh == null ? 1 : Math.max(1, sh.optInt("heroStar", 1));
+        double prog = 0.92 + 0.16 * (stageIdx - 1) / 11.0;
+        double hpGrowth = 1.0 + Math.min(0.45, lv / 300.0);
+        double atkGrowth = 1.0 + Math.min(0.30, lv / 450.0);
+        double baseHp = (1220.0 + 86.0 * lv) * hpGrowth * 1.12;
+        double baseAtk = (54.0 + 4.3 * lv) * atkGrowth * 1.08;
+        double colorHp = 1.0 + d.color * 0.055 + Math.max(0, star - 2) * 0.035;
+        double colorAtk = 1.0 + d.color * 0.045 + Math.max(0, star - 2) * 0.03;
+        double hpM = prog * colorHp * (elite ? 1.32 : 1.0);
+        double atkM = prog * colorAtk * (elite ? 1.18 : 1.0);
+        if (bossStage) { hpM *= 1.12; atkM *= 1.06; }
+        d.hp = Math.max(1, (int) (baseHp * hpM) + idx * (int) (18 + lv * 1.2));
+        d.atk = Math.max(1, (int) (baseAtk * atkM) + idx * (int) (1 + lv * 0.05));
+        return d;
+    }
+
+    private static void placeDraft(List def, java.lang.reflect.Constructor unitCtor, DefDraft d, String slot,
+                                   boolean[] used, String fname) throws Exception {
+        int idx = slot.charAt(1) - '1';
+        if (idx < 0 || idx >= used.length || used[idx]) return;
+        used[idx] = true;
+        Log.i(TAG, "enemy force=" + fname + " lv=" + d.lv + " boss=" + d.boss + " pos=" + slot
+                + " shid=" + d.shid + " name=" + d.name + " color=" + d.color + " career=" + d.career
+                + " hp=" + d.hp + " atk=" + d.atk);
+        def.add(unitCtor.newInstance(slot, d.shid, d.name, d.lv, Math.max(1, d.hp), Math.max(1, d.atk), d.skill));
+    }
+
     private static List buildDefenderUnits(JSONObject force, java.lang.reflect.Constructor unitCtor) throws Exception {
         int fid = force.optInt("forcesId", 0);
         if (fid >= 30000) return buildActivityDefenderUnits(force, unitCtor);
@@ -4255,6 +4468,7 @@ public class LocalServerExt {
         boolean monsterStage = fname.contains("稻草人") || fname.contains("木头人") || fname.contains("程序猿") || fname.contains("设计狮");
 
         List def = new ArrayList();
+        String[] slots = {"d1", "d2", "d3", "d4", "d5", "d6"};
         if (monsterStage) {
             List<Integer> mpool = keywordEnemyPool(fname);
             if (mpool.isEmpty()) mpool.add(Integer.valueOf(661));
@@ -4264,10 +4478,11 @@ public class LocalServerExt {
                 String name = sh == null ? "敌军" : sh.optString("heroName", "敌军");
                 int skill = sh == null ? 10000 : sh.optInt("plan", 10000);
                 double prog = chapter == 1 ? 0.92 + 0.16 * (stageIdx - 1) / 11.0 : 1.0;
-                int hp = (int) ((1220.0 + 86.0 * lv) * prog) + i * (24 + lv * 2);
-                int pha = (int) ((54.0 + 4.3 * lv) * prog) + i * 2;
-                Log.i(TAG, "enemy force=" + fname + " lv=" + lv + " boss=" + bossStage + " pos=d" + (i + 1) + " shid=" + shid + " name=" + name);
-                def.add(unitCtor.newInstance("d" + (i + 1), shid, name, lv, Math.max(1, hp), Math.max(1, pha), skill));
+                int hp = (int) (((1220.0 + 86.0 * lv) * prog) * 1.12) + i * (24 + lv * 2);
+                int pha = (int) (((54.0 + 4.3 * lv) * prog) * 1.08) + i * 2;
+                Log.i(TAG, "enemy force=" + fname + " lv=" + lv + " boss=" + bossStage + " pos=" + slots[i]
+                        + " shid=" + shid + " name=" + name + " hp=" + hp + " atk=" + pha);
+                def.add(unitCtor.newInstance(slots[i], shid, name, lv, Math.max(1, hp), Math.max(1, pha), skill));
             }
             return def;
         }
@@ -4301,9 +4516,12 @@ public class LocalServerExt {
         double prog = 0.92 + 0.16 * (stageIdx - 1) / 11.0;
         double hpGrowth = 1.0 + Math.min(0.45, lv / 300.0);
         double atkGrowth = 1.0 + Math.min(0.30, lv / 450.0);
-        double baseHp = (1220.0 + 86.0 * lv) * hpGrowth;
-        double baseAtk = (54.0 + 4.3 * lv) * atkGrowth;
+        // 1.4.5：关卡敌人整体小幅加强（生命 +12%，攻击 +8%）
+        double baseHp = (1220.0 + 86.0 * lv) * hpGrowth * 1.12;
+        double baseAtk = (54.0 + 4.3 * lv) * atkGrowth * 1.08;
         int bossColor = bossColorFor(chapter, tier);
+        Set<Integer> usedShid = new HashSet<Integer>();
+        List<DefDraft> drafts = new ArrayList<DefDraft>();
         for (int i = 0; i < count; i++) {
             int wantColor;
             if (bossStage && i == 0) {
@@ -4327,30 +4545,80 @@ public class LocalServerExt {
                 shid = pickPoolHero(seedColor, fid * 131 + i * 37 + chapter * 11);
             }
             JSONObject sh = staticHero(shid);
-            String name = sh == null ? "敌军" : sh.optString("heroName", "敌军");
+            String name = sh == null ? (nm == null ? "敌军" : nm) : sh.optString("heroName", "敌军");
             int skill = sh == null ? 10000 : sh.optInt("plan", 10000);
             int color = sh == null ? 0 : sh.optInt("color", 0);
             int star = sh == null ? 1 : Math.max(1, sh.optInt("heroStar", 1));
+            int career = sh == null ? 0 : sh.optInt("career", 0);
+            boolean boss = bossStage && i == 0;
             double colorHp = 1.0 + color * 0.055 + Math.max(0, star - 2) * 0.035;
             double colorAtk = 1.0 + color * 0.045 + Math.max(0, star - 2) * 0.03;
             double hpM = prog * colorHp * (elite ? 1.32 : 1.0);
             double atkM = prog * colorAtk * (elite ? 1.18 : 1.0);
             if (chapter == 1) {
-                hpM = prog * (bossStage && i == 0 ? 1.22 : 1.0);
-                atkM = prog * (bossStage && i == 0 ? 1.10 : 1.0);
-            } else if (bossStage && i == 0) {
+                hpM = prog * (boss ? 1.40 : 1.0);
+                atkM = prog * (boss ? 1.18 : 1.0);
+            } else if (boss) {
                 double bossHpMul = chapter <= 5 ? 1.75 : (chapter <= 20 ? 2.15 : (chapter <= 40 ? 2.45 : 3.00));
                 double bossAtkMul = chapter <= 5 ? 1.22 : (chapter <= 20 ? 1.42 : (chapter <= 40 ? 1.52 : 1.68));
-                hpM *= bossHpMul;
-                atkM *= bossAtkMul;
+                // 关底 BOSS 额外增强：生命 ×1.22、攻击 ×1.12
+                hpM *= bossHpMul * 1.22;
+                atkM *= bossAtkMul * 1.12;
             } else if (bossStage) {
-                hpM *= 1.08;
-                atkM *= 1.04;
+                hpM *= 1.12;
+                atkM *= 1.06;
             }
-            int hp = (int) (baseHp * hpM) + i * (int) (18 + lv * 1.2);
-            int pha = (int) (baseAtk * atkM) + i * (int) (1 + lv * 0.05);
-            Log.i(TAG, "enemy force=" + fname + " lv=" + lv + " boss=" + bossStage + " pos=d" + (i + 1) + " shid=" + shid + " name=" + name + " color=" + color + " hp=" + hp + " atk=" + pha);
-            def.add(unitCtor.newInstance("d" + (i + 1), shid, name, lv, Math.max(1, hp), Math.max(1, pha), skill));
+            DefDraft d = new DefDraft();
+            d.shid = shid; d.name = name; d.lv = lv; d.skill = skill; d.career = career; d.color = color; d.boss = boss;
+            d.hp = Math.max(1, (int) (baseHp * hpM) + i * (int) (18 + lv * 1.2));
+            d.atk = Math.max(1, (int) (baseAtk * atkM) + i * (int) (1 + lv * 0.05));
+            drafts.add(d);
+            usedShid.add(Integer.valueOf(shid));
+        }
+
+        // 合理布阵：前排放近卫/战士（career 0/1），后排放射手/谋士/军医（career 2/3/4）
+        int nBack = count <= 2 ? 0 : (count == 3 ? 1 : count - 3);
+        int nFront = count - nBack;
+        List<DefDraft> front = new ArrayList<DefDraft>();
+        List<DefDraft> back = new ArrayList<DefDraft>();
+        for (int i = 0; i < drafts.size(); i++) {
+            DefDraft d = drafts.get(i);
+            if (isFrontCareer(d.career)) front.add(d); else back.add(d);
+        }
+        while (front.size() > nFront && back.size() < nBack) {
+            int idx = lastNonBossIndex(front);
+            if (idx < 0) break;
+            DefDraft old = front.get(idx);
+            int repl = pickRoleHero(old.color, false, fid * 131 + idx * 37 + chapter * 11, usedShid);
+            if (repl <= 0) break;
+            front.remove(idx);
+            back.add(makeRoleDraft(repl, old, fid, lv, elite, bossStage, chapter, stageIdx, idx));
+            usedShid.add(Integer.valueOf(repl));
+        }
+        while (back.size() > nBack && front.size() < nFront) {
+            int idx = lastNonBossIndex(back);
+            if (idx < 0) break;
+            DefDraft old = back.get(idx);
+            int repl = pickRoleHero(old.color, true, fid * 131 + idx * 41 + chapter * 13, usedShid);
+            if (repl <= 0) break;
+            back.remove(idx);
+            front.add(makeRoleDraft(repl, old, fid, lv, elite, bossStage, chapter, stageIdx, idx));
+            usedShid.add(Integer.valueOf(repl));
+        }
+        sortBossFirst(front);
+        sortBossFirst(back);
+        boolean[] used = new boolean[6];
+        for (int i = 0; i < front.size() && i < 3; i++) placeDraft(def, unitCtor, front.get(i), slots[i], used, fname);
+        for (int i = 0; i < back.size() && i < 3; i++) placeDraft(def, unitCtor, back.get(i), slots[3 + i], used, fname);
+        int overflowFront = Math.max(0, front.size() - 3);
+        for (int i = 0; i < overflowFront; i++) {
+            int slot = nextFreeSlot(used, 3);
+            if (slot >= 0) placeDraft(def, unitCtor, front.get(3 + i), slots[slot], used, fname);
+        }
+        int overflowBack = Math.max(0, back.size() - 3);
+        for (int i = 0; i < overflowBack; i++) {
+            int slot = nextFreeSlot(used, 0);
+            if (slot >= 0) placeDraft(def, unitCtor, back.get(3 + i), slots[slot], used, fname);
         }
         return def;
     }
@@ -4516,8 +4784,8 @@ public class LocalServerExt {
         }
         double hpGrowth = 1.0 + Math.min(0.45, lv / 300.0);
         double atkGrowth = 1.0 + Math.min(0.30, lv / 450.0);
-        double baseHp = (1220.0 + 86.0 * lv) * hpGrowth;
-        double baseAtk = (54.0 + 4.3 * lv) * atkGrowth;
+        double baseHp = (1220.0 + 86.0 * lv) * hpGrowth * 1.12;
+        double baseAtk = (54.0 + 4.3 * lv) * atkGrowth * 1.08;
         List def = new ArrayList();
         for (int i = 0; i < cnt; i++) {
             int seed = fid * 131 + i * 37 + sceneId * 11;
@@ -4533,6 +4801,9 @@ public class LocalServerExt {
             int skill = sh == null ? 10000 : sh.optInt("plan", 10000);
             int color = sh == null ? 0 : sh.optInt("color", 0);
             int star = sh == null ? 1 : Math.max(1, sh.optInt("heroStar", 1));
+            int career = sh == null ? 0 : sh.optInt("career", 0);
+            boolean backRole = career == 2 || career == 3 || career == 4;
+            String pos = backRole ? (i < 3 ? ("d" + (i + 4)) : ("d" + (i - 2))) : ("d" + (i + 1));
             double colorHp = 1.0 + color * 0.055 + Math.max(0, star - 2) * 0.035;
             double colorAtk = 1.0 + color * 0.045 + Math.max(0, star - 2) * 0.03;
             double hpM = colorHp;
@@ -4546,8 +4817,8 @@ public class LocalServerExt {
             }
             int hp = (int) (baseHp * hpM) + i * (int) (18 + lv * 1.2);
             int pha = (int) (baseAtk * atkM) + i * (int) (1 + lv * 0.05);
-            Log.i(TAG, "activity enemy force=" + force.optString("forcesName", "") + " scene=" + sceneId + " tier=" + tier + " lv=" + lv + " pos=d" + (i + 1) + " shid=" + shid + " name=" + name + " color=" + color + " hp=" + hp + " atk=" + pha);
-            def.add(unitCtor.newInstance("d" + (i + 1), shid, name, lv, Math.max(1, hp), Math.max(1, pha), skill));
+            Log.i(TAG, "activity enemy force=" + force.optString("forcesName", "") + " scene=" + sceneId + " tier=" + tier + " lv=" + lv + " pos=" + pos + " shid=" + shid + " name=" + name + " color=" + color + " career=" + career + " hp=" + hp + " atk=" + pha);
+            def.add(unitCtor.newInstance(pos, shid, name, lv, Math.max(1, hp), Math.max(1, pha), skill));
         }
         return def;
     }
@@ -4885,7 +5156,8 @@ public class LocalServerExt {
             // 按活动副本对应 force 的原版潜在掉落表发放奖励（大财主卡/校场教头/老军医材料卡/节日道具等）
             int[] row = rollDropForForce(fid);
             if (row != null) {
-                long[] extra = grantDropRow(st, row[0], row[1], u, hlsOut, eqsOut, tls, lv);
+                int dropCount = 3 + RND.nextInt(3); // 每次活动副本掉落 3~5 张对应奖励卡/道具
+                long[] extra = grantDropRow(st, row[0], row[1], u, hlsOut, eqsOut, tls, lv, dropCount);
                 co += extra[0];
                 exp += extra[1];
                 gd += extra[2];
@@ -5058,12 +5330,29 @@ public class LocalServerExt {
         int cur = Math.max(1, tw.optInt("cur", 1));
         JSONObject cleared = tw.optJSONObject("cleared");
         JSONArray out = new JSONArray();
-        for (int i = 1; i <= 100; i++) {
+        // 客户端转生塔列表每行代表一个 5 层关卡段（1-5、6-10…96-100），共 20 行；返回 100 行会导致每段重复显示 5 次
+        for (int stage = 1; stage <= 20; stage++) {
+            int first = (stage - 1) * 5 + 1;
+            int last = stage * 5;
+            int status, fl;
+            if (passed >= last) {
+                status = 1;
+                fl = first;
+            } else if (cur >= first && cur <= last) {
+                status = 0;
+                fl = cur;
+            } else if (passed >= first) {
+                status = 0;
+                fl = Math.min(last, Math.max(first, passed + 1));
+            } else {
+                status = -1;
+                fl = first;
+            }
             JSONObject o = new JSONObject();
-            o.put("fl", i);
-            o.put("sg", (i + 4) / 5);
-            o.put("st", i <= passed ? 1 : (i == cur ? 0 : -1));
-            o.put("ts", cleared != null && cleared.optInt(String.valueOf(i), 0) > 0 ? 1 : 0);
+            o.put("fl", fl);
+            o.put("sg", stage);
+            o.put("st", status);
+            o.put("ts", cleared != null && cleared.optInt(String.valueOf(last), 0) > 0 ? 1 : 0);
             out.put(o);
         }
         return out;
@@ -5080,22 +5369,13 @@ public class LocalServerExt {
     }
 
     private static int towerBoxReward(JSONObject st, int floor) throws Exception {
-        List<Integer> pool = new ArrayList<Integer>();
+        // 客户端道具表里 40012~40016 的出处为“宝塔箱子”（简陋/普通/精致/传奇/史诗的宝箱），开启后获得技能书
+        int[] boxes = {40012, 40013, 40014, 40015, 40016};
+        int tier = (Math.max(1, floor) - 1) / 20;
+        int tid = boxes[Math.min(boxes.length - 1, Math.max(0, tier))];
         JSONObject tools = staticData().optJSONObject("tools");
-        for (int slot = 1; slot <= 4; slot++) {
-            List<int[]> list = dropsForForce(towerForceId(floor, slot));
-            if (list == null) continue;
-            for (int i = 0; i < list.size(); i++) {
-                int type = list.get(i)[0];
-                int tid = list.get(i)[1];
-                if (type == 2 || type == 5 || type == 1 || type == 3001 || tid <= 0) continue;
-                if (tools != null && tools.optJSONObject(String.valueOf(tid)) == null) continue;
-                Integer tv = Integer.valueOf(tid);
-                if (!pool.contains(tv)) pool.add(tv);
-            }
-        }
-        if (pool.isEmpty()) return 11001;
-        return pool.get(RND.nextInt(pool.size())).intValue();
+        if (tools != null && tools.optJSONObject(String.valueOf(tid)) == null) tid = 40012;
+        return tid;
     }
 
     private static JSONObject findTowerObject(JSONArray objects, int pos) {
@@ -5186,21 +5466,29 @@ public class LocalServerExt {
 
     private static long[] grantDropRow(JSONObject st, int toolType, int toolId, JSONObject u,
                                        JSONArray hls, JSONArray eqs, JSONArray tls, int lv) throws Exception {
+        return grantDropRow(st, toolType, toolId, u, hls, eqs, tls, lv, 1);
+    }
+
+    private static long[] grantDropRow(JSONObject st, int toolType, int toolId, JSONObject u,
+                                       JSONArray hls, JSONArray eqs, JSONArray tls, int lv, int count) throws Exception {
+        int n = Math.max(1, count);
         long co = 0, exp = 0, gd = 0;
         if (toolType == 2) {
-            co = 500L + Math.max(1, lv) * 60L;
+            co = (500L + Math.max(1, lv) * 60L) * n;
             if (u != null) addCopper(u, co);
         } else if (toolType == 5) {
-            exp = 60L + Math.max(1, lv) * 12L;
+            exp = (60L + Math.max(1, lv) * 12L) * n;
             if (u != null) gainUserExp(u, exp);
         } else if (toolType == 1) {
-            gd = 1;
+            gd = n;
             if (u != null) addGold(u, gd);
         } else if (toolType == 3001) {
-            if (toolId > 0 && hls != null) hls.put(putHero(st, toolId));
+            if (toolId > 0 && hls != null) {
+                for (int i = 0; i < n; i++) hls.put(putHero(st, toolId));
+            }
         } else if (toolId > 0) {
-            addTool(st, toolId, 1);
-            if (tls != null) tls.put(toolDrop(toolId, 1));
+            addTool(st, toolId, n);
+            if (tls != null) tls.put(toolDrop(toolId, n));
         }
         return new long[]{co, exp, gd};
     }
@@ -5260,9 +5548,14 @@ public class LocalServerExt {
         if (act.equals("Tower.enter")) {
             String td = today();
             boolean fireGranted = false;
-            if (!td.equals(tw.optString("fire_day", ""))) {
+            int fireAmount = 0;
+            JSONObject tu = st.optJSONObject("uinfo");
+            int towerLv = tu == null ? 1 : tu.optInt("lv", 1);
+            // 30 级开放转生塔，每日首次进入可领取 300 个引路幽火
+            if (towerLv >= 30 && !td.equals(tw.optString("fire_day", ""))) {
                 tw.put("fire_day", td);
-                addTool(st, 12002, 20);
+                fireAmount = 300;
+                addTool(st, 12002, fireAmount);
                 fireGranted = true;
             }
             if (st.has("twmd")) st.remove("twmd");
@@ -5272,7 +5565,7 @@ public class LocalServerExt {
             c.sendRsp(act, 1000, id, dt);
             if (fireGranted) {
                 JSONArray fireTls = new JSONArray();
-                fireTls.put(toolDrop(12002, 20));
+                fireTls.put(toolDrop(12002, fireAmount));
                 JSONObject fd = new JSONObject();
                 fd.put("tls", fireTls);
                 c.push("Hero.pushTools", fd, 1000);
@@ -5372,6 +5665,11 @@ public class LocalServerExt {
             JSONObject dt = new JSONObject();
             dt.put("tid", tid);
             c.sendRsp(act, 1000, id, dt);
+            JSONArray boxTools = new JSONArray();
+            boxTools.put(toolDrop(tid, toolCount(st, tid)));
+            JSONObject boxPush = new JSONObject();
+            boxPush.put("tls", boxTools);
+            c.push("Hero.pushTools", boxPush, 1000);
             return true;
         }
 
@@ -6762,7 +7060,9 @@ public class LocalServerExt {
             if (h == null) continue;
             long uhid = h.optLong("uhid", 0);
             if (heroSoldContains(uhids, uhid)) {
-                co += 1000 + h.optInt("lv", 1) * 100;
+                long price = h.optLong("price", 0L);
+                if (price <= 0L) price = 1000L + h.optInt("lv", 1) * 100L;
+                co += price;
                 soldIds.put(String.valueOf(uhid));
             } else {
                 kept.put(h);

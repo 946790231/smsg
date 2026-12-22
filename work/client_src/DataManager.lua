@@ -59,6 +59,13 @@ local _vip_gift = {}
 local _giftbaglist = nil
 
 local MAX_RANK = 3000
+
+-- 大财主(873/892/893/1445/1446)、校场教头(681/894/895/1447/1448/1450) 为功能卡，不参与常规升星/进阶/吞噬列表
+local function isSpecialCardHero(h)
+    local sid = tonumber(h and h.systemHeroId) or 0
+    return sid == 681 or sid == 873 or sid == 892 or sid == 893 or sid == 894 or sid == 895
+        or sid == 1445 or sid == 1446 or sid == 1447 or sid == 1448 or sid == 1450
+end
 local _online_award_info = {}   --在线奖励信息 
 --正在播放的背景音乐，eg：_bg_music_played_map["fight_bg"] = true ,表示正在播放该音乐，false为停止
 local _bg_music_played_map = {} 
@@ -1469,8 +1476,7 @@ end
 function DataManager.getUpgradeHeros(uhid)
 	local tmpFightHeros = {}
 	for i=1,#_heros do
-		if _heros[i].uhid ~= "873" and _heros[i].uhid ~= "892" and _heros[i].uhid ~= "893" and _heros[i].uhid ~= "681"
-				and _heros[i].uhid ~= "894" and _heros[i].uhid ~= "895"  and  _heros[i].color < 5 then--排除特殊武将
+		if not isSpecialCardHero(_heros[i]) and _heros[i].color < 5 then--排除特殊武将
 				if _heros[i].canUpgrade then
                     if not uhid then
 					   table.insert(tmpFightHeros,_heros[i])
@@ -1761,8 +1767,7 @@ function DataManager.getUpgradeHeros()
   local _heros = DataManager.getFightHeros() --获取上阵武将
   local tmpFightHeros = {}
   for i=1,#_heros do
-    if _heros[i].userHeroId ~= "873" and _heros[i].userHeroId ~= "892" and _heros[i].userHeroId ~= "893" and _heros[i].userHeroId ~= "681"
-        and _heros[i].userHeroId ~= "894" and _heros[i].userHeroId ~= "895"  and  _heros[i].color < 5 and _heros[i].level ==_heros[i].maxLevel then--排除特殊武将
+    if not isSpecialCardHero(_heros[i]) and _heros[i].color < 5 and _heros[i].level == _heros[i].maxLevel then--排除特殊武将
         if _heros[i].canUpgrade  then
           table.insert(tmpFightHeros,_heros[i])
         end
@@ -1884,8 +1889,7 @@ end
 function DataManager.getMergeHeros(updateUserHeroId,heroColor)
 	local tmpFightHeros = {}
 	for i=1,#_heros do
-		if _heros[i].uhid ~= "873" and _heros[i].uhid ~= "892" and _heros[i].uhid ~= "893" and _heros[i].uhid ~= "681"
-					and _heros[i].uhid ~= "894" and _heros[i].uhid ~= "895" then
+		if not isSpecialCardHero(_heros[i]) then
 			if _heros[i].pos == 0                       --未上阵
 				and _heros[i].heroStar >=2              --二星
 				and _heros[i].color == heroColor        --同品质
@@ -1993,8 +1997,7 @@ end
 function DataManager.getHeroListByExclude()
 	local hero_list = {}
 		for i=1,#_heros do
-			if _heros[i].uhid ~= "873" and _heros[i].uhid ~= "892" and _heros[i].uhid ~= "893" and _heros[i].uhid ~= "681"
-				and _heros[i].uhid ~= "894" and _heros[i].uhid ~= "895" then
+			if not isSpecialCardHero(_heros[i]) then
 				table.insert(hero_list,_heros[i])
 			end
 		end
@@ -2243,6 +2246,7 @@ end
 
 --保存酒馆数据
 function DataManager.saveTavernData(tis)
+	_taverndata = {}
 	for i=1,#tis do
 		local t = tis[i]
 		local tavern = {}

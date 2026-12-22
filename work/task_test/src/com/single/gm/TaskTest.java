@@ -102,6 +102,17 @@ public class TaskTest {
         return 0;
     }
 
+    static void addTestTool(JSONArray tls, int tid, int cnt) throws Exception {
+        JSONObject row = find(tls, tid);
+        if (row == null) {
+            row = new JSONObject();
+            row.put("tid", tid);
+            row.put("cnt", 0);
+            tls.put(row);
+        }
+        row.put("cnt", row.optInt("cnt", 0) + cnt);
+    }
+
     static JSONObject loadStatic() throws Exception {
         File f = new File("work/apktool_test/assets/gm_static.json");
         FileInputStream in = new FileInputStream(f);
@@ -1068,13 +1079,27 @@ public class TaskTest {
         JSONObject r301 = battleRsp(c5, 3101, "30101", hls5);
         JSONObject dt301 = r301 == null ? null : r301.optJSONObject("dt");
         JSONObject dr301 = dt301 == null ? null : dt301.optJSONObject("dr");
-        JSONObject h301 = dr301 == null || dr301.optJSONArray("hls") == null
-                ? null : dr301.optJSONArray("hls").optJSONObject(0);
+        JSONArray hls301 = dr301 == null ? null : dr301.optJSONArray("hls");
+        JSONObject h301 = hls301 == null ? null : hls301.optJSONObject(0);
         check(r301 != null && r301.optInt("rc", -1) == 1000 && dt301 != null && dt301.optInt("rf", 0) == 1,
                 "activity 30101 battle wins");
-        check(h301 != null && h301.optInt("shid", 0) == 873,
-                "activity 30101 rewards hero 873 per forcesDropTool");
-        check(hls5.length() == hls5Before + 1, "activity hero reward persisted to server hero list");
+        boolean h301All873 = hls301 != null && hls301.length() >= 3 && hls301.length() <= 5;
+        if (h301All873) {
+            for (int i = 0; i < hls301.length(); i++) {
+                if (hls301.optJSONObject(i).optInt("shid", 0) != 873) h301All873 = false;
+            }
+        }
+        check(h301All873 && hls5.length() == hls5Before + hls301.length(),
+                "activity 30101 drops 3-5 hero 873 cards and persists them");
+        check(h301 != null && h301.optInt("shid", 0) == 873 && h301.optLong("price", 0L) == 10000L,
+                "activity 大财主 card 873 carries 10000 silver sell price");
+        long coSellBefore = u5.optLong("co", 0);
+        JSONArray sellIds301 = new JSONArray();
+        sellIds301.put(h301.optString("uhid", ""));
+        JSONObject sell301 = send(c5, "Hero.sell", req("uhids", sellIds301));
+        check(sell301 != null && sell301.optInt("rc", -1) == 1000 && u5.optLong("co", 0) == coSellBefore + 10000L
+                        && sell301.optJSONObject("dt").optLong("co", 0) == u5.optLong("co", 0),
+                "selling 大财主 card grants its displayed 10000 silver price");
         boolean taskDelta = false, fullPush = false;
         for (int i = 0; i < c5.payloads.size(); i++) {
             JSONObject p = c5.payloads.get(i);
@@ -1088,27 +1113,34 @@ public class TaskTest {
 
         JSONObject r302 = battleRsp(c5, 3102, "30201", hls5);
         JSONObject dr302 = r302 == null || r302.optJSONObject("dt") == null ? null : r302.optJSONObject("dt").optJSONObject("dr");
-        JSONObject h302 = dr302 == null || dr302.optJSONArray("hls") == null ? null : dr302.optJSONArray("hls").optJSONObject(0);
+        JSONArray hls302 = dr302 == null ? null : dr302.optJSONArray("hls");
+        JSONObject h302 = hls302 == null ? null : hls302.optJSONObject(0);
+        boolean h302Ok = hls302 != null && hls302.length() >= 3 && hls302.length() <= 5;
+        if (h302Ok) for (int i = 0; i < hls302.length(); i++) if (hls302.optJSONObject(i).optInt("shid", 0) != 681) h302Ok = false;
         check(r302 != null && r302.optInt("rc", -1) == 1000 && r302.optJSONObject("dt").optInt("rf", 0) == 1
-                        && h302 != null && h302.optInt("shid", 0) == 681,
-                "activity 30201 rewards hero 681 per forcesDropTool");
+                        && h302 != null && h302.optInt("shid", 0) == 681 && h302Ok,
+                "activity 30201 drops 3-5 校场教头 hero 681 cards");
 
         JSONObject r303 = battleRsp(c5, 3103, "30301", hls5);
         JSONObject dr303 = r303 == null || r303.optJSONObject("dt") == null ? null : r303.optJSONObject("dt").optJSONObject("dr");
-        JSONObject h303 = dr303 == null || dr303.optJSONArray("hls") == null ? null : dr303.optJSONArray("hls").optJSONObject(0);
+        JSONArray hls303 = dr303 == null ? null : dr303.optJSONArray("hls");
+        JSONObject h303 = hls303 == null ? null : hls303.optJSONObject(0);
+        boolean h303Ok = hls303 != null && hls303.length() >= 3 && hls303.length() <= 5;
+        if (h303Ok) for (int i = 0; i < hls303.length(); i++) if (hls303.optJSONObject(i).optInt("shid", 0) != 881) h303Ok = false;
         check(r303 != null && r303.optInt("rc", -1) == 1000 && r303.optJSONObject("dt").optInt("rf", 0) == 1
-                        && h303 != null && h303.optInt("shid", 0) == 881,
-                "activity 30301 rewards hero 881 per forcesDropTool");
+                        && h303 != null && h303.optInt("shid", 0) == 881 && h303Ok,
+                "activity 30301 drops 3-5 老军医 hero 881 cards");
 
         JSONObject rBH = battleRsp(c5, 3104, "310051", hls5);
         JSONObject drBH = rBH == null || rBH.optJSONObject("dt") == null ? null : rBH.optJSONObject("dt").optJSONObject("dr");
         JSONArray tlsBH = drBH == null ? null : drBH.optJSONArray("tls");
         int bhTid = tlsBH != null && tlsBH.length() == 1 ? tlsBH.optJSONObject(0).optInt("tid", 0) : 0;
+        int bhCnt = tlsBH != null && tlsBH.length() == 1 ? tlsBH.optJSONObject(0).optInt("cnt", 0) : 0;
         boolean bhTidOk = bhTid == 40022 || bhTid == 40023 || bhTid == 40024 || bhTid == 40028
                 || bhTid == 20000 || bhTid == 30002;
         check(rBH != null && rBH.optInt("rc", -1) == 1000 && rBH.optJSONObject("dt").optInt("rf", 0) == 1
-                        && bhTidOk && drBH.optJSONArray("hls").length() == 0,
-                "activity 310051 rewards one configured festival item (got " + bhTid + ")");
+                        && bhTidOk && bhCnt >= 3 && bhCnt <= 5 && drBH.optJSONArray("hls").length() == 0,
+                "activity 310051 rewards 3-5 configured festival items (got " + bhTid + " x" + bhCnt + ")");
 
         java.lang.reflect.Method mGrantDrop = LocalServerExt.class.getDeclaredMethod("grantDropRow",
                 JSONObject.class, int.class, int.class, org.json.JSONObject.class,
@@ -1150,6 +1182,7 @@ public class TaskTest {
         LocalServerExt.beforeHandle(c6, create6);
         JSONObject st6 = LocalServer.state;
         JSONObject u6 = st6.getJSONObject("uinfo");
+        u6.put("lv", 30);
         JSONArray hls6 = st6.getJSONArray("hls");
         JSONObject strong6 = hls6.getJSONObject(0);
         strong6.put("lv", 160);
@@ -1177,11 +1210,13 @@ public class TaskTest {
         JSONObject tEnter = send(c6, "Tower.enter", req());
         JSONObject tEnterDt = tEnter == null ? null : tEnter.optJSONObject("dt");
         JSONArray tFls = tEnterDt == null ? null : tEnterDt.optJSONArray("fls");
-        check(tEnter != null && tEnter.optInt("rc", -1) == 1000 && tFls != null && tFls.length() == 100
-                        && tFls.optJSONObject(0).optInt("fl", 0) == 1 && tFls.optJSONObject(0).optInt("st", -1) == 0
-                        && tFls.optJSONObject(1).optInt("st", 0) == -1,
-                "Tower.enter returns 100 floor list with floor 1 current");
-        check(toolCount(st6, 12002) == 21, "first tower entry of day grants 20 引路幽火 (1+20)");
+        check(tEnter != null && tEnter.optInt("rc", -1) == 1000 && tFls != null && tFls.length() == 20
+                        && tFls.optJSONObject(0).optInt("fl", 0) == 1 && tFls.optJSONObject(0).optInt("sg", 0) == 1
+                        && tFls.optJSONObject(0).optInt("st", -1) == 0
+                        && tFls.optJSONObject(1).optInt("st", 0) == -1
+                        && tFls.optJSONObject(19).optInt("sg", 0) == 20,
+                "Tower.enter returns 20 stage rows (no 5x duplicates) with stage 1 current");
+        check(toolCount(st6, 12002) == 301, "level 30 first tower entry of day grants 300 引路幽火 (1+300)");
         boolean firePush = false, enterFullPush = false;
         for (int i = 0; i < c6.payloads.size(); i++) {
             JSONObject p = c6.payloads.get(i);
@@ -1193,7 +1228,7 @@ public class TaskTest {
         }
         check(firePush && !enterFullPush, "tower entry pushes fire delta without full state");
         JSONObject tEnter2 = send(c6, "Tower.enter", req());
-        check(tEnter2 != null && tEnter2.optInt("rc", -1) == 1000 && toolCount(st6, 12002) == 21,
+        check(tEnter2 != null && tEnter2.optInt("rc", -1) == 1000 && toolCount(st6, 12002) == 301,
                 "repeated Tower.enter same day does not grant fire again");
         check(send(c6, "Tower.enterFloor", req("fl", 2)).optInt("rc", -1) == 2002, "locked floor 2 rejected with 2002");
 
@@ -1244,15 +1279,23 @@ public class TaskTest {
                 "revisiting same cell does not consume fire again");
 
         int boxPos = boxObj.optInt("pos", 0), boxTid = boxObj.optInt("obid", 0);
+        check(boxTid >= 40012 && boxTid <= 40016, "tower floor 1 chest uses 宝塔箱子 40012 (got " + boxTid + ")");
         int boxTidBefore = toolCount(st6, boxTid);
         int fireBeforeBox = toolCount(st6, 12002);
         JSONObject open1 = send(c6, "Tower.openBox", req("fl", 1, "mid", 1, "pos", boxPos, "tid", boxTid));
         check(open1 != null && open1.optInt("rc", -1) == 1000 && open1.optJSONObject("dt").optInt("tid", 0) == boxTid
                         && toolCount(st6, boxTid) == boxTidBefore + 1 && toolCount(st6, 12002) == fireBeforeBox - 1,
-                "Tower.openBox grants configured tool and consumes fire");
+                "Tower.openBox places 宝塔箱子 into bag and consumes fire");
         JSONObject open2 = send(c6, "Tower.openBox", req("fl", 1, "mid", 1, "pos", boxPos, "tid", boxTid));
         check(open2 != null && open2.optInt("rc", -1) == 2001 && toolCount(st6, boxTid) == boxTidBefore + 1,
                 "reopening same box rejected with 2001");
+        JSONObject unpackBox = send(c6, "Tool.openGiftBox", req("tid", boxTid));
+        JSONArray unpackTls = unpackBox == null || unpackBox.optJSONObject("dt") == null
+                ? null : unpackBox.optJSONObject("dt").optJSONObject("dr").optJSONArray("tls");
+        int bookTid = unpackTls != null && unpackTls.length() > 0 ? unpackTls.optJSONObject(0).optInt("tid", 0) : 0;
+        check(unpackBox != null && unpackBox.optInt("rc", -1) == 1000 && toolCount(st6, boxTid) == boxTidBefore
+                        && bookTid >= 60001 && bookTid <= 60057,
+                "宝塔箱子 opens from bag into a skill book (got " + bookTid + ")");
 
         JSONObject fireRow6 = find(st6.optJSONArray("tls"), 12002);
         if (fireRow6 != null) fireRow6.put("cnt", 0);
@@ -1306,10 +1349,24 @@ public class TaskTest {
 
         JSONObject tEnter3 = send(c6, "Tower.enter", req());
         JSONArray tFls3 = tEnter3 == null || tEnter3.optJSONObject("dt") == null ? null : tEnter3.optJSONObject("dt").optJSONArray("fls");
-        check(tFls3 != null && tFls3.optJSONObject(0).optInt("st", -1) == 1 && tFls3.optJSONObject(0).optInt("ts", -1) == 1
-                        && tFls3.optJSONObject(1).optInt("st", -1) == 0 && tFls3.optJSONObject(1).optInt("ts", -1) == 0
+        check(tFls3 != null && tFls3.length() == 20
+                        && tFls3.optJSONObject(0).optInt("st", -1) == 0 && tFls3.optJSONObject(0).optInt("fl", 0) == 2
+                        && tFls3.optJSONObject(1).optInt("st", 0) == -1
                         && toolCount(st6, 12002) == fireBeforeBoss - 1,
-                "floor list marks floor 1 cleared today (st=1 ts=1) and floor 2 current");
+                "stage list keeps stage 1 in progress pointing at current floor 2");
+        tw6 = st6.optJSONObject("tw");
+        tw6.put("passed", 5);
+        tw6.put("cur", 6);
+        tw6.optJSONObject("cleared").put("5", 1);
+        JSONObject tEnterStage = send(c6, "Tower.enter", req());
+        JSONArray tFlsStage = tEnterStage == null || tEnterStage.optJSONObject("dt") == null ? null : tEnterStage.optJSONObject("dt").optJSONArray("fls");
+        check(tFlsStage != null && tFlsStage.length() == 20
+                        && tFlsStage.optJSONObject(0).optInt("st", -1) == 1 && tFlsStage.optJSONObject(0).optInt("fl", 0) == 1
+                        && tFlsStage.optJSONObject(0).optInt("ts", -1) == 1
+                        && tFlsStage.optJSONObject(1).optInt("st", -1) == 0 && tFlsStage.optJSONObject(1).optInt("fl", 0) == 6
+                        && tFlsStage.optJSONObject(1).optInt("ts", -1) == 0
+                        && toolCount(st6, 12002) == fireBeforeBoss - 1,
+                "completed stage 1 shows once as passed/ts=1; stage 2 current starts at floor 6");
 
         JSONObject reenter1 = send(c6, "Tower.enterFloor", req("fl", 1));
         JSONArray md1b = reenter1 == null || reenter1.optJSONObject("dt") == null ? null : reenter1.optJSONObject("dt").optJSONArray("md");
@@ -1367,7 +1424,7 @@ public class TaskTest {
                 if (o != null && o.optInt("pos", -1) == guard2Obj.optInt("pos", 0)) guard2Psd = o.optInt("psd", 0);
             }
         }
-        check(guard2Psd == 0 && tw6b.optInt("passed", 0) == 1 && tw6b.optInt("cur", 0) == 2,
+        check(guard2Psd == 0 && tw6b.optInt("passed", 0) == 5 && tw6b.optInt("cur", 0) == 6,
                 "lost fight leaves guard unpassed and tower progress unchanged");
 
         tw6b.put("day", "2000-01-01");
@@ -1375,12 +1432,14 @@ public class TaskTest {
         int fireBeforeDay = toolCount(st6, 12002);
         JSONObject tEnterDay = send(c6, "Tower.enter", req());
         JSONArray tFlsDay = tEnterDay == null || tEnterDay.optJSONObject("dt") == null ? null : tEnterDay.optJSONObject("dt").optJSONArray("fls");
-        check(toolCount(st6, 12002) == fireBeforeDay + 20, "daily reset grants 20 fire again");
-        check(tw6b.optInt("passed", 0) == 1 && tw6b.optInt("cur", 0) == 2
+        check(toolCount(st6, 12002) == fireBeforeDay + 300, "daily reset grants 300 fire again at level 30");
+        check(tw6b.optInt("passed", 0) == 5 && tw6b.optInt("cur", 0) == 6
                         && tw6b.optJSONObject("cleared").length() == 0 && tw6b.optJSONObject("floors").length() == 0,
                 "daily reset clears cleared/floors but keeps passed/cur");
-        check(tFlsDay != null && tFlsDay.optJSONObject(0).optInt("st", -1) == 1 && tFlsDay.optJSONObject(0).optInt("ts", -1) == 0,
-                "passed floor is replayable on a new day (ts=0)");
+        check(tFlsDay != null && tFlsDay.length() == 20
+                        && tFlsDay.optJSONObject(0).optInt("st", -1) == 1 && tFlsDay.optJSONObject(0).optInt("ts", -1) == 0
+                        && tFlsDay.optJSONObject(1).optInt("st", -1) == 0 && tFlsDay.optJSONObject(1).optInt("fl", 0) == 6,
+                "passed stage is replayable on a new day (ts=0)");
         JSONObject reenterDay = send(c6, "Tower.enterFloor", req("fl", 1));
         JSONArray mdDay = reenterDay == null || reenterDay.optJSONObject("dt") == null ? null : reenterDay.optJSONObject("dt").optJSONArray("md");
         boolean freshBoss = false;
@@ -1407,6 +1466,158 @@ public class TaskTest {
         JSONObject reset11 = send(c6, "Tower.reset", req());
         check(reset11 != null && reset11.optInt("rc", -1) == 2002 && u6.optLong("gd", 0) == 3000,
                 "11th tower reset rejected with 2002 and no gold deducted");
+
+        // 33. 酒馆冷却列表（广交豪杰 tp=1 / 大摆筵席 tp=2）与旧存档迁移
+        LocalServer.state = new JSONObject();
+        LocalServer.Client c7 = new LocalServer.Client();
+        JSONObject create7 = new JSONObject();
+        create7.put("act", "User.create");
+        create7.put("reqId", 1);
+        create7.put("dt", req("rn", "酒馆卡包测试", "sh", 2));
+        LocalServerExt.beforeHandle(c7, create7);
+        JSONObject st7 = LocalServer.state;
+        JSONObject u7 = st7.getJSONObject("uinfo");
+        JSONArray tis7 = st7.optJSONArray("tis");
+        check(tis7 != null && tis7.length() == 2 && tis7.optJSONObject(0).optInt("tp", -1) == 1
+                        && tis7.optJSONObject(1).optInt("tp", -1) == 2,
+                "tavern cooldown list has exactly tp=1 (广交豪杰) and tp=2 (大摆筵席)");
+        u7.put("gd", 100L);
+        long gd7Before = u7.optLong("gd", 0);
+        JSONObject tv1 = send(c7, "Tavern.draw", req("tp", 1, "ts", 1));
+        JSONObject tvDt1 = tv1 == null ? null : tv1.optJSONObject("dt");
+        long cd1 = tvDt1 == null || tvDt1.optJSONObject("ti") == null ? 0 : tvDt1.optJSONObject("ti").optLong("cd", 0);
+        check(tv1 != null && tv1.optInt("rc", -1) == 1000 && cd1 > System.currentTimeMillis()
+                        && u7.optLong("gd", 0) == gd7Before,
+                "first 广交豪杰 draw of cooldown period is free and sets cooldown");
+        JSONObject tv2 = send(c7, "Tavern.draw", req("tp", 1, "ts", 1));
+        check(tv2 != null && tv2.optInt("rc", -1) == 1000 && u7.optLong("gd", 0) == gd7Before - 10,
+                "second 广交豪杰 draw during cooldown costs 10 gold");
+        JSONObject tv3 = send(c7, "Tavern.draw", req("tp", 0, "ts", 1));
+        check(tv3 != null && tv3.optInt("rc", -1) == 1000 && st7.optJSONArray("tis").length() == 2,
+                "tp=0 市井偶遇 draw does not add extra entry into tavern cooldown list");
+        JSONObject oldTp0 = new JSONObject();
+        oldTp0.put("tp", 0); oldTp0.put("cd", 0); oldTp0.put("ts", 99); oldTp0.put("ds", ""); oldTp0.put("gd", 0); oldTp0.put("tips", "");
+        st7.optJSONArray("tis").put(oldTp0);
+        before(c7, "System.getTime");
+        JSONArray tis7b = st7.optJSONArray("tis");
+        boolean noTp0 = tis7b != null && tis7b.length() == 2;
+        if (noTp0) {
+            for (int i = 0; i < tis7b.length(); i++) if (tis7b.optJSONObject(i).optInt("tp", 0) == 0) noTp0 = false;
+        }
+        check(noTp0, "migrate drops stale tp=0 entry and keeps 2 cooldown rows");
+
+        // 34. 经验卡包 -> 校场教头，素材卡包 -> 老军医
+        int[][] packExpect = {
+                {40008, 1447, 1}, {40009, 1450, 1},
+                {40025, 681, 10}, {40026, 894, 10}, {40027, 895, 10},
+                {40020, 880, 4}, {40007, 881, 1}, {40010, 881, 4},
+                {30004, 882, 4}, {40004, 882, 4}, {30005, 883, 4}, {40005, 883, 4}, {30012, 884, 4}
+        };
+        boolean packsOk = true;
+        String packBad = "";
+        JSONArray tls7 = st7.optJSONArray("tls");
+        for (int k = 0; k < packExpect.length; k++) {
+            int tid = packExpect[k][0];
+            addTestTool(tls7, tid, 1);
+            JSONObject pr = send(c7, "Tool.openGiftBox", req("tid", tid));
+            JSONArray ph = pr == null || pr.optJSONObject("dt") == null || pr.optJSONObject("dt").optJSONObject("dr") == null
+                    ? null : pr.optJSONObject("dt").optJSONObject("dr").optJSONArray("hls");
+            boolean ok = pr != null && pr.optInt("rc", -1) == 1000 && ph != null && ph.length() == packExpect[k][2];
+            if (ok) {
+                for (int i = 0; i < ph.length(); i++) {
+                    if (ph.optJSONObject(i).optInt("shid", 0) != packExpect[k][1]) ok = false;
+                }
+            }
+            if (!ok) { packsOk = false; packBad += tid + ":" + (ph == null ? "null" : String.valueOf(ph.length())) + " "; }
+        }
+        check(packsOk, "exp packs give 校场教头 and material packs give 老军医" + (packsOk ? "" : " (" + packBad + ")"));
+
+        // 35. 关卡布阵（前近卫/战士，后射手/谋士/军医）与关底 BOSS 增强
+        JSONObject forcesDic7 = LocalServer.STATIC.getJSONObject("forces");
+        JSONObject heroesDic7 = LocalServer.STATIC.getJSONObject("heroes");
+        java.lang.reflect.Method mNewUnitCtor = LocalServerExt.class.getDeclaredMethod("newUnitCtor");
+        mNewUnitCtor.setAccessible(true);
+        java.lang.reflect.Constructor unitCtor35 = (java.lang.reflect.Constructor) mNewUnitCtor.invoke(null);
+        java.lang.reflect.Method mBuildDef = LocalServerExt.class.getDeclaredMethod("buildDefenderUnits",
+                JSONObject.class, java.lang.reflect.Constructor.class);
+        mBuildDef.setAccessible(true);
+        int[] formFids = {112, 212, 405, 412, 512, 1112, 2012, 4112, 8012, 28012};
+        boolean formOk = true;
+        String formBad = "";
+        for (int fi = 0; fi < formFids.length; fi++) {
+            JSONObject f = forcesDic7.optJSONObject(String.valueOf(formFids[fi]));
+            java.util.List<?> units = (java.util.List<?>) mBuildDef.invoke(null, f, unitCtor35);
+            int frontCnt = 0, backCnt = 0;
+            for (int i = 0; i < units.size(); i++) {
+                LocalServer.Unit u = (LocalServer.Unit) units.get(i);
+                JSONObject sh = heroesDic7.optJSONObject(String.valueOf(u.shid));
+                int career = sh == null ? -1 : sh.optInt("career", -1);
+                int idx = u.pos.length() > 1 ? u.pos.charAt(1) - '0' : 0;
+                if (idx <= 3) {
+                    frontCnt++;
+                    if (career != 0 && career != 1) { formOk = false; formBad += formFids[fi] + "@" + u.pos + " career=" + career + " "; }
+                } else if (idx >= 4 && idx <= 6) {
+                    backCnt++;
+                    if (career != 2 && career != 3 && career != 4) { formOk = false; formBad += formFids[fi] + "@" + u.pos + " career=" + career + " "; }
+                } else {
+                    formOk = false;
+                }
+            }
+            if (frontCnt < 1 || backCnt < 1) { formOk = false; formBad += formFids[fi] + " f=" + frontCnt + " b=" + backCnt + " "; }
+        }
+        check(formOk, "defender formation puts 近卫/战士 in front and 射手/谋士/军医 in back" + (formOk ? "" : " (" + formBad + ")"));
+        JSONObject bossForce = forcesDic7.optJSONObject("412");
+        java.util.List<?> bossUnits = (java.util.List<?>) mBuildDef.invoke(null, bossForce, unitCtor35);
+        LocalServer.Unit bossUnit = null, maxOther = null;
+        for (int i = 0; i < bossUnits.size(); i++) {
+            LocalServer.Unit u = (LocalServer.Unit) bossUnits.get(i);
+            if ((u.name != null && u.name.equals(bossForce.optString("forcesName", ""))) || (i == 0 && bossUnit == null && u.pos.equals("d4"))) {
+                bossUnit = u;
+            } else if (maxOther == null || u.maxhp > maxOther.maxhp) {
+                maxOther = u;
+            }
+        }
+        if (bossUnit == null) {
+            for (int i = 0; i < bossUnits.size(); i++) {
+                LocalServer.Unit u = (LocalServer.Unit) bossUnits.get(i);
+                if (bossUnit == null || u.maxhp > bossUnit.maxhp) bossUnit = u;
+            }
+        }
+        check(bossUnit != null && maxOther != null && bossUnit.maxhp > maxOther.maxhp && bossUnits.size() == 4,
+                "chapter boss lineup has stronger boss and balanced 4-unit formation");
+
+        // 36. 每回合被动在战斗报告中每回合都触发（古之恶来 404：每回合攻击+2.5%、防御+2.5%）
+        java.util.List simAtk36 = new java.util.ArrayList();
+        simAtk36.add(new LocalServer.Unit("a1", 6, "典韦", 60, 5000000, 100, 504));
+        java.util.List simDef36 = new java.util.ArrayList();
+        simDef36.add(new LocalServer.Unit("d1", 923, "稻草人", 30, 5000000, 10, 10000));
+        JSONObject sim36 = LocalServerExt.simulateBattle(simAtk36, simDef36);
+        JSONObject rp = sim36 == null ? null : sim36.optJSONObject("rp");
+        JSONArray atl = rp == null ? null : rp.optJSONArray("atl");
+        int roundStarts = 0, roundsWithPassive = 0;
+        if (atl != null) {
+            for (int i = 0; i < atl.length(); i++) {
+                JSONArray proc = atl.optJSONArray(i);
+                if (proc == null) continue;
+                JSONArray p1 = proc.optJSONArray(0);
+                if (p1 == null || p1.length() == 0 || !(p1.opt(0) instanceof Number)) continue;
+                roundStarts++;
+                JSONArray buffs = proc.optJSONArray(2);
+                boolean sawAtk = false, sawDef = false;
+                if (buffs != null) {
+                    for (int j = 0; j < buffs.length(); j++) {
+                        JSONArray b = buffs.optJSONArray(j);
+                        if (b == null || !"a1".equals(b.optString(0))) continue;
+                        int fx = b.optInt(2, 0);
+                        if (fx == 9005) sawAtk = true;
+                        if (fx == 9006) sawDef = true;
+                    }
+                }
+                if (sawAtk && sawDef) roundsWithPassive++;
+            }
+        }
+        check(roundStarts >= 2 && roundsWithPassive == roundStarts,
+                "per-round passive (古之恶来) emits buff every round, not only round 1 (" + roundsWithPassive + "/" + roundStarts + ")");
 
         System.out.println("RESULT pass=" + pass + " fail=" + fail);
         if (fail > 0) System.exit(1);
